@@ -10,6 +10,7 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
   so unzipping an update into a different folder no longer shows an empty ASCT+. They're moved there
   automatically the first time (a `WHERE-ARE-MY-SETTINGS.txt` note is left in the app folder).
 - Only one copy of ASCT+ can run at a time (they share the same settings).
+- New setups use RCON ports from 32330 instead of 27015. Other programs often listen on 127.0.0.1:27015, which stole ASCT+'s connection, so no players were shown and commands failed. Existing setups keep their ports: change it in Configure → Admin & RCON if you're affected.
 
 ### Docs
 - Clear "how to update" steps in the README and manual.

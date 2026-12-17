@@ -462,6 +462,12 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 the firewall rule exists, the server says *Online*, and the client game is on the same version. In the
 browser, players need *Unofficial* and *Show player servers*.
 
+**ASCT+ shows no players (or "Can't read the player list") while people are on the server.** Another program on
+the PC is probably using the RCON port. Many programs (Steam-related tools, other game servers) listen on
+`127.0.0.1:27015`, which was ASCT+'s default RCON port before v0.9.2, and Windows then sends ASCT+ to that program
+instead of ARK. Fix: **⚙ Configure → Admin & RCON → RCON port**, set `32330` (or any free port), save, and restart the
+server. To check, run `netstat -ano | findstr :27015` in Command Prompt: more than one process ID listening means a conflict.
+
 **Console says "Server received, but no response".** That's normal for commands that don't reply. If
 no command works, check RCON is on and the admin password is set.
 

@@ -66,7 +66,7 @@ namespace ARKServerCreationTool
         public ushort AutoStartStaggerTime { get; set; } = 30;
 
         public ushort StartingGamePort { get; set; } = 7777;
-        public ushort StartingRCONPort { get; set; } = 27015;
+        public ushort StartingRCONPort { get; set; } = 32330; // not 27015: Steam and other programs often hold 127.0.0.1:27015, which hijacks ASCT+'s RCON connection
 
         public ushort PortIncrement { get; set; } = 10;
 
