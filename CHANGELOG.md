@@ -3,6 +3,16 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.1] - 2026-12-17
+
+### Fixed
+- A server was marked "Online" a few seconds after starting instead of when it's actually ready (1-2 minutes later).
+- Stop could seem to do nothing for a long time: it no longer waits for a world save while the server is still starting, and the save is limited to 45 seconds.
+- Stop could crash ASCT+ if the server closed by itself at the same moment, and gave up before the server had really exited.
+- The player count showed 0 when it couldn't be read; it now shows "—", and the server page says why (for example a blocked RCON port).
+- Server passwords were written into the Activity log (and visible in ASCT+ Mobile) when game settings changed.
+- First start on a new PC: no more pop-ups about the firewall rule (now in Activity), and start errors show a plain message.
+
 ## [0.9.0] - unreleased (first public beta)
 
 ### Added

@@ -150,9 +150,11 @@ namespace ARKServerCreationTool
                 var servers = config.Servers;
                 int online = servers.Count(s => s.StatusKind == "Online");
                 int players = servers.Sum(s => Math.Max(0, ServerMonitor.GetPlayerCount(s.ID)));
+                // Unknown (player list can't be read) shows as "—" rather than a misleading 0
+                bool unknown = servers.Any(s => s.StatusKind == "Online" && ServerMonitor.GetPlayerCount(s.ID) < 0) && players == 0;
                 long slots = servers.Sum(s => (long)s.Slots);
 
-                lbl_allPlayers.Text = players.ToString();
+                lbl_allPlayers.Text = unknown ? "—" : players.ToString();
                 lbl_allSlots.Text = $"of {slots} slots";
                 lbl_onCount.Text = online.ToString();
                 lbl_ofCount.Text = $"of {servers.Count} online";

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -290,12 +290,12 @@ namespace ARKServerCreationTool
                             rule.Direction = FirewallDirection.Inbound;
                             FirewallManager.Instance.Rules.Add(rule);
 
-                            MessageBox.Show("No existing Firewll Rule was detected, a new one was created.");
+                            ActivityLog.Write(targetServer.Name, "Added a Windows Firewall rule so players can connect.");
                         }
-                        catch (Exception)
+                        catch (Exception ex)
                         {
-                            MessageBox.Show($"ASCT was unable to create the firewall rule. \n" +
-                                $"You may be unable to connect to the server remotely ", "Error creating Firewall Rule");
+                            ActivityLog.Write(targetServer.Name, $"WARNING: Couldn't add the Windows Firewall rule ({ex.Message}). Players outside this PC may not be able to connect.");
+                            TrayIcon.Notify(targetServer.Name, "Couldn't add the Windows Firewall rule. Players may not be able to connect.", NotifyKind.Warning);
                         }
                     }
                 }
@@ -305,7 +305,8 @@ namespace ARKServerCreationTool
             catch (Exception e)
             {
                 gameProcess = null;
-                MessageBox.Show(e.Message + Environment.NewLine + e.StackTrace);
+                ActivityLog.Write(targetServer.Name, $"ERROR: Couldn't start the server: {e.Message}");
+                MessageBox.Show($"Couldn't start {targetServer.Name}:\n\n{e.Message}", "Couldn't start the server", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }            
         }
@@ -319,13 +320,23 @@ namespace ARKServerCreationTool
             }
             MarkExpectedStop();
 
-            int tries = 0;
-            int maxTries = 5;
-
-            while (IsRunning && tries++ <= maxTries)
-            {                
-                gameProcess.Kill();
-                Thread.Sleep(tries * 10);
+            // Kill the process and wait (briefly) for it to really be gone, so the UI doesn't still say Running.
+            // If it exits by itself in the meantime, Kill throws: that's fine, it's stopped.
+            for (int tries = 0; tries < 3 && IsRunning; tries++)
+            {
+                try
+                {
+                    Process? process = gameProcess;
+                    if (process == null) break;
+                    process.Kill();
+                    process.WaitForExit(4000);
+                }
+                catch (Exception)
+                {
+                    Thread.Sleep(250);
+                }
+                gameProcess = null;
+                lastProcessScan = DateTime.MinValue;
             }
 
             return IsRunning;
@@ -363,9 +374,23 @@ namespace ARKServerCreationTool
             catch (SocketException)
             {
                 throw new InvalidOperationException(
-                    $"Couldn't connect to the server's RCON port ({server.EffectiveRconPort}).\n\n" +
-                    "If the server was started before RCON was set up, stop it and start it again from ASCT. " +
-                    "It can also take a few minutes after starting before the server accepts commands.");
+                    $"Nothing is answering on RCON port {server.EffectiveRconPort}.\n\n" +
+                    "The server only answers once it has fully started (a few minutes). If it has been running a while, " +
+                    "another program may be using this port, or Windows may have reserved it (common with Hyper-V, WSL or Docker). " +
+                    "Pick a different RCON port in Configure → Admin & RCON (for example 32330) and restart the server.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw new InvalidOperationException(
+                    $"Something answered on RCON port {server.EffectiveRconPort} but refused ASCT+'s admin password. " +
+                    "The admin password in Configure → Admin & RCON must match ServerAdminPassword in GameUserSettings.ini " +
+                    "(leave it blank to use the file's), or another program is using that port.");
+            }
+            catch (TimeoutException)
+            {
+                throw new InvalidOperationException(
+                    $"The server on RCON port {server.EffectiveRconPort} didn't reply in time. " +
+                    "It may still be starting, or very busy. If this keeps happening, another program may be using that port.");
             }
         }
 
@@ -374,11 +399,12 @@ namespace ARKServerCreationTool
         /// </summary>
         public static async Task TrySaveWorldsAsync(IEnumerable<ASCTServerConfig> servers)
         {
-            await Task.WhenAll(servers.Where(s => s.IsRunning && s.RconEnabled).Select(async s =>
+            await Task.WhenAll(servers.Where(s => s.IsRunning && s.RconEnabled && s.ProcessManager.OnlineDetected).Select(async s =>
             {
                 try
                 {
-                    await s.ProcessManager.SaveWorldAsync();
+                    // Stopping shouldn't hang for minutes if the save can't get through
+                    await s.ProcessManager.SendRconCommandAsync("SaveWorld", 45000);
                 }
                 catch (Exception)
                 {
@@ -473,7 +499,11 @@ namespace ARKServerCreationTool
             if (!IsRunning) return true;
 
             bool saved = false;
-            try
+            if (!OnlineDetected)
+            {
+                log("The server hasn't finished starting, so there's nothing new to save.");
+            }
+            else try
             {
                 log("Saving world...");
                 string reply = await SaveWorldAsync();

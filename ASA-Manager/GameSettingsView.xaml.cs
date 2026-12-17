@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -466,7 +466,9 @@ namespace ARKServerCreationTool
 
                 if (changes.Count > 0)
                 {
-                    ActivityLog.Write(Server.Name, "Game settings changed: " + string.Join(", ", changes.Select(c => $"{c.row.Def.Key}={c.value}")));
+                    ActivityLog.Write(Server.Name, "Game settings changed: " + string.Join(", ", changes.Select(c => c.row.Def.Key.Contains("Password", StringComparison.OrdinalIgnoreCase)
+                        ? $"{c.row.Def.Key} (changed)"   // never write passwords into the activity log (the phone app shows it)
+                        : $"{c.row.Def.Key}={c.value}")));
                 }
 
                 if (wasRunning) pm.Start();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,7 +22,7 @@ namespace ARKServerCreationTool
         private static readonly TimeSpan CrashRestartDelay = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan OnlineCheckInterval = TimeSpan.FromSeconds(15);
 
-        private static readonly Regex StartedLogRegex = new Regex(@"has successfully started|advertising for join", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex StartedLogRegex = new Regex(@"advertising for join", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private class State
         {
@@ -39,6 +39,9 @@ namespace ARKServerCreationTool
             public DateTime? RestartAt;
             public int MissedChecks; // how many checks in a row the process wasn't found
             public int PlayerCount = -1;
+            public string? PlayerError;      // why the last player check failed (null = it worked)
+            public int PlayerFailures;
+            public bool PlayerErrorLogged;
             public DateTime LastPlayerCheck = DateTime.MinValue;
             public bool PlayerCheckRunning;
         }
@@ -54,6 +57,10 @@ namespace ARKServerCreationTool
             if (server == null || !states.TryGetValue(serverID, out State? state) || !state.WasRunning || !server.ProcessManager.OnlineDetected) return "—";
             return state.PlayerCount >= 0 ? $"{state.PlayerCount}/{server.Slots}" : "…";
         }
+
+        /// <summary>Why the player count is unknown (null if it's fine).</summary>
+        public static string? GetPlayerError(int serverID) =>
+            states.TryGetValue(serverID, out State? state) && state.WasRunning ? state.PlayerError : null;
 
         /// <summary>Memory the server uses right now, in GB (0 if it's not running).</summary>
         public static double GetMemoryGb(int serverID) =>
@@ -80,10 +87,19 @@ namespace ARKServerCreationTool
             try
             {
                 state.PlayerCount = (await server.ProcessManager.GetPlayersAsync()).Count;
+                state.PlayerError = null;
+                state.PlayerFailures = 0;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Leave the last known count
+                // Count unknown: show "—" instead of a wrong 0, and say why once in Activity
+                state.PlayerCount = -1;
+                state.PlayerError = ex.Message.Split('\n')[0].Trim();
+                if (++state.PlayerFailures >= 3 && !state.PlayerErrorLogged)
+                {
+                    state.PlayerErrorLogged = true;
+                    Log(server, "WARNING: Can't read the player list: " + state.PlayerError);
+                }
             }
             finally
             {
@@ -192,6 +208,9 @@ namespace ARKServerCreationTool
                 state.MissedChecks = 0;
                 state.PlayerCount = -1;
                 state.LastPlayerCheck = DateTime.MinValue;
+                state.PlayerError = null;
+                state.PlayerFailures = 0;
+                state.PlayerErrorLogged = false;
 
                 // Closed without ASCT asking: that's a crash
                 if (state.WasRunning && state.FirstCheckDone && !pm.ExpectedStop)

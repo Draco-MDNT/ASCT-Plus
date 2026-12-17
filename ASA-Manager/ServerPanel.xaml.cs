@@ -253,9 +253,12 @@ namespace ARKServerCreationTool
                 List<(string Name, string Id)> players = await processManager.GetPlayerEntriesAsync();
                 ShowPlayers(players.Select(p => new PlayerEntry { Name = p.Name, Id = p.Id }).ToList(), null);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ShowPlayers(new List<PlayerEntry>(), "Can't reach the server yet");
+                // Say why, so problems like a blocked RCON port can be fixed
+                string why = processManager.OnlineDetected ? ex.Message.Split("\n\n")[0].Trim() : "The server is still starting.";
+                ShowPlayers(new List<PlayerEntry>(), "Can't read the player list: " + why);
+                lbl_noPlayers.ToolTip = ex.Message;
             }
             finally
             {
@@ -268,7 +271,7 @@ namespace ARKServerCreationTool
             ic_players.ItemsSource = players;
             ic_playersMini.ItemsSource = players.Take(6).ToList();
 
-            string count = problem ?? $"{players.Count} of {targetServer.Slots} online";
+            string count = problem == null ? $"{players.Count} of {targetServer.Slots} online" : "—";
             lbl_playerCount.Text = count;
             lbl_playersMini.Text = problem == null ? $"{players.Count} of {targetServer.Slots}" : "—";
 
