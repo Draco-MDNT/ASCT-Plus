@@ -1,2 +1,89 @@
-# ASCT-Plus
-ASCT+ — an enhanced ARK: Survival Ascended server manager for Windows, with scheduled restarts, save backups, mod toggles, RCON, a Discord bot and a phone web app.
+<p align="center"><img src="docs/images/logo.png" width="96" alt="ASCT+ logo"></p>
+
+<h1 align="center">ASCT+</h1>
+
+<p align="center">
+A modern, friendlier way to host and manage your own <b>ARK: Survival Ascended</b> dedicated servers on Windows,<br>
+with a phone app (<b>ASCT+ Mobile</b>) to keep an eye on them from anywhere.
+</p>
+
+<p align="center"><b>Unofficial community fork of the <a href="https://github.com/Ragonz/Ark-Server-Creation-Tool">ARK Server Creation Tool (ASCT)</a> by Ragonz.</b><br>
+Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, or the original ASCT authors.</p>
+
+<p align="center"><img src="docs/images/desktop-dashboard.png" alt="ASCT+ dashboard (sample data)" width="900"></p>
+
+> **Status: beta.** ASCT+ is used daily on a real multi-server cluster, but it is new. Back up your saves before trying it, and please report problems in [Issues](../../issues).
+
+## What ASCT+ adds to ASCT
+
+| | |
+|---|---|
+| **Redesigned app** | Dashboard for all servers, per-server pages with tabs, light and dark mode, accent colours, smooth animations |
+| **Live numbers** | Players, memory and CPU per server with 1h / 6h / 24h charts |
+| **Daily restarts** | Warns players, saves, backs up, installs ARK updates, starts again |
+| **Crash recovery** | Restarts a crashed server automatically (up to 3 times in 30 minutes) |
+| **Backups** | Automatic backups before restarts and updates, one-click restore |
+| **Mods** | Add by CurseForge ID, turn on/off, reorder, remove with undo, copy mods to other servers, look up names |
+| **Players & console** | Player list with kick/ban, RCON console, broadcast messages |
+| **Updater** | Shows the real game version, live update progress, update all servers in one go |
+| **New maps** | Finds new official maps in the game files after an ARK update |
+| **ASCT+ Mobile** | Phone web app: start/stop/update servers, players, mods, restart settings, game settings, backups, log, activity |
+| **Discord bot** (optional) | `/status /players /start /stop /restart /save /update /backup /broadcast` |
+| **Self-update** | ASCT+ can update itself from this repository's releases |
+
+Your existing ASCT servers are picked up automatically, and **closing ASCT+ never stops your servers**.
+
+<p align="center">
+<img src="docs/images/mobile-overview.png" width="230" alt="ASCT+ Mobile overview">
+<img src="docs/images/mobile-server.png" width="230" alt="ASCT+ Mobile server page">
+<img src="docs/images/mobile-players-mods.png" width="230" alt="ASCT+ Mobile mods">
+</p>
+
+## Requirements
+
+- Windows 10 or 11 (64-bit), or Windows Server 2019+
+- [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) (x64)
+- Memory: roughly **10–12 GB of RAM per running map**, more with mods and players. Make sure your Windows paging file is large enough (see the manual), otherwise servers can crash with "out of memory"
+- Disk: about 15 GB per server install, plus backups
+- For players outside your home: forward each server's **game port (UDP)** on your router. Never forward the RCON port or the phone app port
+
+## Quick start
+
+1. Download `ASCTPlus.zip` from the [latest release](../../releases/latest) and unzip it into its own folder (for example `C:\ASCTPlus`).
+2. Run `ARK Server Creation Tool.exe`. Windows asks for administrator rights (needed for firewall rules and managing server processes). SmartScreen may warn because the app isn't code-signed: click **More info → Run anyway** if you downloaded it from this repository.
+3. Check the folders in the first-run Settings and click **Save**.
+4. Click **+ Add server**, pick a map and save. The Updater downloads the server files.
+5. Open the server and press **Start**.
+
+The full guide, with screenshots of every screen, is in the **[ASCT+ Manual](docs/MANUAL.md)** (also as a [PDF](docs/ASCTPlus-Manual.pdf)).
+
+## Building from source
+
+Install the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), then run:
+
+| Script | What it does |
+|---|---|
+| `BUILD.bat` | Builds into `ASCT-build\` |
+| `INSTALL.bat` | Copies that build into an existing ASCT+ folder you choose (keeps settings, servers and logs; makes a backup first) |
+| `MAKE-RELEASE.bat` | Builds and zips `ASCTPlus.zip` for a GitHub release (maintainers) |
+
+Or open `ARK Server Creation Tool.sln` in Visual Studio 2022.
+
+## Safety and privacy, in short
+
+- **Your settings file (`ASCTGlobalConfig.json`) holds passwords and tokens.** Never share it, upload it, or post it in an issue.
+- **ASCT+ Mobile is for your Tailscale network or home Wi-Fi only.** Never port-forward its port (8080). See [SECURITY.md](SECURITY.md).
+- ASCT+ has no telemetry. The only outside services it talks to are listed in [NOTICE.md](NOTICE.md#network-services).
+
+## Credits and license
+
+- **ASCT+** is a modified version of the [ARK Server Creation Tool](https://github.com/Ragonz/Ark-Server-Creation-Tool) by **Ragonz** and contributors. Huge thanks to them: ASCT+ would not exist without their work. The original README is kept in [docs/ORIGINAL-ASCT-README.md](docs/ORIGINAL-ASCT-README.md).
+- Like the original, ASCT+ is licensed under the **GNU General Public License v3.0**, see [LICENSE](LICENSE). You may use, share and modify it, but any version you distribute must stay open source under the GPLv3.
+- Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
+- ARK: Survival Ascended is a trademark of Studio Wildcard. ASCT+ is a fan-made tool; see [DISCLAIMER.md](DISCLAIMER.md).
+
+## Support the project
+
+ASCT+ is free and always will be. If it saves you time, you can support development on Patreon: **https://www.patreon.com/DracoMDNT**
+
+You can also support the original ASCT authors: https://www.patreon.com/Ragonz

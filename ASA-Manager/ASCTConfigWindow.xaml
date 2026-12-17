@@ -1,0 +1,78 @@
+﻿<Window x:Class="ARKServerCreationTool.ASCTConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ARKServerCreationTool"
+        mc:Ignorable="d"
+        Title="ASCT+ - Settings" Height="840" Width="620" MinWidth="620"  MinHeight="840" Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        Closing="WindowClose">
+    <Grid>
+        <Label Content="Settings" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,6,0,0" FontSize="20" FontWeight="SemiBold"/>
+        <Label Content="Install Folder" HorizontalAlignment="Left" Margin="43,48,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_InstallPath" Margin="126,48,113,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center"/>
+        <Button x:Name="btn_saveConfig" Content="Save" Style="{StaticResource AccentButton}" Margin="0,10,10,0" Height="31" VerticalAlignment="Top" Click="btn_saveConfig_Click" HorizontalAlignment="Right" Width="117"/>
+        <Button x:Name="btn_gameDirBrowse" Content="Browse" Margin="0,48,10,0" Height="26" VerticalAlignment="Top" Click="btn_gameDirBrowse_Click" HorizontalAlignment="Right" Width="98"/>
+        <Label Content="" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="299,128,0,0" Foreground="#FF6D6D6D"/>
+        <CheckBox x:Name="chk_autoFirewallRules" Content="Automatically create firewall rules" HorizontalAlignment="Left" Margin="126,172,0,0" VerticalAlignment="Top"/>
+        <Label Content="Default Port" HorizontalAlignment="Left" Margin="43,110,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_defaultPort" Margin="126,110,0,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Left" Width="112"/>
+        <Label Content="Port Increment" HorizontalAlignment="Left" Margin="32,141,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_portIncrement" Margin="126,141,0,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Left" Width="112"/>
+        <Label Content="Cluster Data Folder" HorizontalAlignment="Left" Margin="10,79,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_clusterDir" Margin="126,79,113,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center"/>
+        <Button x:Name="btn_clusterDirBrowse" Content="Browse" Margin="0,79,10,0" Height="26" VerticalAlignment="Top" Click="btn_clusterDirBrowse_Click" HorizontalAlignment="Right" Width="98"/>
+        <CheckBox x:Name="chk_AllowAutoLaunch" Content="Allow servers to be started automatically when ASCT is launched" HorizontalAlignment="Left" Margin="126,192,0,0" VerticalAlignment="Top"/>
+        <CheckBox x:Name="chk_PromptStartAllServers" Content="Prompt start all servers in cluster" HorizontalAlignment="Left" Margin="126,212,0,0" VerticalAlignment="Top"/>
+        <Label Content="Backups to Keep" HorizontalAlignment="Left" Margin="23,238,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_backupsToKeep" Margin="126,238,0,0" VerticalAlignment="Top" Height="26" HorizontalAlignment="Left" Width="60" PreviewTextInput="NumberValidationTextBox"
+                 ToolTip="How many saved-game backups to keep per server. The oldest are deleted first."/>
+        <TextBlock Text="saved-game backups per server" Margin="194,243,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource MutedText}"/>
+        <Label Content="CurseForge API Key" HorizontalAlignment="Left" Margin="6,269,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_curseForgeKey" Margin="126,269,10,0" VerticalAlignment="Top" Height="26"
+                 ToolTip="Optional. Lets ASCT look up mod names on CurseForge. Get a free key at console.curseforge.com"/>
+
+        <!-- Discord bot -->
+        <TextBlock Text="Discord Bot" Margin="12,308,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource SectionTitle}"/>
+        <CheckBox x:Name="chk_discordEnabled" Content="Turn on the Discord bot (ASCT must stay open)" Margin="126,309,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+        <TextBlock x:Name="lbl_discordStatus" Text="Status: Off" Margin="126,332,10,0" VerticalAlignment="Top" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
+        <Label Content="Bot Token" HorizontalAlignment="Left" Margin="56,352,0,0" VerticalAlignment="Top"/>
+        <PasswordBox x:Name="txt_discordToken" Margin="126,352,10,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center" Padding="4,0"
+                     ToolTip="From discord.com/developers → your application → Bot → Reset Token. Keep it secret."/>
+        <Label Content="Allowed IDs" HorizontalAlignment="Left" Margin="49,383,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_discordAllowedIds" Margin="126,383,10,0" VerticalAlignment="Top" Height="26"
+                 ToolTip="Optional. Discord user or role IDs (comma separated) allowed to use the bot. Admins and people with Manage Server can always use it."/>
+        <Label Content="Notify Channel ID" HorizontalAlignment="Left" Margin="11,414,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_discordChannel" Margin="126,414,10,0" VerticalAlignment="Top" Height="26"
+                 ToolTip="Optional. Channel ID where the bot posts restart and update messages. Right-click a channel → Copy Channel ID (turn on Developer Mode in Discord first)."/>
+
+        <!-- Interface -->
+        <TextBlock Text="Interface" Margin="12,454,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource SectionTitle}"/>
+        <CheckBox x:Name="chk_darkMode" Content="Dark mode" Margin="126,455,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+        <CheckBox x:Name="chk_animations" Content="Smooth animations" Margin="250,455,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                  ToolTip="Windows, pages and buttons glide and fade. Also follows Windows' own Animation effects setting."/>
+        <CheckBox x:Name="chk_minimizeToTray" Content="Keep ASCT+ running in the system tray when the main window is closed" Margin="126,478,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                  ToolTip="Recommended: daily restarts, crash restarts and the Discord bot only work while ASCT is running"/>
+        <CheckBox x:Name="chk_notifications" Content="Show Windows notifications (crashes, restarts, updates, server online)" Margin="126,501,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+        <Label Content="Accent colour" HorizontalAlignment="Left" Margin="30,526,0,0" VerticalAlignment="Top"/>
+        <ComboBox x:Name="cmbo_accent" Margin="126,527,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Width="140" Height="28" VerticalContentAlignment="Center"/>
+        <TextBlock Text="Custom icon: put a file named custom-icon.ico in the ASCT folder and restart ASCT." Margin="126,564,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+
+        <!-- Phone web app -->
+        <TextBlock Text="Phone App" Margin="12,612,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource SectionTitle}"/>
+        <CheckBox x:Name="chk_webEnabled" Content="Turn on the phone web app (ASCT must stay open)" Margin="126,613,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                  ToolTip="Control your servers from your phone's web browser. On iPhone open the address in Safari, then Share → Add to Home Screen."/>
+        <TextBlock x:Name="lbl_webStatus" Text="Status: Off" Margin="126,636,10,0" VerticalAlignment="Top" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
+        <Label Content="Port" HorizontalAlignment="Left" Margin="88,658,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_webPort" Margin="126,658,0,0" VerticalAlignment="Top" Height="26" Width="70" HorizontalAlignment="Left" VerticalContentAlignment="Center" PreviewTextInput="NumberValidationTextBox"/>
+        <Label Content="Password" HorizontalAlignment="Left" Margin="206,658,0,0" VerticalAlignment="Top"/>
+        <TextBox x:Name="txt_webPassword" Margin="272,658,113,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center"
+                 ToolTip="Typed once on your phone to log in. Changing it logs out every phone."/>
+        <Button x:Name="btn_webNewPassword" Content="New password" Margin="0,658,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="98" Click="btn_webNewPassword_Click"/>
+        <CheckBox x:Name="chk_webLocalOnly" Content="Only allow Tailscale and home network (recommended)" Margin="126,692,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                  ToolTip="Ignores anyone who isn't on your Tailscale or your home Wi-Fi, even if the port is opened on the router."/>
+        <TextBlock Text="Open on your phone:" Margin="126,716,10,0" VerticalAlignment="Top" Style="{StaticResource MutedText}"/>
+        <TextBox x:Name="txt_webAddresses" Margin="126,734,10,0" VerticalAlignment="Top" Height="66" IsReadOnly="True" TextWrapping="Wrap"
+                 BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextBrush}" VerticalScrollBarVisibility="Auto"/>
+    </Grid>
+</Window>

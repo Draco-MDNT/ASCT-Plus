@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows7.0</TargetFramework>
+    <RootNamespace>ARKServerCreationTool</RootNamespace>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWindowsForms>True</UseWindowsForms>
+    <ApplicationIcon>Assets\ASCT.ico</ApplicationIcon>
+    <!-- ASCT+ version: raise this for every GitHub release (the release tag must match, e.g. v0.9.1) -->
+    <Version>0.9.0</Version>
+    <AssemblyVersion>0.9.0.0</AssemblyVersion>
+    <FileVersion>0.9.0.0</FileVersion>
+    <Product>ASCT+</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App icon: used for the exe (ApplicationIcon above), windows and the tray -->
+    <Resource Include="Assets\ASCT.ico" />
+    <!-- Inter, the font the redesign uses (SIL Open Font License, see Licenses) -->
+    <Resource Include="Assets\Fonts\*.otf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Phone web app page, served by WebPanel.cs -->
+    <EmbeddedResource Include="Web\index.html" LogicalName="ASCT.Web.index.html" />
+    <EmbeddedResource Include="Web\manifest.webmanifest" LogicalName="ASCT.Web.manifest.webmanifest" />
+    <EmbeddedResource Include="Web\icon-180.png" LogicalName="ASCT.Web.icon-180.png" />
+    <EmbeddedResource Include="Web\icon-512.png" LogicalName="ASCT.Web.icon-512.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Discord.Net" Version="3.16.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="WindowsFirewallHelper" Version="2.2.0.86" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Licenses\Newtonsoft.Json License.md">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Licenses\Inter Font License.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Licenses\Windows Firewall Helper License.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

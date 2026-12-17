@@ -1,0 +1,89 @@
+﻿<Window x:Class="ARKServerCreationTool.CopyModsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Copy Mods to Other Servers" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <!-- Bigger, bolder buttons on the redesigned screens -->
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+    <Border Style="{StaticResource Card}" Margin="16" Padding="26,22">
+        <StackPanel>
+            <TextBlock x:Name="lbl_title" Text="Copy mods to other servers" FontSize="22" FontWeight="Bold"/>
+            <TextBlock x:Name="lbl_from" Text="" Style="{StaticResource MutedText}" FontSize="13" Margin="0,3,0,12"/>
+
+            <!-- The mods being copied -->
+            <ItemsControl x:Name="ic_mods" Margin="0,0,0,14">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource PillRadius}}" Padding="12,5" Margin="0,0,6,6" MaxWidth="270">
+                            <TextBlock Text="{Binding}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis"/>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid Margin="0,0,0,8">
+                <TextBlock Text="Copy to" Style="{StaticResource MutedText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button x:Name="btn_all" Content="Select all" Height="30" Padding="12,0" FontSize="12" HorizontalAlignment="Right" Click="btn_all_Click"/>
+            </Grid>
+
+            <!-- One tile per other server -->
+            <ItemsControl x:Name="ic_servers" Margin="0,0,0,10">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="tile" Background="Transparent" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="2" CornerRadius="16" Padding="12,10" Margin="0,0,8,8">
+                            <CheckBox IsChecked="{Binding Picked, Mode=TwoWay}" Click="server_Click" VerticalContentAlignment="Center">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Picked}" Value="True">
+                                <Setter TargetName="tile" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="tile" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                <CheckBox x:Name="chk_keep" Style="{StaticResource Switch}" IsChecked="True">
+                    <StackPanel>
+                        <TextBlock Text="Keep them on or off like here" FontSize="14" FontWeight="Medium"/>
+                        <TextBlock Text="A mod that's off on this server arrives turned off." Style="{StaticResource MutedText}"/>
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+                <CheckBox x:Name="chk_skip" Style="{StaticResource Switch}" IsChecked="True">
+                    <StackPanel>
+                        <TextBlock Text="Skip mods a server already has" FontSize="14" FontWeight="Medium"/>
+                        <TextBlock Text="Leaves them exactly as they are there. New mods go at the end of its load order." Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+
+            <Grid Margin="0,18,0,0">
+                <TextBlock Text="Running servers pick them up on their next restart." Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,250,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Height="42" Padding="18,0" Margin="0,0,8,0" IsCancel="True"/>
+                    <Button x:Name="btn_copy" Content="Pick a server" Style="{StaticResource AccentButton}" Height="42" Padding="20,0" IsEnabled="False" IsDefault="True" Click="btn_copy_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

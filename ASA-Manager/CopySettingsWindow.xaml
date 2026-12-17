@@ -1,0 +1,59 @@
+﻿<Window x:Class="ARKServerCreationTool.CopySettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Copy Game Settings" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+    <StackPanel Margin="20,16,20,18">
+        <TextBlock x:Name="lbl_target" Text="Copy settings into this server" Style="{StaticResource SectionTitle}"/>
+        <TextBlock Text="Replaces this server's GameUserSettings.ini and/or Game.ini with the ones you pick. The current files are kept as .bak copies next to them."
+                   Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="Copy from" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+
+                <RadioButton x:Name="rb_server" Content="Another server" IsChecked="True" Foreground="{DynamicResource TextBrush}" Checked="Source_Changed" Margin="0,0,0,6"/>
+                <ComboBox x:Name="cb_servers" Height="30" Margin="22,0,0,4" DisplayMemberPath="Label" SelectionChanged="cb_servers_SelectionChanged"/>
+                <TextBlock x:Name="lbl_serverFiles" Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="22,0,0,10"/>
+
+                <RadioButton x:Name="rb_files" Content=".ini files on this PC (for example from a backup or another host)" Foreground="{DynamicResource TextBrush}" Checked="Source_Changed" Margin="0,0,0,6"/>
+                <Grid x:Name="grid_files" Margin="22,0,0,0" IsEnabled="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="GameUserSettings.ini" VerticalAlignment="Center"/>
+                    <TextBox x:Name="txt_gus" Grid.Column="1" Height="30" Margin="0,0,6,6"/>
+                    <Button Grid.Column="2" Content="Browse..." Width="80" Height="30" Margin="0,0,0,6" Click="btn_browseGus_Click"/>
+                    <TextBlock Grid.Row="1" Text="Game.ini" VerticalAlignment="Center"/>
+                    <TextBox x:Name="txt_game" Grid.Row="1" Grid.Column="1" Height="30" Margin="0,0,6,0"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Width="80" Height="30" Click="btn_browseGame_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="What to copy" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                <CheckBox x:Name="chk_gus" Content="GameUserSettings.ini (rates, server options)" IsChecked="True" Margin="0,0,0,4"/>
+                <CheckBox x:Name="chk_game" Content="Game.ini (breeding, engrams, stacks, dino levels and other advanced settings)" IsChecked="True" Margin="0,0,0,10"/>
+                <CheckBox x:Name="chk_keep" IsChecked="True" Margin="0,0,0,2">
+                    <TextBlock TextWrapping="Wrap" Text="Keep this server's own name, passwords, ports and max players"/>
+                </CheckBox>
+                <TextBlock Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="22,0,0,0"
+                           Text="Leave this on so the copy doesn't rename the server or give it the other server's passwords and RCON port."/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Width="100" Height="34" Margin="0,0,8,0" IsCancel="True"/>
+            <Button x:Name="btn_copy" Content="Copy" Width="100" Height="34" Style="{StaticResource AccentButton}" IsDefault="True" Click="btn_copy_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

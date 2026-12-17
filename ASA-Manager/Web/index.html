@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ASCT+ Mobile">
+<meta name="theme-color" content="#E8E6E2" id="themeColor">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>ASCT+ Mobile</title>
+<script>
+  // Pick the theme before the page draws, so it doesn't flash
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('asct-theme'); } catch (e) { }
+    try { if (localStorage.getItem('asct-theme') === 'auto') t = null; } catch (e) { }
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    var a = null, m = null;
+    try { a = localStorage.getItem('asct-accent'); m = localStorage.getItem('asct-motion'); } catch (e) { }
+    document.documentElement.setAttribute('data-accent', a || 'amber');
+    if (m === 'off') document.documentElement.classList.add('no-motion');
+  })();
+</script>
+<style>
+  /* ---------- Colours (inspired by Solora: warm stone, sand and amber) ---------- */
+  :root {
+    --radius-lg: 26px;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* Accent colour: the user's pick in Appearance (warnings stay amber) */
+  html { --accent: #E8A33A; }
+  html[data-accent="orange"] { --accent: #FF4D1C; }
+  html[data-accent="red"]    { --accent: #E5383B; }
+  html[data-accent="green"]  { --accent: #3E9A55; }
+  html[data-accent="blue"]   { --accent: #3B6FE0; }
+  html[data-accent="purple"] { --accent: #8A5CF5; }
+  html[data-accent="pink"]   { --accent: #E0457B; }
+  html[data-theme="dark"][data-accent="green"]  { --accent: #5CC273; }
+  html[data-theme="dark"][data-accent="blue"]   { --accent: #6D95F2; }
+  html[data-theme="dark"][data-accent="purple"] { --accent: #A585F7; }
+  html[data-theme="dark"][data-accent="pink"]   { --accent: #F06A97; }
+  html[data-theme="dark"] { --accent-text: color-mix(in srgb, var(--accent) 80%, white); }
+  html[data-theme="light"] { --accent-text: color-mix(in srgb, var(--accent) 72%, black); }
+  html { --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent); --accent-bar: color-mix(in srgb, var(--accent) 26%, var(--card-2)); }
+
+  [data-theme="light"] {
+    --bg: #E6E4E0;
+    --grid: rgba(12, 12, 12, .045);
+    --glow: rgba(220, 200, 167, .55);
+    --card: #FBFAF8;
+    --card-2: #F1EFEB;
+    --card-3: #E9E6E1;
+    --line: #E3E0DA;
+    --text: #0C0C0C;
+    --muted: #7C7A75;
+    --muted-2: #A9A6A0;
+    --sand: #DCC8A7;
+    --bronze: #AC936C;
+    --amber: #EBAA3F;
+    --amber-soft: #F7E6C4;
+    --bar: #E7DDCB;
+    --green: #3E9A55;
+    --green-soft: #DFF0DD;
+    --red: #D24B45;
+    --red-soft: #F8DEDB;
+    --primary: #0C0C0C;
+    --on-primary: #FFFFFF;
+    --shadow: 0 1px 2px rgba(12,12,12,.04), 0 8px 24px rgba(12,12,12,.05);
+    --nav: rgba(251, 250, 248, .86);
+  }
+  [data-theme="dark"] {
+    --bg: #0F0E0D;
+    --grid: rgba(255, 255, 255, .028);
+    --glow: rgba(172, 147, 108, .16);
+    --card: #1A1917;
+    --card-2: #232220;
+    --card-3: #2C2A27;
+    --line: #2C2A26;
+    --text: #F3F0EB;
+    --muted: #9B978F;
+    --muted-2: #6E6A63;
+    --sand: #6B5D47;
+    --bronze: #C7AC80;
+    --amber: #F0B653;
+    --amber-soft: rgba(240, 182, 83, .16);
+    --bar: #36322C;
+    --green: #6CC07A;
+    --green-soft: rgba(108, 192, 122, .14);
+    --red: #F06B64;
+    --red-soft: rgba(240, 107, 100, .15);
+    --primary: #F3F0EB;
+    --on-primary: #0C0C0C;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --nav: rgba(26, 25, 23, .88);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--text); min-height: 100vh;
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    /* soft tiled backdrop like the Solora shots */
+    background:
+      radial-gradient(120% 60% at 85% -10%, var(--glow), transparent 60%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 56px 56px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 56px 56px,
+      var(--bg);
+    background-attachment: fixed;
+    transition: background-color .25s, color .25s;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    padding: calc(var(--safe-top) + 12px) 18px 12px;
+    display: flex; align-items: center; gap: 10px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+  .brand svg { width: 32px; height: 32px; flex: none; transition: transform .4s cubic-bezier(.2,.9,.2,1.4); } .brand:active svg { transform: rotate(-8deg) scale(.94); }
+  .brand h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .round {
+    width: 42px; height: 42px; border-radius: 50%; border: 0; flex: none;
+    background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; color: var(--text);
+  }
+  .round:active { transform: scale(.95); }
+  .round svg { width: 20px; height: 20px; }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); flex: none; }
+  .live.ok { background: var(--green); }
+  .live.bad { background: var(--red); }
+  .back { display: flex; align-items: center; gap: 4px; background: none; border: 0; padding: 6px 2px; font-size: 16px; font-weight: 500; color: var(--text); flex: none; }
+  .back svg { width: 22px; height: 22px; }
+  .head-title { flex: 1; text-align: center; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  main { padding: 4px 14px calc(var(--safe-bottom) + 100px); max-width: 640px; margin: 0 auto; }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--card); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .card.tight { padding: 14px 16px; }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 500; margin: 0 0 12px; }
+  .card-title .ic { width: 26px; height: 26px; border-radius: 50%; background: var(--card-2); display: grid; place-items: center; flex: none; }
+  .card-title .ic svg { width: 14px; height: 14px; color: var(--accent-text); }
+  .card-title .right { margin-left: auto; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row2 .card { margin-bottom: 0; }
+  .row2 + * { margin-top: 12px; }
+
+  .big { display: flex; align-items: baseline; gap: 6px; }
+  .big b { font-size: 42px; font-weight: 600; letter-spacing: -1.6px; line-height: 1; }
+  .big span { color: var(--muted); font-size: 15px; }
+  .big.small b { font-size: 28px; letter-spacing: -.8px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .sub .good { color: var(--green); font-weight: 600; }
+  .sub .warn { color: var(--amber); font-weight: 600; }
+  .sub .bad { color: var(--red); font-weight: 600; }
+
+  /* segmented pills: 1H 6H 24H */
+  .seg { display: flex; background: var(--card-2); border-radius: 999px; padding: 4px; gap: 2px; }
+  .seg button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 7px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  [data-theme="dark"] .seg button.on { background: var(--card-3); }
+  .seg.small button { padding: 5px 9px; font-size: 12px; }
+
+  /* charts */
+  .chart { margin-top: 14px; }
+  .chart svg { width: 100%; height: 130px; display: block; overflow: visible; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-2); margin-top: 6px; padding: 0 2px; }
+  .chart-empty { height: 130px; display: grid; place-items: center; color: var(--muted-2); font-size: 13px; text-align: center; padding: 0 20px; }
+
+  /* meter */
+  .meter { height: 10px; border-radius: 999px; background: var(--card-2); overflow: hidden; margin-top: 12px; }
+  .meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s cubic-bezier(.2,.8,.2,1), background-color .3s; }
+  .meter i.bad { background: var(--red); }
+  .ticks { display: flex; justify-content: space-between; margin-top: 10px; height: 14px; align-items: flex-end; }
+  .ticks i { width: 1.5px; height: 6px; background: var(--muted-2); opacity: .5; border-radius: 1px; }
+  .ticks i:nth-child(5n+1) { height: 12px; opacity: .9; }
+
+  /* status pill */
+  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 600; background: var(--card-2); color: var(--muted); white-space: nowrap; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.Online { background: var(--green-soft); color: var(--green); }
+  .pill.Starting { background: var(--amber-soft); color: var(--amber); }
+  .pill.Starting::before { animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* ---------- Server list ---------- */
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 4px 10px; }
+  .section-head h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.2px; }
+  .section-head span { color: var(--muted); font-size: 13px; }
+
+  .server { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: var(--radius); padding: 14px 14px 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; }
+  .server:active { transform: scale(.985); }
+  .server .info { flex: 1; min-width: 0; }
+  .server .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.2px; }
+  .server .meta { font-size: 13px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .server .meta .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .server .count { text-align: right; flex: none; }
+  .server .count b { font-size: 20px; font-weight: 600; letter-spacing: -.5px; }
+  .server .count small { display: block; font-size: 11px; color: var(--muted); }
+  .server .chev { color: var(--muted-2); flex: none; width: 16px; height: 16px; }
+
+  /* ---------- Detail ---------- */
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .detail-head .map { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .chart-switch { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; font-size: 14px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-weight: 500; }
+
+  .banner { display: flex; align-items: center; gap: 10px; background: var(--amber-soft); color: var(--text); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; margin-top: 14px; }
+  .banner .grow { flex: 1; }
+
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ctl { border: 0; background: var(--card-2); border-radius: var(--radius); padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .ctl svg { width: 22px; height: 22px; }
+  .ctl:active:not(:disabled) { transform: scale(.96); }
+  .ctl:disabled { opacity: .35; cursor: default; }
+  .ctl.primary { background: var(--primary); color: var(--on-primary); }
+  .ctl.danger svg { color: var(--red); }
+
+  .btn { border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); padding: 12px 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; flex: none; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.ghost { background: var(--card-2); color: var(--text); }
+  .btn.small { padding: 7px 13px; font-size: 13px; }
+  .btn.danger { background: var(--red-soft); color: var(--red); }
+
+  .field { display: flex; gap: 8px; }
+  .field input { flex: 1; min-width: 0; }
+  input[type=text], input[type=password], input[type=search] {
+    background: var(--card-2); border: 1.5px solid transparent; border-radius: 999px; padding: 12px 16px; outline: none;
+    font-size: 16px; /* 16px stops iPhone from zooming in */ -webkit-appearance: none; appearance: none; color: var(--text);
+  }
+  input::placeholder { color: var(--muted-2); }
+  input:focus { border-color: var(--accent); background: var(--card); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { border: 0; background: var(--card-2); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); }
+  .chip:active { background: var(--card-3); }
+
+  .console { margin-top: 12px; background: var(--card-2); border-radius: var(--radius-sm); padding: 12px 14px; min-height: 64px; max-height: 260px; overflow: auto; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .console .cmd { color: var(--accent-text); }
+  .console .err { color: var(--red); }
+  .console .empty { color: var(--muted-2); }
+
+  .player { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .player:first-child { border-top: 0; padding-top: 2px; }
+  .player .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+  .muted { color: var(--muted); font-size: 14px; margin: 0; }
+
+  /* ---------- Mods ---------- */
+  .mod { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .mod:first-child { border-top: 0; }
+  .mod .mname { flex: 1; min-width: 0; }
+  .mod .mname div { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mod .mname small { color: var(--muted); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+  .mod.off .mname div { color: var(--muted); }
+  .mod .order { display: flex; gap: 2px; flex: none; }
+  .icon-sm { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--card-2); display: grid; place-items: center; color: var(--muted); flex: none; }
+  .icon-sm svg { width: 15px; height: 15px; }
+  .icon-sm:disabled { opacity: .3; }
+  .icon-sm.x:active { background: var(--red-soft); color: var(--red); }
+
+  .switch { position: relative; width: 44px; height: 26px; flex: none; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--card-3); transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::after { transform: translateX(18px); }
+
+  .savebar {
+    position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px); z-index: 12;
+    max-width: 616px; margin: 0 auto; background: var(--primary); color: var(--on-primary);
+    border-radius: 22px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  }
+  .savebar .grow { flex: 1; min-width: 0; font-size: 14px; }
+  .savebar label { display: flex; align-items: center; gap: 6px; font-size: 13px; opacity: .85; margin-top: 2px; }
+  .savebar input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+  .savebar .btn { background: var(--accent); color: #0C0C0C; }
+  .savebar .btn.ghost { background: transparent; color: var(--on-primary); opacity: .8; padding: 12px 8px; }
+
+  /* ---------- Activity ---------- */
+  .event { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .event:first-child { border-top: 0; padding-top: 0; }
+  .event .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); margin-top: 6px; flex: none; }
+  .event .dot.Error { background: var(--red); } .event .dot.Warning { background: var(--amber); } .event .dot.Good { background: var(--green); }
+  .event .t { font-size: 12px; color: var(--muted); }
+  .event .m { font-size: 14px; overflow-wrap: anywhere; }
+
+  /* ---------- Bottom nav ---------- */
+  nav {
+    position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 12px);
+    display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--nav);
+    backdrop-filter: saturate(150%) blur(18px); -webkit-backdrop-filter: saturate(150%) blur(18px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  }
+  nav button { border: 0; background: none; border-radius: 999px; padding: 10px 18px; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  nav button svg { width: 19px; height: 19px; }
+  nav button.on { background: var(--primary); color: var(--on-primary); }
+
+  /* ---------- Login ---------- */
+  #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #login .card { width: 100%; max-width: 360px; padding: 28px 22px; text-align: center; }
+  #login img { width: 76px; height: 76px; border-radius: 20px; margin-bottom: 14px; }
+  #login h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.6px; }
+  #login p { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
+  #login input { width: 100%; margin-bottom: 10px; text-align: center; }
+  #login .btn { width: 100%; padding: 14px; font-size: 16px; }
+  #login .error { color: var(--red); min-height: 22px; margin-top: 10px; font-size: 14px; }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 84px); transform: translateX(-50%) translateY(16px);
+    background: var(--primary); color: var(--on-primary); padding: 12px 18px; border-radius: 16px; font-size: 14px;
+    max-width: calc(100% - 32px); width: max-content; box-shadow: 0 10px 34px rgba(0,0,0,.25);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 30;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.bad { background: var(--red); color: #fff; }
+
+  /* ---------- Motion ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+  .enter > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  .enter > *:nth-child(2) { animation-delay: .05s; } .enter > *:nth-child(3) { animation-delay: .1s; }
+  .enter > *:nth-child(4) { animation-delay: .15s; } .enter > *:nth-child(5) { animation-delay: .2s; }
+  .enter > *:nth-child(6) { animation-delay: .25s; } .enter > *:nth-child(n+7) { animation-delay: .3s; }
+  .enter-list > .server { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms + .15s); }
+  svg .bar.grow { transform-box: fill-box; transform-origin: bottom; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 14ms); }
+  svg .line.grow { stroke-dasharray: 1; animation: draw 1.1s cubic-bezier(.4,0,.2,1) both; }
+  svg .area.grow { animation: fade .9s .3s ease both; }
+  .card, .server, .ctl, .seg button, .chip, input, .round, nav, header, .btn, .icon-sm, .pill { transition: background-color .3s ease, color .3s ease, box-shadow .3s ease, border-color .2s ease, transform .15s ease; }
+  .seg button.on { animation: pop .3s ease both; }
+  .pill { transition: background-color .4s ease, color .4s ease; }
+  .chart { transition: opacity .25s ease; }
+  html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- Appearance sheet ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.32); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 640px; margin: 0 auto; background: var(--card);
+    border-radius: 28px 28px 0 0; padding: 10px 20px calc(var(--safe-bottom) + 22px); transform: translateY(105%);
+    transition: transform .45s cubic-bezier(.2,.9,.2,1); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+  .sheet.open { transform: none; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--card-3); margin: 0 auto 14px; }
+  .sheet h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.4px; }
+  .sheet .label { font-size: 13px; color: var(--muted); font-weight: 600; margin: 18px 0 10px; }
+  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px; }
+  .swatch { aspect-ratio: 1; border-radius: 50%; border: 0; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .swatch::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid var(--text); opacity: 0; transform: scale(.85); transition: opacity .25s, transform .25s; }
+  .swatch.on::after { opacity: 1; transform: none; }
+  .swatch:active { transform: scale(.92); }
+  .setting-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .setting-row span { flex: 1; }
+  .setting-row input[type=time], .setting-row input[type=number] { width: 140px; text-align: right; border: 0; border-radius: 12px; background: var(--card-2); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; padding: 8px 12px; -webkit-appearance: none; appearance: none; }
+  .actions3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .actions3 .btn { padding: 11px 6px; font-size: 14px; }
+  .list-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .list-row:first-child { border-top: 0; }
+  .list-row .grow { flex: 1; min-width: 0; }
+  .list-row small { color: var(--muted); display: block; font-size: 12px; }
+  .two-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .editor { position: fixed; inset: 0; z-index: 45; background: var(--bg); display: flex; flex-direction: column;
+    padding: calc(var(--safe-top) + 10px) 14px calc(var(--safe-bottom) + 12px); transform: translateY(100%); visibility: hidden; transition: transform .4s cubic-bezier(.2,.9,.2,1), visibility 0s .4s; }
+  .editor.open { transform: none; visibility: visible; transition: transform .4s cubic-bezier(.2,.9,.2,1); }
+  .editor header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .editor header b { flex: 1; font-size: 17px; }
+  .editor textarea { flex: 1; width: 100%; resize: none; border: 0; border-radius: var(--radius-sm); background: var(--card); color: var(--text);
+    padding: 12px; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
+  .editor .note { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
+  .preview { display: flex; align-items: center; gap: 12px; background: var(--card-2); border-radius: 18px; padding: 12px 14px; margin-top: 14px; }
+  .preview .bars { display: flex; align-items: flex-end; gap: 3px; height: 34px; flex: 1; }
+  .preview .bars i { flex: 1; border-radius: 3px; background: var(--accent-bar); transition: background-color .3s; }
+  .preview .bars i:last-child { background: var(--accent); }
+
+  .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; opacity: .7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Loading screen (shows right away, until the PC answers) ---------- */
+  #splash { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; transition: opacity .35s ease, visibility 0s .35s; }
+  #splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash svg { width: 72px; height: 72px; animation: splashPulse 1.6s ease-in-out infinite; }
+  #splash h1 { margin: 4px 0 0; font-size: 22px; letter-spacing: -.4px; }
+  #splash .bar { width: 140px; height: 4px; border-radius: 2px; background: var(--card-3); overflow: hidden; }
+  #splash .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--accent); animation: splashBar 1.1s ease-in-out infinite; }
+  #splash p { margin: 0; color: var(--muted); font-size: 14px; max-width: 280px; line-height: 1.45; min-height: 40px; }
+  #splash .btn { margin-top: 4px; }
+  @keyframes splashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.92); } }
+  @keyframes splashBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <defs><linearGradient id="logoRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F24C4C"/><stop offset="1" stop-color="#CC232B"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoRed)"/>
+      <path d="M12.5 7.5 8.5 24.5M17.6 7.5l-4 17M22.7 7.5l-4 17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Login -->
+<div id="splash" role="status" aria-live="polite">
+  <svg><use href="#logo"/></svg>
+  <h1>ASCT+ Mobile</h1>
+  <div class="bar"><i></i></div>
+  <p id="splashText">Connecting to your PC…</p>
+  <button class="btn ghost small hidden" id="splashRetry" type="button">Try again</button>
+</div>
+
+<section id="login" class="hidden">
+  <form class="card" id="loginForm" autocomplete="on">
+    <img src="/icon-180.png" alt="">
+    <h1>ASCT+ Mobile</h1>
+    <p>Enter the password from ASCT Settings</p>
+    <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="loginBtn">Log in</button>
+    <div class="error" id="loginError"></div>
+  </form>
+</section>
+
+<!-- App -->
+<section id="app" class="hidden">
+  <header id="listHeader">
+    <div class="brand"><svg><use href="#logo"/></svg><h1 id="title">ASCT+ Mobile</h1></div>
+    <span class="live" id="liveDot" title="Connection to the PC"></span>
+    <button class="round appearanceBtn" aria-label="Appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/></svg></button>
+    <button class="round" id="logoutBtn" aria-label="Log out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
+  </header>
+
+  <header id="detailHeader" class="hidden">
+    <button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <div class="head-title" id="detailTitle"></div>
+    <button class="round appearanceBtn" aria-label="Appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/></svg></button>
+  </header>
+
+  <!-- Overview + server list -->
+  <main id="serversView">
+    <div class="card">
+      <div class="card-title">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg></span>
+        Players online
+        <span class="right" id="peakText"></span>
+      </div>
+      <div class="big num"><b id="sumPlayers">–</b><span id="sumSlots">players</span></div>
+      <div class="sub" id="sumSub">&nbsp;</div>
+      <div class="chart" id="overviewChart"></div>
+      <div class="seg" id="rangeSeg" style="margin-top:14px">
+        <button data-range="1h" class="on">1H</button><button data-range="6h">6H</button><button data-range="24h">24H</button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="card tight">
+        <div class="card-title" style="margin-bottom:8px">PC memory</div>
+        <div class="big small num"><b id="ramUsed">–</b><span id="ramTotal"></span></div>
+        <div class="meter"><i id="ramBar" style="width:0"></i></div>
+        <div class="sub" id="ramSub">&nbsp;</div>
+      </div>
+      <div class="card tight">
+        <div class="card-title" style="margin-bottom:8px">Servers</div>
+        <div class="big small num"><b id="sumOnline">–</b><span id="sumTotal"></span></div>
+        <div class="ticks" id="serverTicks"></div>
+        <div class="sub" id="serverSub">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="card tight" style="margin-top:12px">
+      <div class="card-title" style="margin-bottom:10px">All servers</div>
+      <div class="actions3">
+        <button class="btn ghost" data-all="start">Start all</button>
+        <button class="btn ghost" data-all="stop">Stop all</button>
+        <button class="btn ghost" data-all="update">Update all</button>
+      </div>
+      <div class="sub" id="updateSummary">&nbsp;</div>
+    </div>
+
+    <div class="section-head"><h2>Your servers</h2><span id="listNote"></span></div>
+    <div id="serverList"><p class="muted">Loading…</p></div>
+  </main>
+
+  <!-- One server -->
+  <main id="detailView" class="hidden">
+    <div class="card">
+      <div class="detail-head">
+        <div><div style="font-size:19px;font-weight:650;letter-spacing:-.3px" id="dName"></div><div class="map" id="dMap"></div></div>
+        <span class="pill" id="dPill"></span>
+      </div>
+      <div class="big num" style="margin-top:18px"><b id="dBig">–</b><span id="dBigUnit"></span></div>
+      <div class="sub" id="dBigSub">&nbsp;</div>
+      <div class="chart" id="detailChart"></div>
+      <div class="chart-switch">
+        <div class="seg small" id="metricSeg"><button data-metric="players" class="on">Players</button><button data-metric="ram">RAM</button><button data-metric="cpu">CPU</button></div>
+        <div class="seg small" id="detailRangeSeg"><button data-range="1h" class="on">1H</button><button data-range="6h">6H</button><button data-range="24h">24H</button></div>
+      </div>
+      <div class="banner hidden" id="dUpdateBanner"><span class="spinner"></span><span class="grow" id="dUpdateText">Updating…</span></div>
+      <div class="banner hidden" id="dRestartBanner"><span class="grow" id="dRestartText"></span><button class="btn small ghost" data-action="cancel">Cancel</button></div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button class="ctl primary" data-action="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start</button>
+        <button class="ctl danger" data-action="stop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>Stop</button>
+        <button class="ctl" data-action="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restart</button>
+        <button class="ctl" data-action="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save</button>
+        <button class="ctl" data-action="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Backup</button>
+        <button class="ctl" data-action="update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Update</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <dl class="kv" id="dInfo"></dl>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>Message players</div>
+      <form class="field" id="broadcastForm">
+        <input type="text" id="broadcastText" placeholder="Shows on everyone's screen" enterkeyhint="send" autocomplete="off">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>Players <span id="dPlayerCount"></span><button class="btn small ghost right" id="refreshPlayers">Refresh</button></div>
+      <div id="dPlayers"><p class="muted">—</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span>Mods <span id="modCount"></span></div>
+      <form class="field" id="addModForm">
+        <input type="text" id="addModText" placeholder="CurseForge mod ID, e.g. 928621" inputmode="numeric" enterkeyhint="done" autocomplete="off">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input type="search" id="modSearch" placeholder="Search your mods" style="flex:1;min-width:0" autocomplete="off">
+        <button class="btn ghost small" id="modNames" type="button">Show mod names</button>
+      </div>
+      <div id="modList" style="margin-top:8px"><p class="muted">Loading…</p></div>
+      <button class="btn ghost small hidden" id="modMore" style="width:100%;margin-top:8px"></button>
+      <p class="muted" style="font-size:12px;margin-top:12px">Mods load from the top down. New mods download the next time the server starts.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>Console</div>
+      <form class="field" id="rconForm">
+        <input type="text" id="rconText" placeholder="e.g. slomo 2" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace">
+        <button class="btn" type="submit">Run</button>
+      </form>
+      <div class="chips">
+        <button class="chip" data-cmd="ListPlayers">ListPlayers</button>
+        <button class="chip" data-cmd="slomo 1">slomo 1</button>
+        <button class="chip" data-cmd="slomo 2">slomo 2</button>
+        <button class="chip" data-cmd="SaveWorld">SaveWorld</button>
+        <button class="chip" data-cmd="DestroyWildDinos">DestroyWildDinos</button>
+      </div>
+      <div class="console" id="console"><span class="empty">Command replies show up here.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Restarts</div>
+      <div id="settingsBox"><p class="muted">Loading…</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg></span>Game settings</div>
+      <div class="two-btn">
+        <button class="btn ghost" data-ini="gus">GameUserSettings.ini</button>
+        <button class="btn ghost" data-ini="game">Game.ini</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Passwords stay hidden and unchanged. A copy of the old file is kept on the PC.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></span>Backups <span id="backupNote"></span><button class="btn small ghost right" data-action="backup">Back up now</button></div>
+      <div id="backupList"><p class="muted">Loading…</p></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Restoring a backup is done on the PC, so you can check nobody is playing first.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Server log<button class="btn small ghost right" id="loadLog">Show</button></div>
+      <div class="console hidden" id="logBox" style="max-height:360px"></div>
+    </div>
+  </main>
+
+  <main id="activityView" class="hidden">
+    <div class="card" id="activityList"><p class="muted">Loading…</p></div>
+  </main>
+
+  <nav id="tabs">
+    <button class="on" data-tab="servers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
+    <button data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button>
+  </nav>
+
+  <div class="savebar hidden" id="saveBar">
+    <div class="grow">
+      <div><b>Unsaved mod changes</b></div>
+      <label><input type="checkbox" id="modAllServers"> <span id="modAllLabel">Use on all servers</span></label>
+    </div>
+    <button class="btn ghost" id="modDiscard">Undo</button>
+    <button class="btn" id="modSave">Save changes</button>
+  </div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <h3 id="sheetTitle">Appearance</h3>
+  <div class="label">Theme</div>
+  <div class="seg" id="themeSeg"><button data-theme-pick="auto">Auto</button><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></div>
+  <div class="label">Accent colour</div>
+  <div class="swatches" id="swatches">
+    <button class="swatch" data-accent-pick="amber" style="background:#E8A33A" aria-label="Amber"></button>
+    <button class="swatch" data-accent-pick="red" style="background:#E5383B" aria-label="Red"></button>
+    <button class="swatch" data-accent-pick="orange" style="background:#FF4D1C" aria-label="Orange"></button>
+    <button class="swatch" data-accent-pick="green" style="background:#3E9A55" aria-label="Green"></button>
+    <button class="swatch" data-accent-pick="blue" style="background:#3B6FE0" aria-label="Blue"></button>
+    <button class="swatch" data-accent-pick="purple" style="background:#8A5CF5" aria-label="Purple"></button>
+    <button class="swatch" data-accent-pick="pink" style="background:#E0457B" aria-label="Pink"></button>
+  </div>
+  <div class="preview"><svg width="34" height="34"><use href="#logo"/></svg><div class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:100%"></i></div></div>
+  <div class="label">Motion</div>
+  <div class="setting-row" style="border-top:0;padding-top:0"><span>Animations</span><label class="switch"><input type="checkbox" id="motionToggle" aria-label="Animations"><span></span></label></div>
+  <button class="btn" id="sheetDone" style="width:100%;margin-top:10px">Done</button>
+</div>
+
+<div class="editor" id="editor" role="dialog" aria-modal="true">
+  <header>
+    <button class="btn ghost small" id="editorCancel">Cancel</button>
+    <b id="editorTitle">Settings</b>
+    <button class="btn small" id="editorSave">Save</button>
+  </header>
+  <div class="note" id="editorNote"></div>
+  <textarea id="editorText" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const state = {
+    servers: [], system: null, currentId: null, tab: 'servers',
+    range: '1h', detailRange: '1h', metric: 'players',
+    overviewHistory: null, detailHistory: null,
+    mods: null, savedMods: null, modsDirty: false, modServerCount: 0, showAllMods: false, modFilter: '',
+    busy: false
+  };
+  let pollTimer = null, toastTimer = null, tick = 0;
+
+  // ---------- Appearance: theme, accent colour, motion ----------
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const darkQuery = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function themePref() { const t = read('asct-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; }
+  function applyTheme() {
+    const pref = themePref();
+    const t = pref === 'auto' ? (darkQuery && darkQuery.matches ? 'dark' : 'light') : pref;
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeColor').setAttribute('content', t === 'dark' ? '#0F0E0D' : '#E6E4E0');
+    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.themePick === pref));
+    redrawCharts();
+  }
+  function applyAccent(a) {
+    document.documentElement.setAttribute('data-accent', a);
+    document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('on', b.dataset.accentPick === a));
+    redrawCharts();
+  }
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (themePref() === 'auto') applyTheme(); });
+  $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store('asct-theme', b.dataset.themePick); applyTheme(); });
+  $('swatches').addEventListener('click', e => { const b = e.target.closest('.swatch'); if (!b) return; store('asct-accent', b.dataset.accentPick); applyAccent(b.dataset.accentPick); });
+  $('motionToggle').checked = read('asct-motion') !== 'off';
+  $('motionToggle').addEventListener('change', e => { store('asct-motion', e.target.checked ? 'on' : 'off'); document.documentElement.classList.toggle('no-motion', !e.target.checked); });
+  function openSheet(open) { $('scrim').classList.toggle('open', open); $('sheet').classList.toggle('open', open); }
+  document.querySelectorAll('.appearanceBtn').forEach(b => b.addEventListener('click', () => openSheet(true)));
+  $('scrim').addEventListener('click', () => openSheet(false));
+  $('sheetDone').addEventListener('click', () => openSheet(false));
+  applyTheme();
+  applyAccent(read('asct-accent') || 'amber');
+
+  // Count numbers up or down smoothly
+  function animateNumber(el, to) {
+    const n = Number(to);
+    const from = Number(el.dataset.val ?? NaN);
+    el.dataset.val = isNaN(n) ? '' : n;
+    if (isNaN(n) || isNaN(from) || from === n || document.documentElement.classList.contains('no-motion')) { el.textContent = to; return; }
+    const start = performance.now(), dur = 650;
+    const step = t => {
+      const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (n - from) * e);
+      if (k < 1 && el.dataset.val == n) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---------- API ----------
+  async function api(path, body) {
+    const opts = body === undefined
+      ? { credentials: 'same-origin' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-ASCT': '1' }, body: JSON.stringify(body) };
+    let res;
+    try {
+      res = await fetch(path, opts);
+      $('liveDot').className = 'live ok';
+    } catch (e) {
+      $('liveDot').className = 'live bad';
+      throw new Error("Can't reach the PC. Is it on, with ASCT open and Tailscale connected?");
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { }
+    if (res.status === 401 && path !== '/api/login') { showLogin(); throw new Error('Please log in.'); }
+    if (!res.ok) throw new Error((data && data.error) || `Error ${res.status}`);
+    return data;
+  }
+
+  function toast(text, bad) {
+    const t = $('toast');
+    t.textContent = text;
+    t.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.className = '', bad ? 5000 : 3400);
+  }
+
+  // ---------- Login ----------
+  function hideSplash() { $('splash').classList.add('gone'); clearTimeout(splashTimer); }
+  function showLogin() {
+    hideSplash();
+    stopPolling();
+    $('app').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    setTimeout(() => $('password').focus(), 50);
+  }
+  function showApp() {
+    hideSplash();
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    route();
+    startPolling();
+  }
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('loginError').textContent = '';
+    $('loginBtn').disabled = true;
+    try {
+      await api('/api/login', { password: $('password').value });
+      $('password').value = '';
+      showApp();
+    } catch (err) {
+      $('loginError').textContent = err.message;
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  });
+  $('logoutBtn').addEventListener('click', async () => {
+    if (!confirm('Log out of ASCT+ Mobile?')) return;
+    try { await api('/api/logout', {}); } catch (e) { }
+    showLogin();
+  });
+
+  // ---------- Navigation (uses the address #, so the iPhone back swipe works) ----------
+  function route() {
+    const m = location.hash.match(/^#server-(\d+)$/);
+    const newId = m ? Number(m[1]) : null;
+    if (newId !== state.currentId) { state.mods = null; state.savedMods = null; setDirty(false); state.showAllMods = false; state.modFilter = ''; $('modSearch').value = ''; }
+    state.currentId = newId;
+    const detail = newId !== null;
+    if ($('editor').classList.contains('open')) closeEditor();
+
+    $('listHeader').classList.toggle('hidden', detail);
+    $('detailHeader').classList.toggle('hidden', !detail);
+    $('tabs').classList.toggle('hidden', detail);
+    $('serversView').classList.toggle('hidden', detail || state.tab !== 'servers');
+    $('activityView').classList.toggle('hidden', detail || state.tab !== 'activity');
+    $('detailView').classList.toggle('hidden', !detail);
+    $('title').textContent = state.tab === 'activity' ? 'Activity' : 'ASCT+ Mobile';
+    const shown = detail ? $('detailView') : state.tab === 'activity' ? $('activityView') : $('serversView');
+    shown.classList.remove('enter'); void shown.offsetWidth; shown.classList.add('enter');
+    clearTimeout(shown._t); shown._t = setTimeout(() => shown.classList.remove('enter'), 1200);
+    if (detail) chartKeys.detail = null;
+
+    if (detail) {
+      $('console').innerHTML = '<span class="empty">Command replies show up here.</span>';
+      $('dPlayers').innerHTML = '<p class="muted">Loading…</p>';
+      $('dPlayerCount').textContent = '';
+      $('modList').innerHTML = '<p class="muted">Loading…</p>';
+      state.detailHistory = null;
+      renderDetail();
+      $('logBox').classList.add('hidden'); $('loadLog').textContent = 'Show';
+      loadPlayers(); loadDetailHistory(); loadMods(); loadSettings(); loadBackups();
+      window.scrollTo(0, 0);
+    } else if (state.tab === 'activity') {
+      loadActivity();
+    }
+  }
+  window.addEventListener('hashchange', () => {
+    if (state.modsDirty && !location.hash.startsWith('#server-' + state.currentId)) {
+      if (!confirm('You have unsaved mod changes. Leave without saving?')) { history.forward(); return; }
+    }
+    route();
+  });
+  $('backBtn').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = ''));
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+    state.tab = b.dataset.tab;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    route();
+    window.scrollTo(0, 0);
+  }));
+
+  function setSeg(seg, attr, value) { seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset[attr] === value)); }
+  $('rangeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.range = b.dataset.range; setSeg($('rangeSeg'), 'range', state.range); loadOverviewHistory(); });
+  $('detailRangeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.detailRange = b.dataset.range; setSeg($('detailRangeSeg'), 'range', state.detailRange); loadDetailHistory(); });
+  $('metricSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.metric = b.dataset.metric; setSeg($('metricSeg'), 'metric', state.metric); renderDetailChart(); });
+
+  // ---------- Charts (simple SVG) ----------
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function barChart(points, key, maxHint, animate) {
+    const W = 300, H = 130, gap = 3;
+    const n = points.length;
+    const max = Math.max(maxHint || 0, ...points.map(p => p[key]), 1);
+    const bw = (W - gap * (n - 1)) / n;
+    let lastWithData = -1;
+    points.forEach((p, i) => { if (p.hasData) lastWithData = i; });
+    const bars = points.map((p, i) => {
+      const h = p.hasData ? Math.max(3, (p[key] / max) * (H - 8)) : 3;
+      const x = i * (bw + gap), y = H - h;
+      const fill = !p.hasData ? css('--card-2') : i === lastWithData ? css('--accent') : css('--accent-bar');
+      return `<rect class="bar${animate ? ' grow' : ''}" style="--i:${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, bw / 2).toFixed(1)}" fill="${fill}"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}</svg>` + axis(points);
+  }
+
+  function lineChart(points, key, maxHint, animate) {
+    const W = 300, H = 130;
+    const pts = points.map((p, i) => ({ x: points.length > 1 ? i * W / (points.length - 1) : 0, v: p[key], has: p.hasData }));
+    const data = pts.filter(p => p.has);
+    if (data.length < 2) return '';
+    const max = Math.max(maxHint || 0, ...data.map(p => p.v)) * 1.15 || 1;
+    const y = v => (H - 6 - (v / max) * (H - 16)).toFixed(1);
+    let d = '';
+    data.forEach((p, i) => {
+      if (i === 0) { d += `M${p.x.toFixed(1)} ${y(p.v)}`; return; }
+      const prev = data[i - 1], cx = ((prev.x + p.x) / 2).toFixed(1);
+      d += ` C${cx} ${y(prev.v)} ${cx} ${y(p.v)} ${p.x.toFixed(1)} ${y(p.v)}`;
+    });
+    const area = d + ` L${data[data.length - 1].x.toFixed(1)} ${H} L${data[0].x.toFixed(1)} ${H} Z`;
+    const amber = css('--accent'); const g = animate ? ' grow' : '';
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${amber}" stop-opacity=".28"/><stop offset="1" stop-color="${amber}" stop-opacity="0"/></linearGradient></defs>
+      <path class="area${g}" d="${area}" fill="url(#ga)"/>
+      <path class="line${g}" pathLength="1" d="${d}" fill="none" stroke="${amber}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>` + axis(points);
+  }
+
+  function axis(points) {
+    const n = points.length, idx = [0, Math.round(n * .25), Math.round(n * .5), Math.round(n * .75), n - 1];
+    return `<div class="axis">${idx.map(i => `<span>${esc(points[Math.min(i, n - 1)].label)}</span>`).join('')}</div>`;
+  }
+
+  function emptyChart(text) { return `<div class="chart-empty">${esc(text)}</div>`; }
+
+  const chartKeys = {};
+  function shouldAnimate(slot, key) { const a = chartKeys[slot] !== key; chartKeys[slot] = key; return a; }
+  function redrawCharts() { if (typeof renderOverviewChart === 'function' && state.overviewHistory !== undefined) { renderOverviewChart(); renderDetailChart(); } }
+
+  // ---------- Overview ----------
+  async function loadServers() {
+    try {
+      state.servers = await api('/api/servers');
+      renderOverview();
+      if (state.currentId !== null) renderDetail();
+    } catch (e) {
+      if (!state.servers.length) $('serverList').innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    }
+  }
+  async function loadSystem() {
+    try { state.system = await api('/api/system'); renderSystem(); } catch (e) { }
+  }
+  async function loadOverviewHistory() {
+    try { state.overviewHistory = await api(`/api/history?server=all&range=${state.range}`); renderOverviewChart(); } catch (e) { }
+  }
+
+  function playersText(s) {
+    if (s.kind !== 'Online') return '–';
+    return s.players >= 0 ? `${s.players}<small style="display:inline;font-size:13px;color:var(--muted);font-weight:500">/${s.slots}</small>` : '…';
+  }
+
+  function renderOverview() {
+    const sv = state.servers;
+    const online = sv.filter(s => s.kind === 'Online');
+    const players = online.reduce((n, s) => n + Math.max(0, s.players), 0);
+    const slots = online.reduce((n, s) => n + s.slots, 0);
+    animateNumber($('sumPlayers'), players);
+    $('sumSlots').textContent = slots ? `of ${slots} slots` : 'players';
+    const busiest = online.filter(s => s.players > 0).sort((a, b) => b.players - a.players)[0];
+    $('sumSub').innerHTML = busiest ? `Busiest: <span class="good">${esc(busiest.name)}</span> with ${busiest.players}` : (online.length ? 'Nobody is playing right now' : 'No servers are running');
+
+    animateNumber($('sumOnline'), online.length);
+    $('sumTotal').textContent = `of ${sv.length} online`;
+    const starting = sv.filter(s => s.kind === 'Starting').length;
+    $('serverTicks').innerHTML = sv.map(s => `<i style="height:${s.kind === 'Online' ? 14 : 6}px;opacity:1;width:${Math.max(4, Math.floor(100 / Math.max(sv.length, 1)) - 4)}%;border-radius:3px;background:${s.kind === 'Online' ? 'var(--green)' : s.kind === 'Starting' ? 'var(--amber)' : 'var(--card-3)'}"></i>`).join('');
+    const restarting = sv.filter(s => s.restarting).length;
+    $('serverSub').innerHTML = restarting ? `<span class="warn">${restarting} restarting</span>` : starting ? `<span class="warn">${starting} starting</span>` : `${sv.length - online.length} stopped`;
+
+    const updating = sv.filter(s => s.updating);
+    const behind = sv.filter(s => s.update === 'Update available').length;
+    $('updateSummary').innerHTML = updating.length
+      ? `<span class="warn">Updating: ${updating.map(s => esc(s.name) + ' (' + esc((s.updateStep || '').toLowerCase()) + ')').join(', ')}</span>`
+      : behind ? `<span class="warn">${behind} server${behind > 1 ? 's need' : ' needs'} an update</span>` : 'All servers up to date';
+    document.querySelectorAll('[data-all]').forEach(b => b.disabled = state.busy);
+
+    if (!sv.length) { $('serverList').innerHTML = '<p class="muted">No servers set up in ASCT.</p>'; return; }
+
+    $('serverList').innerHTML = sv.map(s => {
+      let meta = esc(s.map.replace(/_WP$/, ''));
+      if (s.updating) meta = `<span style="color:var(--amber)">${esc(s.updateStep || 'Updating…')}…</span>`;
+      else if (s.restarting) meta = `<span style="color:var(--amber)">${esc(s.restartStatus || 'Restarting…')}</span>`;
+      else if (s.kind === 'Online' && s.stats) meta += ' · ' + esc(s.stats.replace(/^Up /, 'up ').replace(/ · CPU [^·]*/, ''));
+      return `
+        <div class="server" data-id="${s.id}">
+          <div class="info">
+            <div class="name">${esc(s.name)}</div>
+            <div class="meta"><span class="pill ${esc(s.kind)}">${esc(s.kind)}</span><span class="txt">${meta}</span></div>
+          </div>
+          <div class="count num"><b>${playersText(s)}</b><small>players</small></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>`;
+    }).join('');
+    document.querySelectorAll('.server').forEach((el, i) => { el.style.setProperty('--i', i); el.addEventListener('click', () => location.hash = 'server-' + el.dataset.id); });
+    if (!state.listShown) {
+      state.listShown = true;
+      $('serverList').classList.add('enter-list');
+      setTimeout(() => $('serverList').classList.remove('enter-list'), 1400);
+    }
+  }
+
+  function renderOverviewChart() {
+    const h = state.overviewHistory;
+    if (!h) { $('overviewChart').innerHTML = emptyChart('Loading…'); return; }
+    if (!h.points.some(p => p.hasData)) { $('overviewChart').innerHTML = emptyChart('The chart fills in as ASCT records player counts (every minute).'); $('peakText').textContent = ''; return; }
+    $('overviewChart').innerHTML = barChart(h.points, 'players', 4, shouldAnimate('overview', state.range + h.points.some(p => p.hasData)));
+    const peak = Math.max(...h.points.map(p => p.players));
+    $('peakText').innerHTML = `<span class="num" style="color:var(--text);font-weight:600">Peak ${peak}</span>`;
+  }
+
+  function renderSystem() {
+    const s = state.system;
+    if (!s || s.ramUsed == null) { $('ramUsed').textContent = '–'; return; }
+    const pct = s.ramTotal ? s.ramUsed / s.ramTotal * 100 : 0;
+    $('ramUsed').textContent = s.ramUsed.toFixed(1);
+    $('ramTotal').textContent = `/ ${s.ramTotal.toFixed(0)} GB`;
+    $('ramBar').style.width = Math.min(100, pct).toFixed(0) + '%';
+    $('ramBar').className = pct > 88 ? 'bad' : '';
+    $('ramSub').innerHTML = pct > 88 ? `<span class="bad">${pct.toFixed(0)}% used, crash risk</span>` : pct > 75 ? `<span class="warn">${pct.toFixed(0)}% used</span>` : `<span class="good">${pct.toFixed(0)}%</span> used`;
+  }
+
+  // ---------- Detail ----------
+  function current() { return state.servers.find(s => s.id === state.currentId); }
+
+  function renderDetail() {
+    const s = current();
+    if (!s) return;
+    $('detailTitle').textContent = s.name;
+    $('dName').textContent = s.name;
+    $('dMap').textContent = `${s.map.replace(/_WP$/, '')} · port ${s.port}`;
+    $('dPill').className = 'pill ' + s.kind;
+    $('dPill').textContent = s.status || s.kind;
+
+    renderBigNumber();
+
+    const rows = [
+      s.stats ? ['Running', s.stats.replace(/^Up /, '')] : null,
+      s.version ? ['Version', s.version] : null,
+      s.update ? ['Updates', s.update] : null,
+      s.nextRestart ? ['Daily restart', s.nextRestart] : null,
+      s.lastBackup ? ['Last backup', s.lastBackup] : null,
+      ['Restart after crash', s.autoRestart ? 'On' : 'Off'],
+    ].filter(Boolean);
+    $('dInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+
+    $('dUpdateBanner').classList.toggle('hidden', !s.updating);
+    $('dUpdateText').textContent = `${s.updateStep || 'Updating'}… players can rejoin once it's back online.`;
+    $('dRestartBanner').classList.toggle('hidden', !s.restarting || s.updating);
+    $('dRestartText').textContent = s.restartStatus || 'Restart in progress…';
+
+    const running = s.kind !== 'Stopped';
+    const blocked = state.busy || s.busy || s.restarting || s.updating;
+    const enable = { start: !running && !blocked, stop: running && !blocked, restart: running && !blocked, save: running && !state.busy, backup: !state.busy, update: !blocked };
+    document.querySelectorAll('#detailView .controls .ctl').forEach(b => b.disabled = !enable[b.dataset.action]);
+    document.querySelectorAll('#broadcastForm button, #rconForm button').forEach(b => b.disabled = !running);
+  }
+
+  function renderBigNumber() {
+    const s = current();
+    if (!s) return;
+    const h = state.detailHistory;
+    const last = h ? [...h.points].reverse().find(p => p.hasData) : null;
+    if (state.metric === 'players') {
+      animateNumber($('dBig'), s.kind === 'Online' && s.players >= 0 ? s.players : '–');
+      $('dBigUnit').textContent = `of ${s.slots} players`;
+      const peak = h ? Math.max(...h.points.map(p => p.players)) : 0;
+      $('dBigSub').innerHTML = h && h.points.some(p => p.hasData) ? `Peak <span class="good">${peak}</span> in the last ${state.detailRange.toUpperCase()}` : '&nbsp;';
+    } else if (state.metric === 'ram') {
+      $('dBig').textContent = last ? last.ram.toFixed(1) : '–';
+      $('dBigUnit').textContent = 'GB RAM';
+      const sys = state.system;
+      $('dBigSub').innerHTML = sys && sys.ramTotal && last ? `${(last.ram / sys.ramTotal * 100).toFixed(0)}% of the PC's ${sys.ramTotal.toFixed(0)} GB` : '&nbsp;';
+    } else {
+      $('dBig').textContent = last ? last.cpu.toFixed(0) : '–';
+      $('dBigUnit').textContent = '% CPU';
+      $('dBigSub').innerHTML = 'Share of the whole PC';
+    }
+  }
+
+  async function loadDetailHistory() {
+    const id = state.currentId;
+    if (id === null) return;
+    try {
+      const h = await api(`/api/history?server=${id}&range=${state.detailRange}`);
+      if (id !== state.currentId) return;
+      state.detailHistory = h;
+      renderDetailChart();
+    } catch (e) { }
+  }
+
+  function renderDetailChart() {
+    if (state.currentId === null) return;
+    renderBigNumber();
+    const h = state.detailHistory;
+    if (!h) { $('detailChart').innerHTML = emptyChart('Loading…'); return; }
+    if (!h.points.some(p => p.hasData)) { $('detailChart').innerHTML = emptyChart('The chart fills in while the phone app is on (one point a minute).'); return; }
+    const s = current();
+    const anim = shouldAnimate('detail', state.currentId + state.detailRange + state.metric);
+    $('detailChart').innerHTML = state.metric === 'players'
+      ? barChart(h.points, 'players', s ? Math.min(s.slots, 4) : 4, anim)
+      : (lineChart(h.points, state.metric, state.metric === 'cpu' ? 10 : 2, anim) || emptyChart('Not enough data yet.'));
+  }
+
+  const confirmText = {
+    stop: s => `Stop ${s.name}?\n\nPlayers are warned, the world is saved, then it shuts down.`,
+    restart: s => `Restart ${s.name}?\n\nPlayers get a warning countdown, then it saves and starts again.`,
+    update: s => `Check for an ARK update for ${s.name} and install it?\n\nIf there is one, players are warned, it saves, backs up, updates and restarts.`,
+    cancel: s => `Cancel the restart on ${s.name}?`,
+  };
+
+  async function doAction(action, text, skipConfirm) {
+    const s = current();
+    if (!s) return;
+    if (!skipConfirm && confirmText[action] && !confirm(confirmText[action](s))) return;
+
+    state.busy = true; renderDetail();
+    const btn = document.querySelector(`#detailView .controls [data-action="${action}"]`);
+    const label = btn ? btn.innerHTML : '';
+    if (btn) btn.innerHTML = '<span class="spinner"></span>Working…';
+    try {
+      const r = await api(`/api/servers/${s.id}/${action}`, { text: text ?? null });
+      toast(r.message || 'Done', r.ok === false);
+      if (action === 'backup') loadBackups();
+      return r;
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      state.busy = false;
+      if (btn) btn.innerHTML = label;
+      await loadServers();
+    }
+  }
+  document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => doAction(b.dataset.action)));
+
+  $('broadcastForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('broadcastText').value.trim();
+    if (!text) return;
+    const r = await doAction('broadcast', text);
+    if (r && r.ok) $('broadcastText').value = '';
+  });
+
+  // ---------- Players ----------
+  async function loadPlayers() {
+    const id = state.currentId;
+    if (id === null) return;
+    try {
+      const r = await api(`/api/servers/${id}/players`);
+      if (id !== state.currentId) return;
+      if (!r.running) { $('dPlayers').innerHTML = '<p class="muted">Server isn\'t running.</p>'; $('dPlayerCount').textContent = ''; return; }
+      if (r.error) { $('dPlayers').innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
+      $('dPlayerCount').textContent = `· ${r.players.length}`;
+      $('dPlayers').innerHTML = r.players.length
+        ? r.players.map(p => `
+            <div class="player">
+              <span class="avatar">${esc((p.name[0] || '?').toUpperCase())}</span>
+              <span class="pname">${esc(p.name)}</span>
+              <button class="btn small danger" data-kick="${esc(p.id)}" data-name="${esc(p.name)}">Kick</button>
+            </div>`).join('')
+        : '<p class="muted">Nobody is online.</p>';
+      document.querySelectorAll('[data-kick]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm(`Kick ${b.dataset.name}?`)) return;
+        await doAction('kick', b.dataset.kick);
+        loadPlayers();
+      }));
+    } catch (e) {
+      $('dPlayers').innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    }
+  }
+  $('refreshPlayers').addEventListener('click', loadPlayers);
+
+  // ---------- Mods ----------
+  const MOD_PREVIEW = 8;
+
+  async function loadMods() {
+    const id = state.currentId;
+    if (id === null) return;
+    try {
+      const r = await api(`/api/servers/${id}/mods`);
+      if (id !== state.currentId) return;
+      state.mods = r.mods.map(m => ({ id: m.id, name: m.name, active: m.active }));
+      state.savedMods = JSON.stringify(state.mods);
+      state.modServerCount = r.serverCount;
+      setDirty(false);
+      renderMods();
+    } catch (e) {
+      $('modList').innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    }
+  }
+
+  function setDirty(dirty) {
+    state.modsDirty = dirty;
+    $('saveBar').classList.toggle('hidden', !dirty);
+    $('modAllLabel').textContent = `Use on all ${state.modServerCount || ''} servers`.replace('  ', ' ');
+  }
+  function changed() { setDirty(JSON.stringify(state.mods) !== state.savedMods); renderMods(); }
+
+  function renderMods() {
+    const mods = state.mods;
+    if (!mods) return;
+    const on = mods.filter(m => m.active).length;
+    $('modCount').textContent = mods.length ? `· ${on} on${mods.length - on ? `, ${mods.length - on} off` : ''}` : '';
+
+    const filter = state.modFilter.toLowerCase();
+    let shown = mods.map((m, i) => ({ m, i })).filter(x => !filter || x.m.id.includes(filter) || (x.m.name || '').toLowerCase().includes(filter));
+    const total = shown.length;
+    if (!filter && !state.showAllMods) shown = shown.slice(0, MOD_PREVIEW);
+
+    $('modList').innerHTML = !mods.length
+      ? '<p class="muted">No mods. Add one with its CurseForge ID.</p>'
+      : !shown.length ? '<p class="muted">No mods match.</p>'
+      : shown.map(({ m, i }) => `
+        <div class="mod${m.active ? '' : ' off'}" data-i="${i}">
+          <label class="switch"><input type="checkbox" data-toggle="${i}" ${m.active ? 'checked' : ''} aria-label="On or off"><span></span></label>
+          <div class="mname"><div>${m.name ? esc(m.name) : '<span style="color:var(--muted)">Name not known yet</span>'}</div><small>${esc(m.id)}</small></div>
+          <div class="order">
+            <button class="icon-sm" data-up="${i}" ${i === 0 || filter ? 'disabled' : ''} aria-label="Move up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+            <button class="icon-sm" data-down="${i}" ${i === mods.length - 1 || filter ? 'disabled' : ''} aria-label="Move down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="icon-sm x" data-remove="${i}" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>`).join('');
+
+    const more = $('modMore');
+    const hiddenCount = total - shown.length;
+    more.classList.toggle('hidden', !!filter || (hiddenCount <= 0 && !state.showAllMods) || mods.length <= MOD_PREVIEW);
+    more.textContent = state.showAllMods ? 'Show fewer' : `Show all ${mods.length} mods`;
+  }
+
+  $('modList').addEventListener('change', e => {
+    const t = e.target.closest('[data-toggle]');
+    if (!t) return;
+    state.mods[Number(t.dataset.toggle)].active = t.checked;
+    changed();
+  });
+  $('modList').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const mods = state.mods;
+    if (b.dataset.up !== undefined) { const i = Number(b.dataset.up); [mods[i - 1], mods[i]] = [mods[i], mods[i - 1]]; }
+    else if (b.dataset.down !== undefined) { const i = Number(b.dataset.down); [mods[i + 1], mods[i]] = [mods[i], mods[i + 1]]; }
+    else if (b.dataset.remove !== undefined) {
+      const i = Number(b.dataset.remove);
+      if (!confirm(`Remove ${mods[i].name || 'mod ' + mods[i].id}?`)) return;
+      mods.splice(i, 1);
+    } else return;
+    changed();
+  });
+  $('modMore').addEventListener('click', () => { state.showAllMods = !state.showAllMods; renderMods(); });
+  $('modSearch').addEventListener('input', e => { state.modFilter = e.target.value.trim(); renderMods(); });
+
+  $('addModForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!state.mods) return;
+    const ids = ($('addModText').value.match(/\d{4,}/g) || []);
+    if (!ids.length) { toast('Type the mod ID number from its CurseForge page.', true); return; }
+    let added = 0;
+    ids.forEach(id => {
+      id = String(Number(id));
+      if (!state.mods.some(m => m.id === id)) { state.mods.push({ id, name: '', active: true }); added++; }
+    });
+    $('addModText').value = '';
+    if (!added) { toast('That mod is already in the list.'); return; }
+    state.showAllMods = true;
+    changed();
+    toast(`Added ${added} mod${added > 1 ? 's' : ''}. Tap Save when you're done.`);
+  });
+
+  $('modDiscard').addEventListener('click', () => { state.mods = JSON.parse(state.savedMods); changed(); });
+
+  $('modSave').addEventListener('click', async () => {
+    const s = current();
+    if (!s || !state.mods) return;
+    const all = $('modAllServers').checked;
+    if (all && !confirm(`Use this mod list on all ${state.modServerCount} servers?`)) return;
+    $('modSave').disabled = true;
+    $('modSave').innerHTML = '<span class="spinner"></span>';
+    try {
+      const r = await api(`/api/servers/${s.id}/mods`, { mods: state.mods, allServers: all });
+      $('modAllServers').checked = false;
+      await loadMods();
+      if (r.needsRestart && s.kind !== 'Stopped' && confirm(`${r.message}\n\nRestart ${s.name} now? Players get the usual warning first.`)) {
+        await doAction('restart', null, true);
+      } else {
+        toast(r.message);
+      }
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      $('modSave').disabled = false;
+      $('modSave').textContent = 'Save changes';
+    }
+  });
+
+  // ---------- Console ----------
+  const dangerous = /^(DestroyWildDinos|DestroyAll|DestroyStructures|DoExit|KillPlayer|Ban|ClearPlayerInventory|DestroyTribe|wipe)/i;
+  async function runCommand(cmd) {
+    const s = current();
+    if (!s || !cmd) return;
+    if (dangerous.test(cmd) && !confirm(`Run "${cmd}" on ${s.name}?\n\nThis can't be undone.`)) return;
+    const out = $('console');
+    if (out.querySelector('.empty')) out.innerHTML = '';
+    out.insertAdjacentHTML('beforeend', `<div class="cmd">› ${esc(cmd)}</div>`);
+    out.scrollTop = out.scrollHeight;
+    try {
+      const r = await api(`/api/servers/${s.id}/rcon`, { text: cmd });
+      out.insertAdjacentHTML('beforeend', `<div${r.ok === false ? ' class="err"' : ''}>${esc(r.message)}</div>`);
+    } catch (e) {
+      out.insertAdjacentHTML('beforeend', `<div class="err">${esc(e.message)}</div>`);
+    }
+    out.scrollTop = out.scrollHeight;
+  }
+  $('rconForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const cmd = $('rconText').value.trim();
+    if (!cmd) return;
+    $('rconText').value = '';
+    runCommand(cmd);
+  });
+  document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => runCommand(b.dataset.cmd)));
+
+  // ---------- All servers ----------
+  const allConfirm = {
+    start: 'Start every stopped server?',
+    stop: 'Save and stop every running server?\n\nPlayers are warned first.',
+    update: 'Update every server that needs it?\n\nRunning servers save, stop, update and start again, one at a time.'
+  };
+  document.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', async () => {
+    const action = b.dataset.all;
+    if (!confirm(allConfirm[action])) return;
+    state.busy = true;
+    const label = b.textContent;
+    b.innerHTML = '<span class="spinner"></span>';
+    document.querySelectorAll('[data-all]').forEach(x => x.disabled = true);
+    try {
+      const r = await api(`/api/all/${action}`, {});
+      toast(r.message || 'Done', r.ok === false);
+    } catch (e) { toast(e.message, true); }
+    finally {
+      state.busy = false;
+      b.textContent = label;
+      await loadServers();
+    }
+  }));
+
+  // ---------- Mod names ----------
+  $('modNames').addEventListener('click', async () => {
+    const s = current();
+    if (!s) return;
+    if (state.modsDirty) { toast('Save or undo your mod changes first.', true); return; }
+    const b = $('modNames');
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      const r = await api(`/api/servers/${s.id}/modnames`, {});
+      toast(r.message, r.ok === false);
+      await loadMods();
+    } catch (e) { toast(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'Show mod names'; }
+  });
+
+  // ---------- Restart settings ----------
+  async function loadSettings() {
+    const id = state.currentId;
+    if (id === null) return;
+    try {
+      const st = await api(`/api/servers/${id}/settings`);
+      if (id !== state.currentId) return;
+      const sw = (key, label) => `<div class="setting-row"><span>${label}</span><label class="switch"><input type="checkbox" data-set="${key}" ${st[key] ? 'checked' : ''}><span></span></label></div>`;
+      const time = /^\d{1,2}:\d{2}$/.test(st.restartTime) ? st.restartTime.padStart(5, '0') : '03:00';
+      $('settingsBox').innerHTML =
+        sw('dailyRestart', 'Restart every day') +
+        `<div class="setting-row"><span>Restart time</span><input type="time" id="setTime" value="${esc(time)}"></div>` +
+        `<div class="setting-row"><span>Warn players (minutes)</span><input type="number" id="setWarn" min="1" max="60" value="${st.warningMinutes}" inputmode="numeric"></div>` +
+        sw('updateOnRestart', 'Update during the daily restart') +
+        sw('autoRestart', 'Restart after a crash') +
+        sw('startWithAsct', 'Start when ASCT opens') +
+        `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
+        `<button class="btn" id="saveSettings" style="width:100%;margin-top:8px">Save changes</button>`;
+      $('saveSettings').addEventListener('click', saveSettings);
+    } catch (e) { $('settingsBox').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+  }
+  async function saveSettings() {
+    const s = current();
+    if (!s) return;
+    const body = { restartTime: $('setTime').value, warningMinutes: Number($('setWarn').value), slots: Number($('setSlots').value) };
+    document.querySelectorAll('[data-set]').forEach(c => body[c.dataset.set] = c.checked);
+    const b = $('saveSettings');
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      const r = await api(`/api/servers/${s.id}/settings`, body);
+      toast(r.message, r.ok === false);
+      await loadServers();
+    } catch (e) { toast(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'Save changes'; }
+  }
+
+  // ---------- Game settings editor ----------
+  let editing = null;
+  document.querySelectorAll('[data-ini]').forEach(b => b.addEventListener('click', async () => {
+    const s = current();
+    if (!s) return;
+    try {
+      const r = await api(`/api/servers/${s.id}/ini?file=${b.dataset.ini}`);
+      editing = { id: s.id, file: r.file, original: r.text };
+      $('editorTitle').textContent = r.name;
+      $('editorNote').textContent = (r.exists ? '' : 'This file doesn\'t exist yet, saving creates it. ') +
+        (r.running ? 'The server is running: it uses the changes after a restart. ARK can rewrite GameUserSettings.ini when it shuts down, so stopping it first is safest.' : 'Used the next time the server starts.');
+      $('editorText').value = r.text;
+      $('editor').classList.add('open');
+    } catch (e) { toast(e.message, true); }
+  }));
+  function closeEditor() { $('editor').classList.remove('open'); editing = null; }
+  $('editorCancel').addEventListener('click', () => {
+    if (editing && $('editorText').value !== editing.original && !confirm('Discard your changes?')) return;
+    closeEditor();
+  });
+  $('editorSave').addEventListener('click', async () => {
+    if (!editing) return;
+    const b = $('editorSave');
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      const r = await api(`/api/servers/${editing.id}/ini`, { file: editing.file, text: $('editorText').value });
+      toast(r.message, r.ok === false);
+      if (r.ok !== false) closeEditor();
+    } catch (e) { toast(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'Save'; }
+  });
+
+  // ---------- Backups ----------
+  async function loadBackups() {
+    const id = state.currentId;
+    if (id === null) return;
+    try {
+      const r = await api(`/api/servers/${id}/backups`);
+      if (id !== state.currentId) return;
+      $('backupNote').textContent = r.backups.length ? `· ${r.backups.length}` : '';
+      $('backupList').innerHTML = r.backups.length
+        ? r.backups.slice(0, 8).map(b => `<div class="list-row"><div class="grow">${esc(b.when)}<small>${esc(b.why)}</small></div><span class="muted num">${esc(b.size)}</span></div>`).join('')
+        : '<p class="muted">No backups yet.</p>';
+    } catch (e) { $('backupList').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+  }
+
+  // ---------- Server log ----------
+  async function loadLog() {
+    const s = current();
+    if (!s) return;
+    const box = $('logBox');
+    box.classList.remove('hidden');
+    $('loadLog').textContent = 'Refresh';
+    try {
+      const r = await api(`/api/servers/${s.id}/log`);
+      box.innerHTML = r.lines.length ? r.lines.map(l => `<div>${esc(l)}</div>`).join('') + `<div class="empty">${esc(r.note)}</div>` : `<span class="empty">${esc(r.note)}</span>`;
+      box.scrollTop = box.scrollHeight;
+    } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+  $('loadLog').addEventListener('click', loadLog);
+
+  // ---------- Activity ----------
+  async function loadActivity() {
+    try {
+      const items = await api('/api/activity');
+      $('activityList').innerHTML = items.length
+        ? items.map(e => `<div class="event"><span class="dot ${esc(e.kind)}"></span><div><div class="t">${esc(e.time)} · ${esc(e.server)}</div><div class="m">${esc(e.message)}</div></div></div>`).join('')
+        : '<p class="muted">Nothing yet.</p>';
+    } catch (e) {
+      $('activityList').innerHTML = `<p class="muted">${esc(e.message)}</p>`;
+    }
+  }
+
+  // ---------- Polling ----------
+  function startPolling() {
+    stopPolling();
+    loadServers(); loadSystem(); loadOverviewHistory();
+    pollTimer = setInterval(() => {
+      if (document.hidden) return;
+      tick++;
+      loadServers();
+      if (tick % 3 === 0) loadSystem();
+      if (tick % 12 === 0) { if (state.currentId === null) loadOverviewHistory(); else loadDetailHistory(); }
+      if (state.currentId !== null && tick % 6 === 0) loadPlayers();
+      if (state.currentId === null && state.tab === 'activity' && tick % 3 === 0) loadActivity();
+    }, 5000);
+  }
+  function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && pollTimer) { loadServers(); loadSystem(); if (state.currentId !== null) { loadPlayers(); loadDetailHistory(); } else loadOverviewHistory(); }
+  });
+
+  // ---------- Start ----------
+  let splashTimer = null;
+  function connect() {
+    $('splashText').textContent = 'Connecting to your PC…';
+    $('splashRetry').classList.add('hidden');
+    clearTimeout(splashTimer);
+    splashTimer = setTimeout(() => { $('splashText').textContent = 'Still connecting… the PC can take a few seconds to answer.'; }, 5000);
+    // Give up waiting after 20 seconds instead of sitting on a blank screen
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000));
+    Promise.race([api('/api/me'), timeout]).then(showApp).catch(e => {
+      if (!$('login').classList.contains('hidden')) return;          // the PC answered: not logged in
+      if (e.message === 'Please log in.') { showLogin(); return; }
+      clearTimeout(splashTimer);
+      $('splashText').textContent = "Can't reach your PC. Make sure Tailscale is on, the PC is awake and ASCT+ is open.";
+      $('splashRetry').classList.remove('hidden');
+    });
+  }
+  $('splashRetry').addEventListener('click', connect);
+  connect();
+})();
+</script>
+</body>
+</html>

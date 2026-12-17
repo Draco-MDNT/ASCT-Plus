@@ -1,0 +1,514 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+
+namespace ARKServerCreationTool
+{
+    /// <summary>
+    /// Friendly editor for the most common ARK server settings (rates, breeding, server name, PvE...).
+    /// Only settings the user changes are written; everything else in the ini files is left alone.
+    /// </summary>
+    public partial class GameSettingsView : UserControl
+    {
+        private enum SettingKind { Number, Toggle, Text }
+        private enum IniTarget { GameUserSettings, GameIni }
+
+        private sealed class SettingDef
+        {
+            public IniTarget File;
+            public string Section = "";
+            public string Key = "";
+            public string Label = "";
+            public SettingKind Kind;
+            public double Min, Max;
+            public string Default = "";
+            public string Help = "";
+        }
+
+        private sealed class SettingRow
+        {
+            public SettingDef Def = null!;
+            public string? Original;            // value in the file (null = not in the file)
+            public Func<string> GetValue = null!;
+            public Action<string> SetValue = null!;
+            public bool Dirty;                  // changed by the user since the page was loaded
+        }
+
+        // When the files were last written at load time, to notice files edited, deleted or recreated later
+        private DateTime gusStamp, gameStamp;
+        private bool building;
+
+        private static DateTime Stamp(string path) => File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
+
+        private bool FilesChangedOnDisk => Stamp(Server.GUSConfigPath) != gusStamp || Stamp(GameIniPath) != gameStamp;
+
+        private bool HasUnsavedChanges => rows.Any(r => r.Dirty);
+
+        private const string ServerSettings = "ServerSettings";
+        private const string GameMode = "/script/shootergame.shootergamemode";
+
+        private static SettingDef Num(IniTarget file, string section, string key, string label, double min, double max, string def, string help) =>
+            new SettingDef { File = file, Section = section, Key = key, Label = label, Kind = SettingKind.Number, Min = min, Max = max, Default = def, Help = help };
+
+        private static SettingDef Bool(string key, string label, bool def, string help) =>
+            new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
+
+        private static SettingDef Text(string section, string key, string label, string help) =>
+            new SettingDef { File = IniTarget.GameUserSettings, Section = section, Key = key, Label = label, Kind = SettingKind.Text, Help = help };
+
+        private static readonly (string title, SettingDef[] settings)[] Groups =
+        {
+            ("Server", new[]
+            {
+                Text("SessionSettings", "SessionName", "Server name", "The name shown in the server list."),
+                Text(ServerSettings, "ServerPassword", "Join password", "Players need this to join. Leave blank for no password."),
+                Text("MessageOfTheDay", "Message", "Message of the day", "Shown to players when they join."),
+                Num(IniTarget.GameUserSettings, "MessageOfTheDay", "Duration", "Message of the day duration (seconds)", 5, 120, "20", "How long the message of the day stays on screen."),
+                Bool("ServerPVE", "PvE (players can't damage each other)", false, "Turns off player-vs-player damage."),
+                Bool("AllowThirdPersonPlayer", "Allow third-person view", true, "Lets players switch to third person."),
+                Bool("ServerCrosshair", "Show crosshair", true, "Shows the aiming crosshair."),
+                Bool("ShowMapPlayerLocation", "Show your own location on the map", true, "Players can see where they are on the map."),
+                Bool("AllowFlyerCarryPvE", "Flyers can pick up dinos (PvE)", false, "Lets flying dinos carry other creatures on PvE servers."),
+                Bool("alwaysNotifyPlayerJoined", "Announce when players join", false, "Shows a message when someone joins."),
+                Bool("alwaysNotifyPlayerLeft", "Announce when players leave", false, "Shows a message when someone leaves."),
+            }),
+            ("Rates", new[]
+            {
+                Num(IniTarget.GameUserSettings, ServerSettings, "XPMultiplier", "XP", 0.1, 20, "1", "How fast players and dinos gain experience. 2 = double XP."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "TamingSpeedMultiplier", "Taming speed", 0.1, 50, "1", "How fast dinos tame. 3 = three times faster."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "HarvestAmountMultiplier", "Harvest amount", 0.1, 20, "1", "How many resources you get per hit."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "ResourcesRespawnPeriodMultiplier", "Resource respawn time", 0.1, 5, "1", "Lower = trees, rocks and bushes grow back faster."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "OverrideOfficialDifficulty", "Difficulty (max wild level ÷ 30)", 1, 10, "5", "5 = wild dinos up to level 150. 10 = up to level 300."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "DayCycleSpeedScale", "Day/night cycle speed", 0.1, 5, "1", "Higher = days and nights pass faster."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "NightTimeSpeedScale", "Night speed", 0.1, 5, "1", "Higher = nights pass faster than days."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterFoodDrainMultiplier", "Player hunger", 0.1, 5, "1", "Lower = players get hungry more slowly."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterWaterDrainMultiplier", "Player thirst", 0.1, 5, "1", "Lower = players get thirsty more slowly."),
+                Num(IniTarget.GameUserSettings, ServerSettings, "DinoCharacterFoodDrainMultiplier", "Dino hunger", 0.1, 5, "1", "Lower = tamed dinos get hungry more slowly."),
+            }),
+            ("Breeding", new[]
+            {
+                Num(IniTarget.GameIni, GameMode, "MatingIntervalMultiplier", "Time between matings", 0.01, 5, "1", "Lower = dinos can mate again sooner. 0.1 = ten times sooner."),
+                Num(IniTarget.GameIni, GameMode, "MatingSpeedMultiplier", "Mating speed", 0.1, 10, "1", "Higher = mating finishes faster."),
+                Num(IniTarget.GameIni, GameMode, "EggHatchSpeedMultiplier", "Egg hatch speed", 0.1, 100, "1", "Higher = eggs hatch faster (and gestation finishes faster)."),
+                Num(IniTarget.GameIni, GameMode, "BabyMatureSpeedMultiplier", "Baby grow-up speed", 0.1, 100, "1", "Higher = babies grow up faster."),
+                Num(IniTarget.GameIni, GameMode, "BabyCuddleIntervalMultiplier", "Time between imprint cuddles", 0.01, 5, "1", "Lower = babies want cuddles more often."),
+                Num(IniTarget.GameIni, GameMode, "BabyImprintAmountMultiplier", "Imprint per cuddle", 0.1, 10, "1", "Higher = each cuddle gives more imprint."),
+            }),
+        };
+
+        private readonly int serverID;
+        private readonly List<SettingRow> rows = new List<SettingRow>();
+        private IniFile gus = null!;
+        private IniFile gameIni = null!;
+
+        private ASCTServerConfig Server => ASCTGlobalConfig.Instance.Servers.First(s => s.ID == serverID);
+        private string GameIniPath => Path.Combine(Server.GameDirectory, @"ShooterGame\Saved\Config\WindowsServer\Game.ini");
+
+        public int ServerID => serverID;
+
+        public GameSettingsView(int serverID)
+        {
+            InitializeComponent();
+            this.serverID = serverID;
+
+            lbl_title.Text = "Game Settings";
+
+            LoadAndBuild();
+        }
+
+        private void View_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!IsVisible) return;
+
+            banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+
+            // The files may have been edited, deleted or recreated since this page was built
+            if (FilesChangedOnDisk)
+            {
+                if (HasUnsavedChanges) banner_changed.Visibility = Visibility.Visible;
+                else LoadAndBuild();
+            }
+        }
+
+        private async void btn_copyFrom_Click(object sender, RoutedEventArgs e)
+        {
+            if (HasUnsavedChanges &&
+                MessageBox.Show("You have unsaved changes on this page. They'll be lost when the copied settings are loaded.\n\nContinue?",
+                    "Copy Game Settings", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            var dialog = new CopySettingsWindow(Server) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() != true) return;
+
+            GameProcessManager pm = Server.ProcessManager;
+            bool wasRunning = Server.IsRunning;
+
+            if (wasRunning &&
+                MessageBox.Show($"{Server.Name} is running. It will save the world, shut down, take the copied settings and start again. Players will be disconnected for a few minutes.\n\nContinue?",
+                    "Copy Game Settings", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            btn_copyFrom.IsEnabled = false;
+            btn_save.IsEnabled = false;
+            try
+            {
+                if (wasRunning)
+                {
+                    btn_copyFrom.Content = "Stopping...";
+                    await pm.BroadcastAsync("Server restarting in a moment to apply new settings. Your progress is being saved.");
+                    await System.Threading.Tasks.Task.Delay(3000);
+                    await pm.GracefulStopAsync(_ => { });
+                }
+
+                var copied = new List<string>();
+
+                if (dialog.SourceGus != null)
+                {
+                    IniCopier.CopyGameUserSettings(dialog.SourceGus, Server.GUSConfigPath, dialog.KeepIdentity);
+                    copied.Add("GameUserSettings.ini");
+                }
+
+                if (dialog.SourceGame != null)
+                {
+                    IniCopier.CopyWhole(dialog.SourceGame, GameIniPath);
+                    copied.Add("Game.ini");
+                }
+
+                ActivityLog.Write(Server.Name, $"Copied {string.Join(" and ", copied)} from {dialog.SourceDescription}" + (dialog.KeepIdentity ? " (kept this server's name, passwords and ports)." : "."));
+
+                if (wasRunning) pm.Start();
+
+                LoadAndBuild();
+
+                MessageBox.Show($"Copied {string.Join(" and ", copied)} from {dialog.SourceDescription}." +
+                                "\n\nThe old files were kept as .bak copies in the same folder." +
+                                (wasRunning ? "\n\nThe server is starting again with the copied settings." : "\n\nThey'll apply the next time the server starts."),
+                                "Copy Game Settings");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Couldn't copy settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                btn_copyFrom.Content = "Copy From...";
+                btn_copyFrom.IsEnabled = true;
+                btn_save.IsEnabled = true;
+                banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void btn_openFolder_Click(object sender, RoutedEventArgs e)
+        {
+            string? folder = Path.GetDirectoryName(Server.GUSConfigPath);
+            if (folder == null) return;
+
+            if (!Directory.Exists(folder))
+            {
+                MessageBox.Show($"This folder doesn't exist yet:\n\n{folder}\n\nARK creates it the first time the server starts. Saving here will also create it.", "Open Folder");
+                return;
+            }
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+
+        private void LoadAndBuild()
+        {
+            building = true;
+
+            gusStamp = Stamp(Server.GUSConfigPath);
+            gameStamp = Stamp(GameIniPath);
+            gus = IniFile.Load(Server.GUSConfigPath);
+            gameIni = IniFile.Load(GameIniPath);
+
+            static string Describe(string path) => File.Exists(path)
+                ? $"{path}   (last saved {File.GetLastWriteTime(path):MMM d, h:mm tt})"
+                : $"{path}   (doesn't exist yet - ARK's defaults shown)";
+            lbl_files.Text = "Reading:\n" + Describe(Server.GUSConfigPath) + "\n" + Describe(GameIniPath);
+            banner_changed.Visibility = Visibility.Collapsed;
+
+            rows.Clear();
+            panel_settings.Children.Clear();
+
+            foreach (var (title, settings) in Groups)
+            {
+                var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 12) };
+                var stack = new StackPanel();
+                stack.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("SectionTitle"), Margin = new Thickness(0, 0, 0, 8) });
+
+                foreach (SettingDef def in settings)
+                {
+                    stack.Children.Add(BuildRow(def));
+                }
+
+                card.Child = stack;
+                panel_settings.Children.Add(card);
+            }
+
+            banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+            building = false;
+        }
+
+        private FrameworkElement BuildRow(SettingDef def)
+        {
+            IniFile file = def.File == IniTarget.GameIni ? gameIni : gus;
+            string? original = file.Get(def.Section, def.Key);
+            string current = original ?? def.Default;
+
+            var row = new SettingRow { Def = def, Original = original };
+            rows.Add(row);
+
+            var grid = new Grid { Margin = new Thickness(0, 3, 0, 3), ToolTip = def.Help };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+
+            if (def.Kind == SettingKind.Toggle)
+            {
+                var check = new CheckBox { Content = def.Label, IsChecked = bool.TryParse(current, out bool b) && b, Margin = new Thickness(0, 4, 0, 4) };
+                Grid.SetColumnSpan(check, 3);
+                grid.Children.Add(check);
+
+                check.Click += (s, e) => row.Dirty = true;
+                row.GetValue = () => check.IsChecked == true ? "True" : "False";
+                row.SetValue = v => check.IsChecked = bool.TryParse(v, out bool vb) && vb;
+                return grid;
+            }
+
+            var label = new TextBlock { Text = def.Label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 10, 0) };
+            grid.Children.Add(label);
+
+            if (def.Kind == SettingKind.Text)
+            {
+                var box = new TextBox { Text = current, Height = 30 };
+                box.TextChanged += (s, e) => { if (!building) row.Dirty = true; };
+                Grid.SetColumn(box, 1);
+                Grid.SetColumnSpan(box, 2);
+                grid.Children.Add(box);
+
+                row.GetValue = () => box.Text.Trim();
+                row.SetValue = v => box.Text = v;
+                return grid;
+            }
+
+            // Number: slider + text box kept in sync
+            double value = ParseNumber(current) ?? ParseNumber(def.Default) ?? 1;
+            var slider = new Slider
+            {
+                Minimum = def.Min,
+                Maximum = def.Max,
+                Value = Math.Clamp(value, def.Min, def.Max),
+                VerticalAlignment = VerticalAlignment.Center,
+                SmallChange = 0.1,
+                LargeChange = 1,
+                Margin = new Thickness(0, 0, 10, 0)
+            };
+            var text = new TextBox { Text = FormatNumber(value), Height = 30, HorizontalContentAlignment = HorizontalAlignment.Right };
+
+            bool syncing = false;
+            slider.ValueChanged += (s, e) =>
+            {
+                if (!building) row.Dirty = true;
+                if (syncing) return;
+                syncing = true;
+                // Round to something sensible for the range
+                double step = def.Max - def.Min > 20 ? 0.5 : def.Max - def.Min > 2 ? 0.1 : 0.01;
+                text.Text = FormatNumber(Math.Round(slider.Value / step) * step);
+                syncing = false;
+            };
+            text.TextChanged += (s, e) =>
+            {
+                if (!building) row.Dirty = true;
+                if (syncing) return;
+                double? typed = ParseNumber(text.Text);
+                if (typed == null) return;
+                syncing = true;
+                slider.Value = Math.Clamp(typed.Value, def.Min, def.Max);
+                syncing = false;
+            };
+
+            Grid.SetColumn(slider, 1);
+            Grid.SetColumn(text, 2);
+            grid.Children.Add(slider);
+            grid.Children.Add(text);
+
+            row.GetValue = () => text.Text.Trim();
+            row.SetValue = v => text.Text = v;
+            return grid;
+        }
+
+        private static double? ParseNumber(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            if (double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) return v;
+            if (double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.CurrentCulture, out v)) return v;
+            return null;
+        }
+
+        private static string FormatNumber(double value) => value.ToString("0.######", CultureInfo.InvariantCulture);
+
+        private List<string> InvalidNumbers() =>
+            rows.Where(r => r.Dirty && r.Def.Kind == SettingKind.Number && ParseNumber(r.GetValue()) == null)
+                .Select(r => r.Def.Label).ToList();
+
+        /// <summary>
+        /// Settings the user touched whose value differs from what's in the files right now.
+        /// Always compared against the files as they are on disk at save time (never against what the
+        /// page loaded earlier), so recreated or hand-edited files still get updated.
+        /// </summary>
+        private List<(SettingRow row, string value)> GetChanges(IniFile currentGus, IniFile currentGame)
+        {
+            var changes = new List<(SettingRow, string)>();
+
+            foreach (SettingRow row in rows.Where(r => r.Dirty))
+            {
+                IniFile file = row.Def.File == IniTarget.GameIni ? currentGame : currentGus;
+                string? inFile = file.Get(row.Def.Section, row.Def.Key);
+                string value = row.GetValue();
+
+                if (row.Def.Kind == SettingKind.Number)
+                {
+                    double number = ParseNumber(value)!.Value;
+                    double? fileNumber = ParseNumber(inFile);
+                    if (fileNumber.HasValue && Math.Abs(fileNumber.Value - number) < 0.0000001) continue;
+                    changes.Add((row, FormatNumber(number)));
+                }
+                else if (row.Def.Kind == SettingKind.Toggle)
+                {
+                    if (inFile != null && bool.TryParse(inFile, out bool fileBool) && fileBool == (value == "True")) continue;
+                    changes.Add((row, value));
+                }
+                else
+                {
+                    if (inFile == value) continue;
+                    if (inFile == null && value.Length == 0) continue;
+                    changes.Add((row, value));
+                }
+            }
+
+            return changes;
+        }
+
+        private async void btn_save_Click(object sender, RoutedEventArgs e)
+        {
+            List<string> invalid = InvalidNumbers();
+            if (invalid.Count > 0)
+            {
+                MessageBox.Show("These need to be numbers:\n\n" + string.Join("\n", invalid), "Game Settings");
+                return;
+            }
+
+            if (!HasUnsavedChanges)
+            {
+                MessageBox.Show("You haven't changed anything yet.", "Game Settings");
+                return;
+            }
+
+            // A read-only file can't be saved into
+            foreach (string path in new[] { Server.GUSConfigPath, GameIniPath })
+            {
+                if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly))
+                {
+                    if (MessageBox.Show($"{Path.GetFileName(path)} is set to read-only, so ASCT can't save into it.\n\nRemove the read-only setting and continue?",
+                            "Game Settings", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+                    File.SetAttributes(path, File.GetAttributes(path) & ~FileAttributes.ReadOnly);
+                }
+            }
+
+            GameProcessManager pm = Server.ProcessManager;
+            bool wasRunning = Server.IsRunning;
+
+            if (wasRunning)
+            {
+                if (MessageBox.Show("Save your changes?\n\nThe server will save the world, shut down, apply the settings and start again. Players will be disconnected for a few minutes.",
+                        "Game Settings", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+            }
+
+            btn_save.IsEnabled = false;
+            try
+            {
+                if (wasRunning)
+                {
+                    btn_save.Content = "Stopping...";
+                    await pm.BroadcastAsync("Server restarting in a moment to apply new settings. Your progress is being saved.");
+                    await System.Threading.Tasks.Task.Delay(3000);
+                    await pm.GracefulStopAsync(_ => { });
+                }
+
+                // Read the files as they are now (the server may have just rewritten them while shutting down)
+                gus = IniFile.Load(Server.GUSConfigPath);
+                gameIni = IniFile.Load(GameIniPath);
+
+                var changes = GetChanges(gus, gameIni);
+
+                foreach (var (row, value) in changes)
+                {
+                    IniFile file = row.Def.File == IniTarget.GameIni ? gameIni : gus;
+                    file.Set(row.Def.Section, row.Def.Key, value);
+                }
+
+                if (changes.Any(c => c.row.Def.File == IniTarget.GameUserSettings)) gus.Save();
+                if (changes.Any(c => c.row.Def.File == IniTarget.GameIni)) gameIni.Save();
+
+                // Make sure the new values really landed in the files
+                IniFile checkGus = IniFile.Load(Server.GUSConfigPath);
+                IniFile checkGame = IniFile.Load(GameIniPath);
+                List<string> notSaved = changes
+                    .Where(c => (c.row.Def.File == IniTarget.GameIni ? checkGame : checkGus).Get(c.row.Def.Section, c.row.Def.Key) != c.value)
+                    .Select(c => c.row.Def.Label).ToList();
+
+                if (changes.Count > 0)
+                {
+                    ActivityLog.Write(Server.Name, "Game settings changed: " + string.Join(", ", changes.Select(c => $"{c.row.Def.Key}={c.value}")));
+                }
+
+                if (wasRunning) pm.Start();
+
+                // Show exactly what's in the files now
+                LoadAndBuild();
+
+                if (notSaved.Count > 0)
+                {
+                    MessageBox.Show("These settings didn't stick in the file:\n\n" + string.Join("\n", notSaved) +
+                                    "\n\nCheck that nothing else (another server manager, a sync tool) is rewriting the .ini files.",
+                                    "Game Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                else if (changes.Count == 0)
+                {
+                    MessageBox.Show("The files already had those values, so nothing needed saving." + (wasRunning ? " The server is starting again." : string.Empty), "Game Settings");
+                }
+                else
+                {
+                    MessageBox.Show($"Saved {changes.Count} change(s) into the .ini files." +
+                                    (wasRunning ? " The server is starting again with the new settings." : " They'll apply the next time the server starts."), "Game Settings");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Couldn't save settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                btn_save.Content = "Save";
+                btn_save.IsEnabled = true;
+                banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void btn_reset_Click(object sender, RoutedEventArgs e)
+        {
+            if (HasUnsavedChanges && sender == btn_reset &&
+                MessageBox.Show("Throw away your unsaved changes and read the .ini files again?", "Reload from Files",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            LoadAndBuild();
+        }
+    }
+}

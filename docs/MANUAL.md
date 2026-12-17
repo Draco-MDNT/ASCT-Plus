@@ -1,0 +1,493 @@
+# ASCT+ Manual
+
+The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the phone web app).
+
+> **About the pictures:** every screenshot in this manual uses made-up sample data (server names,
+> players and mods are examples). Your screens show your own servers and may look slightly
+> different, depending on your version, theme and accent color.
+
+---
+
+## Contents
+
+1. [What ASCT+ is](#1-what-asct-is)
+2. [Before you start](#2-before-you-start)
+3. [Installing ASCT+](#3-installing-asct)
+4. [First launch and Settings](#4-first-launch-and-settings)
+5. [Creating your first server](#5-creating-your-first-server)
+6. [The dashboard](#6-the-dashboard)
+7. [A server's page](#7-a-servers-page)
+   - [Overview](#71-overview) · [Players & Console](#72-players--console) · [Game Settings](#73-game-settings) · [Mods](#74-mods) · [Backups](#75-backups) · [Log](#76-log)
+8. [Configuring a server](#8-configuring-a-server)
+9. [Daily restarts, crash recovery and backups](#9-daily-restarts-crash-recovery-and-backups)
+10. [Updating ARK servers (the Updater)](#10-updating-ark-servers-the-updater)
+11. [New official maps](#11-new-official-maps)
+12. [Activity](#12-activity)
+13. [Clusters](#13-clusters)
+14. [Letting players join (ports and firewall)](#14-letting-players-join-ports-and-firewall)
+15. [ASCT+ Mobile (phone app)](#15-asct-mobile-phone-app)
+16. [Discord bot](#16-discord-bot)
+17. [The tray icon, closing and minimizing](#17-the-tray-icon-closing-and-minimizing)
+18. [Updating ASCT+ itself](#18-updating-asct-itself)
+19. [Moving from the original ASCT](#19-moving-from-the-original-asct)
+20. [Keyboard shortcuts](#20-keyboard-shortcuts)
+21. [Files and folders](#21-files-and-folders)
+22. [Troubleshooting](#22-troubleshooting)
+23. [FAQ](#23-faq)
+24. [Staying safe and legal](#24-staying-safe-and-legal)
+
+---
+
+## 1. What ASCT+ is
+
+ASCT+ installs, runs and looks after **ARK: Survival Ascended dedicated servers** on a Windows PC.
+It is a community fork of the [ARK Server Creation Tool](https://github.com/Ragonz/Ark-Server-Creation-Tool)
+by Ragonz, with a new interface and many extra features: live charts, daily restarts, crash recovery,
+backups, a mod manager, a phone app and an optional Discord bot.
+
+Two things are worth knowing from the start:
+
+- **ASCT+ and your servers are separate programs.** Closing ASCT+ does **not** stop your servers.
+  When you open ASCT+ again it finds the running servers by itself.
+- **Automatic jobs need ASCT+ running.** Daily restarts, crash recovery, the phone app and the
+  Discord bot only work while ASCT+ is open or sitting in the system tray.
+
+## 2. Before you start
+
+| You need | Notes |
+|---|---|
+| Windows 10/11 64-bit or Windows Server 2019+ | ASCT+ is Windows only |
+| [.NET 9 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/9.0) | Install it before running ASCT+ |
+| RAM | About **10–12 GB per running map**, more with many mods, players and big bases |
+| Disk | About 15 GB per server, plus space for backups. An SSD makes start-up much faster |
+| Internet | To download the server files and mods |
+
+## 3. Installing ASCT+
+
+1. Download **`ASCTPlus.zip`** from the project's **Releases** page on GitHub.
+2. Unzip it into **its own folder**, for example `C:\ASCTPlus`. Avoid `Program Files` and synced
+   folders such as OneDrive.
+3. Run **`ARK Server Creation Tool.exe`**.
+   - Windows asks for **administrator** rights. ASCT+ needs them to create firewall rules and to manage the server processes.
+   - **SmartScreen** may say it "protected your PC", because ASCT+ isn't code-signed. If you downloaded it from the official repository, click **More info → Run anyway**.
+
+**Building it yourself** instead: install the .NET 9 SDK, download the source, run `BUILD.bat`.
+The app appears in the `ASCT-build` folder.
+
+## 4. First launch and Settings
+
+The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** in the sidebar (or **Ctrl+,**).
+
+![Settings](images/desktop-settings.png)
+
+| Setting | What it does |
+|---|---|
+| **Install folder** | Where new servers are installed (default: `InstalledServers` next to ASCT+). Each server gets its own sub-folder |
+| **Cluster data folder** | Shared folder for character and dino transfers between servers in a cluster |
+| **Default port / Port increment** | The first server gets the default game port (7777); each new server gets the next free port, this many higher |
+| **Automatically create firewall rules** | Opens each server's ports in Windows Firewall when it starts |
+| **Allow servers to start when ASCT opens** | Master switch for each server's own "Start with ASCT" setting |
+| **Prompt start all servers in cluster** | When you start one server of a cluster, asks whether to start the rest |
+| **Backups to keep** | How many saved-game backups to keep per server; older ones are deleted automatically |
+| **CurseForge API key** | Optional, free from console.curseforge.com. Lets ASCT+ find mod names for mods your servers haven't downloaded yet |
+| **Dark mode, accent colour, animations** | Light or dark look, the accent colour used for buttons and highlights, and smooth animations on or off |
+| **Keep ASCT+ running in the tray** | Closing the window keeps ASCT+ running (recommended). See [section 17](#17-the-tray-icon-closing-and-minimizing) |
+| **Windows notifications** | Pop-ups for crashes, restarts, updates and servers coming online |
+| **Discord bot** | See [section 16](#16-discord-bot) |
+| **Phone app** | See [section 15](#15-asct-mobile-phone-app) |
+
+Tip: to use your own app icon, put a file named `custom-icon.ico` next to the ASCT+ exe and restart ASCT+.
+
+Click **Save** when you're done.
+
+## 5. Creating your first server
+
+1. Click **+ Add server** (dashboard, or the **+** next to *Servers* in the sidebar, or **Ctrl+N**).
+2. Fill in the basics:
+   - **Server name**: only used inside ASCT+. The name players see is set in Game Settings.
+   - **Map**: pick an official map. Use **Check for maps** if a new map came out (see [section 11](#11-new-official-maps)).
+   - **Install folder**, **Cluster** (optional), **Game port**.
+3. Click **Save**. The **Updater** opens with the new server selected.
+4. Click **Update Selected Servers**. The first time, ASCT+ offers to download **DepotDownloader**
+   (the tool that downloads server files from Steam). Click **Yes**.
+5. Wait for the download (around 10–15 GB). The progress shows next to the server.
+6. Open the server from the sidebar and click **Start**. The first start takes a few minutes;
+   the status changes from *Starting* to *Online* when players can join.
+
+## 6. The dashboard
+
+![Dashboard](images/desktop-dashboard.png)
+
+- **Players online, all servers**: total players now, with a 24-hour chart and the peak.
+- **PC memory**: how much of the PC's memory is in use, and which server uses the most.
+- **Servers**: how many are online, one square per server (green online, amber starting, grey off), and the next daily restart.
+- **Your servers**: one card per server with its status, players, port and **Start/Stop** and **Open** buttons.
+- **Start all / Stop all / Update all servers** at the top right.
+- The **⋯** button on a card opens every action for that server:
+
+![Server menu](images/desktop-server-menu.png)
+
+The **sidebar** lists Dashboard, Activity, Updater and Settings, then all servers with a status dot and
+player count. At the bottom you'll see the **ARK server version** your servers run and whether they're up to date.
+
+## 7. A server's page
+
+Click a server in the sidebar or **Open** on its card. The header shows its name, status and map,
+with **Save world**, **Restart now**, **Start/Stop** and **⚙ Configure**.
+
+### 7.1 Overview
+
+![Server overview](images/desktop-server-overview.png)
+
+- **Chart**: Players, RAM or CPU over the last 1 hour, 6 hours or 24 hours. History is kept while ASCT+ runs.
+- **Console**: run an admin command or send a message without leaving the page.
+- **Players online**: who's on, for how long, with **Kick**.
+- **Memory**: this server's memory, uptime, CPU, version, daily restart, cluster and last backup, plus **Update this server**.
+- **Mods**: the first mods in load order, and a shortcut to the Mods tab.
+
+The same page in light mode:
+
+![Light mode](images/desktop-light-mode.png)
+
+### 7.2 Players & Console
+
+![Players and console](images/desktop-players-console.png)
+
+- **Kick** removes a player from the server; **Ban** bans their account ID.
+- **Message players** broadcasts a message to everyone in game.
+- **Console** sends RCON admin commands. Quick buttons cover common ones (`SaveWorld`, `ListPlayers`,
+  `DestroyWildDinos`, `slomo 1`, `SetTimeOfDay 12:00`, `Broadcast`).
+  Many commands reply with nothing: "No reply from the server" is normal for those.
+
+RCON must be on for this tab (it is by default). See [section 8](#8-configuring-a-server).
+
+### 7.3 Game Settings
+
+![Game settings](images/desktop-game-settings.png)
+
+An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.ini`, in three groups:
+**Server** (name players see, message of the day, password, PvE, crosshair, map position...),
+**Rates** (XP, taming, harvesting, difficulty, day/night...) and **Breeding**.
+
+- Hover over a setting to see what it does. Click **Save** to write the files.
+- The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
+  **Open Folder** opens their folder, and **Reload from Files** picks up changes made outside ASCT+.
+- **Copy From...** copies settings from another server or from `.ini` files on the PC:
+
+![Copy settings](images/desktop-copy-settings.png)
+
+> ARK reads these files when the server starts and rewrites `GameUserSettings.ini` when it shuts down.
+> So if the server is running when you save, ASCT+ saves the world, shuts the server down, applies your
+> settings and starts it again. Warn your players first.
+
+### 7.4 Mods
+
+![Mods](images/desktop-mods.png)
+
+- **Add**: paste one or more CurseForge mod IDs (separated by commas, spaces or new lines).
+  You can put a name after an ID: `928708 Awesome Spyglass`.
+- **Switch**: turns a mod on or off without removing it.
+- **Order**: mods load from top to bottom. Use the arrows, or *Move to top*.
+- **Trash**: removes a mod. An **Undo** bar appears for a few seconds.
+- **Select several** with the checkboxes (or Ctrl/Shift-click) to turn them on/off, move, remove or copy them together.
+- **Copy to servers…** adds the selected mods to other servers:
+
+![Copy mods](images/desktop-copy-mods.png)
+
+- **Show mod names** looks up names for mods that only show an ID. Names appear once a server has
+  downloaded the mod, or right away with a CurseForge API key.
+- Click **Save**. Running servers use the new mod list after their next restart.
+
+### 7.5 Backups
+
+![Backups](images/desktop-backups.png)
+
+A backup is a zip of the server's saved game (`SavedArks`) and its two `.ini` files, stored in the
+server's `ASCT-Backups` folder. Each shows when and why it was made (daily restart, before an update,
+Back up now, phone app, Discord, before a restore).
+
+- **Back up now** makes one immediately.
+- **Restore…** replaces the saved game with a backup; **Restore from a file…** uses a backup zip from
+  somewhere else. The current save is backed up first, so a restore can be undone. If the server is
+  running, it saves and shuts down first and is **not** started again automatically.
+- **Open backups** and **Open save folder** open those folders in Explorer.
+- ASCT+ keeps the number of backups set in Settings and deletes older ones.
+
+### 7.6 Log
+
+![Server log](images/desktop-server-log.png)
+
+The live `ShooterGame.log` of the server: errors in red, warnings in amber, start-up in green.
+**Errors & Warnings** shows only problems, **Auto-scroll** follows new lines, **Clear** empties the view,
+and you can **Open in Notepad** or **Open Log Folder**.
+
+## 8. Configuring a server
+
+Click **⚙ Configure** on the server's page.
+
+![Configure server](images/desktop-configure-server.png)
+
+| Tab | Settings |
+|---|---|
+| **Basics** | Name (inside ASCT+ only), map, install folder, cluster, active event, start with ASCT+ |
+| **Network & Players** | Game port (UDP), max players, crossplay, BattlEye on/off, specific IP address (only for PCs with several network addresses) |
+| **Mods** | The same mod list as the Mods tab, in a table (double-click a name to edit it) |
+| **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
+| **Restarts & Updates** | Daily restart and time, warning minutes, install ARK updates when restarting, restart after a crash |
+| **Advanced** | Write the launch arguments yourself (only if you know what you're doing) |
+
+The RCON port is only used on the PC itself. **Never port-forward it.**
+
+## 9. Daily restarts, crash recovery and backups
+
+**Daily restart** (per server, in Configure → Restarts & Updates):
+
+1. Players get warnings in game, starting the chosen number of minutes before (default 10).
+2. The world is saved and the server stops.
+3. A backup is made.
+4. If *Install ARK updates when restarting* is on, any ARK update is downloaded.
+5. The server starts again.
+
+**Crash recovery**: if a server closes without ASCT+ asking it to, ASCT+ starts it again after a short
+delay, up to **3 times in 30 minutes**. After that it leaves it off and reports it in Activity, so a
+broken server doesn't loop forever.
+
+**Before any update** (from the Updater, the phone or Discord) a backup is always made first.
+
+All of this needs ASCT+ to be running (open or in the tray) at the time.
+
+## 10. Updating ARK servers (the Updater)
+
+![Updater](images/desktop-updater.png)
+
+- Each server shows its status, its **version** (the game version players see, e.g. v102.5) and whether an update is available.
+- Tick servers (or **Select All**) and click **Update Selected Servers**. For each one, ASCT+ saves and stops it if it's running, backs it up,
+  downloads the update, and starts it again if it was running. The status column shows each step live.
+- **Validate game files (slower)** checks every file; use it if a server won't start after an update.
+- **Update all servers** on the dashboard (or **Ctrl+U**) updates every server that needs it, one at a time.
+
+## 11. New official maps
+
+When Wildcard releases a new official map, it arrives in the game files with an ARK update. In
+**Add server / Configure**, click **Check for maps**: ASCT+ reads the list of files that came with your
+installed server files and adds any official maps it doesn't know yet to the Map list. It also checks
+quietly every time you open the server setup. You need at least one installed and updated server for this.
+
+## 12. Activity
+
+![Activity](images/desktop-activity.png)
+
+A history of everything that happened to your servers: starts, stops, crashes, restarts, backups,
+updates, and actions from the phone app or Discord. Search it, or show **problems only**.
+**Open log file** opens the full text log.
+
+## 13. Clusters
+
+Servers with the same **cluster** ID let players transfer characters, items and dinos between maps.
+Set it in Configure → Basics (**New cluster…** makes a new unique ID). All servers in a cluster share
+the cluster data folder from Settings. Choose a unique ID; don't reuse one from a public guide.
+
+## 14. Letting players join (ports and firewall)
+
+- **Same house**: players on your network find the server under *Unofficial* in the server browser
+  (tick *Show player servers*), or connect to your PC's local IP.
+- **Over the internet**: on your router, forward each server's **game port, UDP**, to your PC.
+  Each server has its own port (7777, 7787, 7797... by default).
+- **Only forward game ports.** Never forward RCON ports, the phone app port (8080), or Remote Desktop.
+- ASCT+ creates the Windows Firewall rules for you if that setting is on.
+- Some internet providers use CGNAT, which blocks port forwarding. Ask your provider for a public IP, or
+  rent a server/VPS instead.
+
+## 15. ASCT+ Mobile (phone app)
+
+ASCT+ Mobile is a web app served by ASCT+ on your PC. You open it in your phone's browser and can add
+it to your home screen like an app. Nothing goes through any outside server.
+
+### Turning it on
+
+1. In ASCT+ **Settings → Phone app**, turn on the phone web app. ASCT+ creates a password.
+2. Keep **"Only allow Tailscale and home network"** on.
+3. Note the address shown under *Open on your phone*, e.g. `http://your-pc-name:8080`.
+
+### Using it away from home, safely: Tailscale
+
+[Tailscale](https://tailscale.com) is a free private network between your own devices.
+
+1. Install Tailscale on the PC and on your phone, and sign in with the same account on both.
+2. On the phone, with Tailscale connected, open `http://<your PC's Tailscale name>:8080` in Safari or Chrome.
+3. On iPhone: **Share → Add to Home Screen**. On Android: **⋮ → Add to Home screen**.
+
+At home on the same Wi-Fi, the PC's local address works too.
+**Never port-forward the phone app's port** to make it reachable from the internet.
+
+### Logging in
+
+![Login](images/mobile-login.png)
+
+Enter the password from ASCT+ Settings. You stay logged in for 90 days. After 5 wrong passwords,
+logins from that device are blocked for 5 minutes. A loading screen shows while the app connects to
+your PC; if the PC can't be reached it tells you, with a **Try again** button.
+
+### What you can do
+
+<p>
+<img src="images/mobile-overview.png" width="230" alt="Overview">
+<img src="images/mobile-server.png" width="230" alt="Server">
+<img src="images/mobile-players-mods.png" width="230" alt="Players and mods">
+</p>
+
+- **Overview**: players online across all servers with a chart, PC memory, servers online,
+  **Start all / Stop all / Update all**, and a list of your servers.
+- **Server page**: live players/RAM/CPU chart, **Start, Stop, Restart, Save, Backup, Update**, version and restart info.
+- **Players**: list, **Kick**, and message everyone in game. **Console** for admin commands.
+- **Mods**: add by ID, switch on/off, reorder, remove, **Show mod names**, then **Save changes**
+  (optionally use the same list on all servers).
+
+<p>
+<img src="images/mobile-restart-settings.png" width="230" alt="Restart settings">
+<img src="images/mobile-ini-editor.png" width="230" alt="ini editor">
+<img src="images/mobile-backups-log.png" width="230" alt="Backups and log">
+</p>
+
+- **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
+  start with ASCT+, player slots, then **Save changes**.
+- **Game settings**: edit `GameUserSettings.ini` and `Game.ini`. Passwords show as `********` and are
+  never changed or sent to the phone. A copy of the previous file is kept on the PC.
+- **Backups**: see recent backups and **Back up now**. Restoring is done on the PC on purpose,
+  so you can check nobody is playing first.
+- **Server log**: the last lines of the server log.
+
+<p>
+<img src="images/mobile-updating.png" width="230" alt="Update progress">
+<img src="images/mobile-activity.png" width="230" alt="Activity">
+</p>
+
+- **Updates with progress**: while a server updates, its card and page show each step
+  (backing up, downloading, starting).
+- **Activity**: the same history as on the PC.
+
+**Done on the PC only:** creating or removing servers, the full server configuration, and restoring backups.
+
+### Changing the password
+
+ASCT+ Settings → Phone app → **New password**. Every phone is logged out.
+
+## 16. Discord bot
+
+Control your servers from a Discord server with slash commands:
+`/status`, `/players`, `/start`, `/stop`, `/restart`, `/save`, `/update`, `/backup`, `/broadcast`.
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications), create an application, add a **Bot**, and copy its **token**.
+2. Invite the bot to your Discord server (OAuth2 → URL Generator, scopes `bot` and `applications.commands`).
+3. In ASCT+ Settings → Discord Bot, paste the token, turn the bot on and save.
+4. **Allowed IDs** (optional): user or role IDs, separated by commas, that may use the commands.
+   People with *Administrator* or *Manage Server* permission can always use them.
+5. **Notify channel ID** (optional): a channel for restart and update messages.
+
+The bot is only online while ASCT+ is running. **Keep the token secret.** Anyone with it controls your bot.
+
+## 17. The tray icon, closing and minimizing
+
+- **Minimize** (–) puts ASCT+ on the taskbar like any app.
+- **Close** (✕) hides ASCT+ to the **system tray** (next to the clock) when *Keep ASCT+ running in the tray*
+  is on. Daily restarts, crash recovery, the phone app and the bot keep working.
+- The **tray icon** menu has *Open ASCT*, *Activity*, a submenu per server (Open, Start, Stop, Restart with
+  warning...) and **Exit ASCT**.
+- **Exit ASCT** closes ASCT+ completely. **Your servers keep running**, but nothing watches them until you open ASCT+ again.
+
+## 18. Updating ASCT+ itself
+
+When a new ASCT+ release is published, the card at the bottom of the sidebar offers it. Click
+**Update**: ASCT+ downloads the release, replaces its own files and restarts. Your settings, servers,
+saves, backups and logs are never touched, and your ARK servers keep running.
+
+You can also update by hand: exit ASCT+, unzip the new release over the old folder, open ASCT+.
+
+## 19. Moving from the original ASCT
+
+1. Exit the old ASCT (your servers can keep running).
+2. Copy the ASCT+ files over your old ASCT folder, or unzip ASCT+ into a new folder and copy your old
+   `ASCTGlobalConfig.json` into it.
+3. Open ASCT+. Your servers, ports and settings are picked up. New features (daily restarts, crash
+   recovery, backups) start with safe defaults: check each server's **Configure → Restarts & Updates**.
+
+## 20. Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| **Ctrl+D** | Dashboard |
+| **Ctrl+H** | Activity |
+| **Ctrl+,** | Settings |
+| **Ctrl+N** | Add a server |
+| **Ctrl+U** | Update all servers |
+| **F5** | Refresh |
+
+## 21. Files and folders
+
+| Where | What |
+|---|---|
+| `ASCTGlobalConfig.json` (next to the exe) | All your ASCT+ settings and server list. **Contains passwords and tokens: keep it private** |
+| `ASCT_RestartLog.txt` (next to the exe) | Full activity log |
+| `web\` (next to the exe) | ASCT+ Mobile page files |
+| `<server folder>\ShooterGame\Saved\SavedArks` | The saved world |
+| `<server folder>\ShooterGame\Saved\Config\WindowsServer` | `GameUserSettings.ini` and `Game.ini` |
+| `<server folder>\ShooterGame\Saved\Logs` | `ShooterGame.log` and crash reports |
+| `<server folder>\ASCT-Backups` | Backups made by ASCT+ |
+
+## 22. Troubleshooting
+
+**ASCT+ won't open.** Install the .NET 9 *Desktop* Runtime (x64). If it still fails, check Windows Event Viewer → Application.
+
+**A server stops while starting.** Open its **Log** tab. Common causes:
+- *Mod server unreachable* or *mod is already being installed*: a mod download failed or is still
+  running. Wait a minute and start again, or temporarily turn off the newest mod.
+- *Ran out of memory / paging file too small*: the PC is out of memory. Increase the Windows paging file,
+  close other programs, or run fewer servers at once.
+- After an ARK update: run the Updater with **Validate game files**.
+
+**Players can't see or join the server.** Check the game port is forwarded as **UDP** to the right PC,
+the firewall rule exists, the server says *Online*, and the client game is on the same version. In the
+browser, players need *Unofficial* and *Show player servers*.
+
+**Console says "Server received, but no response".** That's normal for commands that don't reply. If
+no command works, check RCON is on and the admin password is set.
+
+**The phone app shows "Can't reach your PC".** Check that Tailscale is connected on the phone and the
+PC, the PC is awake, ASCT+ is running, and the phone app is turned on in Settings.
+
+**Version shows "Version unknown".** The version is read from the server log after the server's first start. Start it once.
+
+**Daily restart didn't happen.** ASCT+ must be running at that time (open or in the tray), and the PC must be awake.
+
+## 23. FAQ
+
+**Do my servers stop if I close ASCT+?** No. Closing or exiting ASCT+ never stops servers.
+
+**Does ASCT+ cost anything?** No. It's free and open source under the GPLv3. Donations are optional.
+
+**Can I run ASCT+ on a rented Windows server/VPS?** Yes, the same way as on a home PC.
+
+**Is ASCT+ Mobile a store app?** No, it's a web app you add to your home screen. It needs no account and no store.
+
+**Can I host for console players?** Turn on crossplay in Configure → Network & Players. Console players
+can join unofficial servers that allow crossplay, depending on the game's own rules.
+
+**Does ASCT+ collect my data?** No. See [NOTICE.md](../NOTICE.md#network-services) for the few services it contacts.
+
+## 24. Staying safe and legal
+
+- **Never share `ASCTGlobalConfig.json`** or post it in an issue: it has your passwords, phone app key and bot token.
+- **Only forward game ports (UDP).** Keep RCON, the phone app and Remote Desktop private. Use Tailscale for remote access.
+- **Back up** your saves somewhere outside the PC from time to time.
+- **Follow the game's rules.** You're responsible for following the ARK: Survival Ascended terms for
+  hosting unofficial servers, the terms of the mods you use, and the privacy laws that apply to the
+  player data your server shows (player names and IDs). Don't publish other people's player data.
+- **Download ASCT+ only from the official repository**, or build it yourself.
+- ASCT+ is **unofficial** and comes with **no warranty**. See [DISCLAIMER.md](../DISCLAIMER.md) and [LICENSE](../LICENSE).
+
+---
+
+*ASCT+ is free. If it helps you, you can support development on Patreon: https://www.patreon.com/DracoMDNT*
+
+*ASCT+ is a modified version of the ARK Server Creation Tool by Ragonz, licensed under the GNU GPLv3.
+ARK: Survival Ascended is a trademark of Studio Wildcard. ASCT+ is not affiliated with or endorsed by Studio Wildcard.*
