@@ -10,6 +10,12 @@ with a phone app (<b>ASCT+ Mobile</b>) to keep an eye on them from anywhere.
 <p align="center"><b>Unofficial community fork of the <a href="https://github.com/Ragonz/Ark-Server-Creation-Tool">ARK Server Creation Tool (ASCT)</a> by Ragonz.</b><br>
 Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, or the original ASCT authors.</p>
 
+<p align="center">
+<a href="https://www.patreon.com/DracoMDNT"><img src="https://img.shields.io/badge/Support%20ASCT%2B-Patreon-F96854?logo=patreon&logoColor=white&style=for-the-badge" alt="Support ASCT+ on Patreon"></a>
+</p>
+
+> ❤️ **Enjoying ASCT+?** It's free and always will be. If it saves you time running your servers, you can support its development on **[Patreon](https://www.patreon.com/DracoMDNT)**. Every bit helps keep updates coming, and it's completely optional.
+
 <p align="center"><img src="docs/images/desktop-dashboard.png" alt="ASCT+ dashboard (sample data)" width="900"></p>
 
 > **Status: beta.** ASCT+ is used daily on a real multi-server cluster, but it is new. Back up your saves before trying it, and please report problems in [Issues](../../issues).
