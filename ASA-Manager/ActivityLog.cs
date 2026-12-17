@@ -12,7 +12,7 @@ namespace ARKServerCreationTool
     /// </summary>
     internal static class ActivityLog
     {
-        public const string FileName = "ASCT_RestartLog.txt";
+        public static string FileName => AppPaths.ActivityLogPath;
         private const long MaxBytes = 5 * 1024 * 1024;
         private static readonly object fileLock = new object();
 

@@ -129,16 +129,16 @@ namespace ARKServerCreationTool
 
         private static void SaveConfig(ASCTGlobalConfig config)
         {
-            File.WriteAllText(configName, JsonConvert.SerializeObject(config, Formatting.Indented));
+            File.WriteAllText(AppPaths.ConfigPath, JsonConvert.SerializeObject(config, Formatting.Indented));
         }
 
         public static ASCTGlobalConfig LoadConfig()
         {
             ASCTGlobalConfig returnConfig = null;
 
-            if (File.Exists(configName))
+            if (File.Exists(AppPaths.ConfigPath))
             {
-                string json = File.ReadAllText(configName);
+                string json = File.ReadAllText(AppPaths.ConfigPath);
 
                 returnConfig = JsonConvert.DeserializeObject<ASCTGlobalConfig>(json);
             }

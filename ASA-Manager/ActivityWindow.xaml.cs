@@ -90,7 +90,7 @@ namespace ARKServerCreationTool
 
         private void btn_openFile_Click(object sender, RoutedEventArgs e)
         {
-            string path = Path.GetFullPath(ActivityLog.FileName);
+            string path = ActivityLog.FileName;
             if (File.Exists(path))
             {
                 Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });

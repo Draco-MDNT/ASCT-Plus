@@ -61,6 +61,12 @@ Your existing ASCT servers are picked up automatically, and **closing ASCT+ neve
 4. Click **+ Add server**, pick a map and save. The Updater downloads the server files.
 5. Open the server and press **Start**.
 
+### Updating
+
+Click **Update** on the card at the bottom of ASCT+'s sidebar when a new version is out. That's all.
+To update by hand, exit ASCT+ from the tray icon and unzip the new release **into the same folder** (choose *Replace*).
+Your settings and server list are kept in `%AppData%\ASCTPlus` (v0.9.2 and newer), so they're never lost when you update.
+
 The full guide, with screenshots of every screen, is in the **[ASCT+ Manual](docs/MANUAL.md)** (also as a [PDF](docs/ASCTPlus-Manual.pdf)).
 
 ## Building from source

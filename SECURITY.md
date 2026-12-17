@@ -2,7 +2,7 @@
 
 ## Keep these private
 
-`ASCTGlobalConfig.json` (next to `ARK Server Creation Tool.exe`) contains your server admin
+`ASCTGlobalConfig.json` (in `%AppData%\ASCTPlus`; next to the exe in v0.9.1 and older) contains your server admin
 passwords, the ASCT+ Mobile password and session key, your Discord bot token and your
 CurseForge API key. **Never** upload it, commit it, paste it in an issue, or send it to anyone.
 When you report a bug, attach logs only, and check them for passwords first.

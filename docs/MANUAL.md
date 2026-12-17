@@ -398,17 +398,29 @@ The bot is only online while ASCT+ is running. **Keep the token secret.** Anyone
 
 ## 18. Updating ASCT+ itself
 
-When a new ASCT+ release is published, the card at the bottom of the sidebar offers it. Click
-**Update**: ASCT+ downloads the release, replaces its own files and restarts. Your settings, servers,
-saves, backups and logs are never touched, and your ARK servers keep running.
+**The easy way:** when a new ASCT+ release is published, the card at the bottom of the sidebar offers it.
+Click **Update**: ASCT+ downloads the release, replaces its own files in the same folder and restarts.
+Your settings, servers, saves, backups and logs are kept, and your ARK servers keep running.
 
-You can also update by hand: exit ASCT+, unzip the new release over the old folder, open ASCT+.
+**By hand:**
+1. Exit ASCT+ (tray icon → **Exit ASCT**). Your servers keep running.
+2. Unzip the new `ASCTPlus.zip` **into the same folder** ASCT+ is already in, the one with
+   `ARK Server Creation Tool.exe`, and choose **Replace** when Windows asks.
+3. Open ASCT+ again.
+
+> **Where your settings live.** Since v0.9.2, ASCT+ keeps your settings and server list in
+> `%AppData%\ASCTPlus` (paste that into File Explorer's address bar to open it), not in the app folder.
+> So even if you unzip an update somewhere else, it still finds your servers. The first time v0.9.2
+> or newer runs, it moves your settings there by itself and leaves a `WHERE-ARE-MY-SETTINGS.txt`
+> note in the app folder. Only one copy of ASCT+ can run at a time, because they all share these settings.
+>
+> With **v0.9.1 or older**, the settings were in the app folder, so always update into that same folder.
 
 ## 19. Moving from the original ASCT
 
 1. Exit the old ASCT (your servers can keep running).
-2. Copy the ASCT+ files over your old ASCT folder, or unzip ASCT+ into a new folder and copy your old
-   `ASCTGlobalConfig.json` into it.
+2. Copy the ASCT+ files over your old ASCT folder (recommended), or unzip ASCT+ into a new folder and copy
+   your old `ASCTGlobalConfig.json` into it before the first start. ASCT+ then moves it to `%AppData%\ASCTPlus`.
 3. Open ASCT+. Your servers, ports and settings are picked up. New features (daily restarts, crash
    recovery, backups) start with safe defaults: check each server's **Configure → Restarts & Updates**.
 
@@ -427,8 +439,8 @@ You can also update by hand: exit ASCT+, unzip the new release over the old fold
 
 | Where | What |
 |---|---|
-| `ASCTGlobalConfig.json` (next to the exe) | All your ASCT+ settings and server list. **Contains passwords and tokens: keep it private** |
-| `ASCT_RestartLog.txt` (next to the exe) | Full activity log |
+| `%AppData%\ASCTPlus\ASCTGlobalConfig.json` | All your ASCT+ settings and server list. **Contains passwords and tokens: keep it private** |
+| `%AppData%\ASCTPlus\ASCT_RestartLog.txt` | Full activity log |
 | `web\` (next to the exe) | ASCT+ Mobile page files |
 | `<server folder>\ShooterGame\Saved\SavedArks` | The saved world |
 | `<server folder>\ShooterGame\Saved\Config\WindowsServer` | `GameUserSettings.ini` and `Game.ini` |

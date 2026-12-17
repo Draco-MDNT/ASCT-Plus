@@ -3,6 +3,17 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.2] - 2026-12-17
+
+### Changed
+- Settings, the server list and the activity log now live in `%AppData%\ASCTPlus` instead of the app folder,
+  so unzipping an update into a different folder no longer shows an empty ASCT+. They're moved there
+  automatically the first time (a `WHERE-ARE-MY-SETTINGS.txt` note is left in the app folder).
+- Only one copy of ASCT+ can run at a time (they share the same settings).
+
+### Docs
+- Clear "how to update" steps in the README and manual.
+
 ## [0.9.1] - 2026-12-17
 
 ### Added

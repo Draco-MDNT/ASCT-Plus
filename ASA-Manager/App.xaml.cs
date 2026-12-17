@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -22,7 +22,8 @@ namespace ARKServerCreationTool
 
         private bool EnsureSingleInstance()
         {
-            string folderHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToLowerInvariant())))[..16];
+            // Settings are shared by every copy of ASCT+ for this Windows user, so only one copy may run at a time
+            string folderHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppPaths.DataDir.ToLowerInvariant())))[..16];
             string name = $@"Local\ASCT_{folderHash}";
 
             singleInstanceMutex = new Mutex(true, name, out bool isFirstInstance);

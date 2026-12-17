@@ -10,9 +10,9 @@
     <UseWindowsForms>True</UseWindowsForms>
     <ApplicationIcon>Assets\ASCT.ico</ApplicationIcon>
     <!-- ASCT+ version: raise this for every GitHub release (the release tag must match, e.g. v0.9.1) -->
-    <Version>0.9.1</Version>
-    <AssemblyVersion>0.9.1.0</AssemblyVersion>
-    <FileVersion>0.9.1.0</FileVersion>
+    <Version>0.9.2</Version>
+    <AssemblyVersion>0.9.2.0</AssemblyVersion>
+    <FileVersion>0.9.2.0</FileVersion>
     <Product>ASCT+</Product>
   </PropertyGroup>
 
