@@ -5,6 +5,9 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 
 ## [0.9.1] - 2026-12-17
 
+### Added
+- "Turn off BattlEye anti-cheat" switch on the Game Settings tab (like the original ASCT), also in ASCT+ Mobile's Restarts card.
+
 ### Fixed
 - A server was marked "Online" a few seconds after starting instead of when it's actually ready (1-2 minutes later).
 - Stop could seem to do nothing for a long time: it no longer waits for a world save while the server is still starting, and the save is limited to 45 seconds.

@@ -169,6 +169,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 **Server** (name players see, message of the day, password, PvE, crosshair, map position...),
 **Rates** (XP, taming, harvesting, difficulty, day/night...) and **Breeding**.
 
+- **Turn off BattlEye anti-cheat** (switch at the top): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
 - Hover over a setting to see what it does. Click **Save** to write the files.
 - The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
   **Open Folder** opens their folder, and **Reload from Files** picks up changes made outside ASCT+.

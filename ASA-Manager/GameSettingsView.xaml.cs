@@ -117,6 +117,7 @@ namespace ARKServerCreationTool
             this.serverID = serverID;
 
             lbl_title.Text = "Game Settings";
+            chk_noBattleye.IsChecked = Server.NoBattleye;
 
             LoadAndBuild();
         }
@@ -124,6 +125,7 @@ namespace ARKServerCreationTool
         private void View_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             if (!IsVisible) return;
+            chk_noBattleye.IsChecked = Server.NoBattleye;
 
             banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
 
@@ -213,6 +215,22 @@ namespace ARKServerCreationTool
             }
 
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+
+        private void chk_noBattleye_Click(object sender, RoutedEventArgs e)
+        {
+            bool off = chk_noBattleye.IsChecked == true;
+            if (Server.NoBattleye == off) return;
+
+            Server.NoBattleye = off;
+            ASCTGlobalConfig.Instance.Save();
+            ActivityLog.Write(Server.Name, off ? "BattlEye turned off (applies on next start)." : "BattlEye turned on (applies on next start).");
+
+            if (Server.IsRunning)
+            {
+                MessageBox.Show($"BattlEye will be {(off ? "off" : "on")} the next time {Server.Name} starts. Restart the server to apply it now.",
+                    "BattlEye", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void LoadAndBuild()

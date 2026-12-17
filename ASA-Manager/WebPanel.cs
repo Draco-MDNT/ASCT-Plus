@@ -611,6 +611,7 @@ namespace ARKServerCreationTool
             updateOnRestart = server.UpdateOnScheduledRestart,
             autoRestart = server.AutoRestartOnCrash,
             startWithAsct = server.StartAutomatically,
+            noBattleye = server.NoBattleye,
             slots = server.Slots
         };
 
@@ -641,6 +642,7 @@ namespace ARKServerCreationTool
             server.UpdateOnScheduledRestart = Flag("updateOnRestart", server.UpdateOnScheduledRestart);
             server.AutoRestartOnCrash = Flag("autoRestart", server.AutoRestartOnCrash);
             server.StartAutomatically = Flag("startWithAsct", server.StartAutomatically);
+            server.NoBattleye = Flag("noBattleye", server.NoBattleye);
 
             ASCTGlobalConfig.Instance.Save();
             ActivityLog.Write(server.Name, "Phone app: changed restart settings");

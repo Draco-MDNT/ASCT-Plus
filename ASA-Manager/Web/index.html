@@ -1334,6 +1334,7 @@
         sw('updateOnRestart', 'Update during the daily restart') +
         sw('autoRestart', 'Restart after a crash') +
         sw('startWithAsct', 'Start when ASCT opens') +
+        sw('noBattleye', 'Turn off BattlEye (next start)') +
         `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
         `<button class="btn" id="saveSettings" style="width:100%;margin-top:8px">Save changes</button>`;
       $('saveSettings').addEventListener('click', saveSettings);
