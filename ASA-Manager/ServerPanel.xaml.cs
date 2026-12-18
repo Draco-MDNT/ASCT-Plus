@@ -590,7 +590,7 @@ namespace ARKServerCreationTool
                 string.IsNullOrEmpty(server.Map) ? "No map" : server.Map,
                 $"port {server.GamePort}",
                 isServerClustered ? $"cluster {server.ClusterKey}" : "not clustered",
-                server.AllowCrossplay ? "crossplay on" : "crossplay off"
+                server.PlatformsText
             };
             lbl_serverCluster.Content = NoAccessKey(string.Join(" · ", parts));
 

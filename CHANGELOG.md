@@ -3,6 +3,19 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.3] - 2026-12-18
+
+### Fixed
+- Crossplay could not be turned off. The old "Allow crossplay" box added `-ServerPlatform=ALL` when ticked and nothing
+  when unticked, but ARK lets every platform join when `-ServerPlatform` is left out, so unticking it changed nothing.
+
+### Changed
+- Configure → Network & Players now has one box per platform: PC (Steam), PC (Microsoft Store / Game Pass),
+  Xbox Series X|S and PlayStation 5. With all four ticked nothing is added (ARK's default); otherwise ASCT+ adds
+  e.g. `-ServerPlatform=XSX+PS5`. The list is only saved to the settings file when you limit it.
+  Existing servers keep letting everyone join, which is what they were really doing before.
+  Thanks to Elite master for the report and the idea.
+
 ## [0.9.2] - 2026-12-17
 
 ### Changed

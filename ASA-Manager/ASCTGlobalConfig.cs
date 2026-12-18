@@ -219,7 +219,37 @@ namespace ARKServerCreationTool
 
         public uint Slots { get; set; } = 70;
 
+        /// <summary>Old on/off crossplay switch (before 0.9.3). Only read from old settings files; never saved.
+        /// It never actually turned crossplay off: ARK lets every platform join when -ServerPlatform is left out.</summary>
         public bool AllowCrossplay { get; set; } = false;
+        public bool ShouldSerializeAllowCrossplay() => false;
+
+        /// <summary>The ARK platform codes for -ServerPlatform.</summary>
+        [JsonIgnore] public static readonly string[] AllPlatforms = { "PC", "WINGDK", "XSX", "PS5" };
+
+        /// <summary>Which platforms may join (PC, WINGDK, XSX, PS5). Null or all four = everyone (ARK's default).
+        /// Only written to the settings file when someone limits it.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public List<string>? ServerPlatforms { get; set; }
+
+        [JsonIgnore]
+        public bool AllPlatformsAllowed =>
+            ServerPlatforms == null || AllPlatforms.All(p => ServerPlatforms.Contains(p, StringComparer.OrdinalIgnoreCase));
+
+        [JsonIgnore]
+        public string PlatformsText
+        {
+            get
+            {
+                if (AllPlatformsAllowed) return "all platforms";
+                var names = new List<string>();
+                if (ServerPlatforms!.Contains("PC")) names.Add("Steam");
+                if (ServerPlatforms.Contains("WINGDK")) names.Add("MS Store");
+                if (ServerPlatforms.Contains("XSX")) names.Add("Xbox");
+                if (ServerPlatforms.Contains("PS5")) names.Add("PS5");
+                return string.Join(" + ", names) + " only";
+            }
+        }
 
         public string ActiveEvent { get; set; } = string.Empty;
 
@@ -416,7 +446,13 @@ namespace ARKServerCreationTool
         [JsonIgnore]
         public string CrossplayArgs
         {
-            get { return AllowCrossplay ? " -ServerPlatform=ALL" : string.Empty; }
+            get
+            {
+                // Leaving -ServerPlatform out lets every platform join, so only add it to limit who can join
+                if (AllPlatformsAllowed) return string.Empty;
+                var chosen = AllPlatforms.Where(p => ServerPlatforms!.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
+                return chosen.Count == 0 ? string.Empty : " -ServerPlatform=" + string.Join("+", chosen);
+            }
         }
 
         [JsonIgnore]

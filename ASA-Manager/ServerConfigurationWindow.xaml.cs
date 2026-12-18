@@ -54,7 +54,8 @@ namespace ARKServerCreationTool
             txt_commandLine.Text = targetServer.LaunchArguments;
             ValidateGamePortString(txt_gamePort.Text = targetServer.GamePort.ToString());
             ValidateSlotString(txt_slots.Text = targetServer.Slots.ToString());
-            chk_crossplay.IsChecked = targetServer.AllowCrossplay;
+            foreach (var (box, code) in PlatformBoxes())
+                box.IsChecked = targetServer.AllPlatformsAllowed || targetServer.ServerPlatforms!.Contains(code, StringComparer.OrdinalIgnoreCase);
             chk_noBattleye.IsChecked = targetServer.NoBattleye;
             chk_useMultiHome.IsChecked = targetServer.UseMultihome;
             txt_multiHomeIPaddress.IsEnabled = targetServer.UseMultihome;
@@ -597,7 +598,8 @@ namespace ARKServerCreationTool
             serv.Slots = ushort.Parse(txt_slots.Text);
             serv.modIDs = new HashSet<ulong>(modEntries.Select(m => m.Id));
             serv.disabledModIDs = new HashSet<ulong>(modEntries.Where(m => !m.Active).Select(m => m.Id));
-            serv.AllowCrossplay = chk_crossplay.IsChecked.Value;
+            var platforms = PlatformBoxes().Where(p => p.box.IsChecked == true).Select(p => p.code).ToList();
+            serv.ServerPlatforms = platforms.Count == ASCTServerConfig.AllPlatforms.Length ? null : platforms;
             serv.NoBattleye = chk_noBattleye.IsChecked.Value;
             serv.UseMultihome = chk_useMultiHome.IsChecked.Value;
             serv.IPAddress = txt_multiHomeIPaddress.Text.Trim();
@@ -799,6 +801,22 @@ namespace ARKServerCreationTool
             RenumberMods();
             UpdateModCount();
             UpdateCommandLineBox();
+        }
+
+        private (CheckBox box, string code)[] PlatformBoxes() => new[]
+        {
+            (chk_platPC, "PC"), (chk_platWINGDK, "WINGDK"), (chk_platXSX, "XSX"), (chk_platPS5, "PS5")
+        };
+
+        private void chk_platform_Click(object sender, RoutedEventArgs e)
+        {
+            // At least one platform has to be allowed
+            if (PlatformBoxes().All(p => p.box.IsChecked != true) && sender is CheckBox box)
+            {
+                box.IsChecked = true;
+                MessageBox.Show("At least one platform has to be able to join.", "Who can join", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            TextChanged(sender, null);
         }
 
         private void chk_crossplay_Checked(object sender, RoutedEventArgs e)

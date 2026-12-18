@@ -231,7 +231,7 @@ Click **⚙ Configure** on the server's page.
 | Tab | Settings |
 |---|---|
 | **Basics** | Name (inside ASCT+ only), map, install folder, cluster, active event, start with ASCT+ |
-| **Network & Players** | Game port (UDP), max players, crossplay, BattlEye on/off, specific IP address (only for PCs with several network addresses) |
+| **Network & Players** | Game port (UDP), max players, which platforms can join (Steam, MS Store / Game Pass, Xbox, PS5), BattlEye on/off, specific IP address (only for PCs with several network addresses) |
 | **Mods** | The same mod list as the Mods tab, in a table (double-click a name to edit it) |
 | **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
 | **Restarts & Updates** | Daily restart and time, warning minutes, install ARK updates when restarting, restart after a crash |
@@ -488,8 +488,9 @@ PC, the PC is awake, ASCT+ is running, and the phone app is turned on in Setting
 
 **Is ASCT+ Mobile a store app?** No, it's a web app you add to your home screen. It needs no account and no store.
 
-**Can I host for console players?** Turn on crossplay in Configure → Network & Players. Console players
-can join unofficial servers that allow crossplay, depending on the game's own rules.
+**Can I host for console players?** Yes. In Configure → Network & Players, keep Xbox and PlayStation ticked
+under "Who can join". With all four platforms ticked everyone can join (ARK's default). Untick a platform to keep
+it out, for example only Xbox and PS5, or PC (Steam) only. ASCT+ then adds `-ServerPlatform=` to the launch line.
 
 **Does ASCT+ collect my data?** No. See [NOTICE.md](../NOTICE.md#network-services) for the few services it contacts.
 

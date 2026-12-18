@@ -131,7 +131,14 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Players" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,2,12,0"/>
                                 <StackPanel Grid.Column="1">
-                                    <CheckBox x:Name="chk_crossplay" Content="Allow crossplay (Xbox, PlayStation and PC players together)" Click="chk_crossplay_Checked" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Who can join (crossplay)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <WrapPanel Margin="0,0,0,4">
+                                        <CheckBox x:Name="chk_platPC" Content="PC (Steam)" Click="chk_platform_Click" Margin="0,0,16,4"/>
+                                        <CheckBox x:Name="chk_platWINGDK" Content="PC (Microsoft Store / Game Pass)" Click="chk_platform_Click" Margin="0,0,16,4"/>
+                                        <CheckBox x:Name="chk_platXSX" Content="Xbox Series X|S" Click="chk_platform_Click" Margin="0,0,16,4"/>
+                                        <CheckBox x:Name="chk_platPS5" Content="PlayStation 5" Click="chk_platform_Click" Margin="0,0,16,4"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="All ticked = everyone can join (ARK's default). Untick platforms to keep them out." Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                     <CheckBox x:Name="chk_noBattleye" Content="Turn off BattlEye anti-cheat" Click="chk_crossplay_Checked"/>
                                 </StackPanel>
                             </Grid>
