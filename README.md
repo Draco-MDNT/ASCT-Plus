@@ -16,6 +16,10 @@ Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, 
 <a href="https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw"><img src="https://img.shields.io/badge/Watch%20on-YouTube-FF0000?logo=youtube&logoColor=white&style=for-the-badge" alt="ASCT+ on YouTube"></a>
 </p>
 
+<p align="center">
+💬 <b><a href="https://discord.gg/bfSkT9dsA">Join the Discord</a></b> for help, bug reports and ideas &nbsp;·&nbsp; ▶️ <b><a href="https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw">Watch on YouTube</a></b>
+</p>
+
 > ❤️ **Enjoying ASCT+?** It's free and always will be. If it saves you time running your servers, you can support its development on **[Patreon](https://www.patreon.com/DracoMDNT)**. Every bit helps keep updates coming, and it's completely optional.
 
 <p align="center"><img src="docs/images/desktop-dashboard.png" alt="ASCT+ dashboard (sample data)" width="900"></p>
@@ -95,11 +99,6 @@ Or open `ARK Server Creation Tool.sln` in Visual Studio 2022.
 - Like the original, ASCT+ is licensed under the **GNU General Public License v3.0**, see [LICENSE](LICENSE). You may use, share and modify it, but any version you distribute must stay open source under the GPLv3.
 - Third-party components and their licenses are listed in [NOTICE.md](NOTICE.md).
 - ARK: Survival Ascended is a trademark of Studio Wildcard. ASCT+ is a fan-made tool; see [DISCLAIMER.md](DISCLAIMER.md).
-
-## Community
-
-- **Discord:** https://discord.gg/bfSkT9dsA (get help, report bugs, share ideas)
-- **YouTube:** https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw
 
 ## Support the project
 
