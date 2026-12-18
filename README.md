@@ -12,12 +12,12 @@ Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, 
 
 <p align="center">
 <a href="https://www.patreon.com/DracoMDNT"><img src="https://img.shields.io/badge/Support%20ASCT%2B-Patreon-F96854?logo=patreon&logoColor=white&style=for-the-badge" alt="Support ASCT+ on Patreon"></a>
-<a href="https://discord.gg/bfSkT9dsA"><img src="https://img.shields.io/badge/Join%20the-Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge" alt="Join the ASCT+ Discord"></a>
+<a href="https://discord.gg/yFs3N3DaDN"><img src="https://img.shields.io/badge/Join%20the-Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge" alt="Join the ASCT+ Discord"></a>
 <a href="https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw"><img src="https://img.shields.io/badge/Watch%20on-YouTube-FF0000?logo=youtube&logoColor=white&style=for-the-badge" alt="ASCT+ on YouTube"></a>
 </p>
 
 <p align="center">
-💬 <b><a href="https://discord.gg/bfSkT9dsA">Join the Discord</a></b> for help, bug reports and ideas &nbsp;·&nbsp; ▶️ <b><a href="https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw">Watch on YouTube</a></b>
+💬 <b><a href="https://discord.gg/yFs3N3DaDN">Join the Discord</a></b> for help, bug reports and ideas &nbsp;·&nbsp; ▶️ <b><a href="https://www.youtube.com/channel/UCMomaHo1BanV4dVQM8Wb6dw">Watch on YouTube</a></b>
 </p>
 
 > ❤️ **Enjoying ASCT+?** It's free and always will be. If it saves you time running your servers, you can support its development on **[Patreon](https://www.patreon.com/DracoMDNT)**. Every bit helps keep updates coming, and it's completely optional.
