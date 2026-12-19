@@ -56,11 +56,14 @@
         <CheckBox x:Name="chk_notifications" Content="Show Windows notifications (crashes, restarts, updates, server online)" Margin="126,501,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
         <Label Content="Accent colour" HorizontalAlignment="Left" Margin="30,526,0,0" VerticalAlignment="Top"/>
         <ComboBox x:Name="cmbo_accent" Margin="126,527,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Width="140" Height="28" VerticalContentAlignment="Center"/>
+        <Label Content="Discord button" HorizontalAlignment="Left" Margin="284,526,0,0" VerticalAlignment="Top"/>
+        <ComboBox x:Name="cmbo_discordButton" Margin="384,527,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Width="170" Height="28" VerticalContentAlignment="Center"
+                  ToolTip="The 'Join the ASCT+ Discord' button in the sidebar: Discord's blue, your accent colour, or hidden. You can still reach the Discord from Need help?"/>
         <TextBlock Text="Custom icon: put a file named custom-icon.ico in the ASCT folder and restart ASCT." Margin="126,564,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
 
         <!-- Phone web app -->
         <TextBlock Text="Phone App" Margin="12,612,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource SectionTitle}"/>
-        <CheckBox x:Name="chk_webEnabled" Content="Turn on the phone web app (ASCT must stay open)" Margin="126,613,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
+        <CheckBox x:Name="chk_webEnabled" Click="chk_webEnabled_Click" Content="Turn on the phone web app (ASCT must stay open)" Margin="126,613,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
                   ToolTip="Control your servers from your phone's web browser. On iPhone open the address in Safari, then Share → Add to Home Screen."/>
         <TextBlock x:Name="lbl_webStatus" Text="Status: Off" Margin="126,636,10,0" VerticalAlignment="Top" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
         <Label Content="Port" HorizontalAlignment="Left" Margin="88,658,0,0" VerticalAlignment="Top"/>

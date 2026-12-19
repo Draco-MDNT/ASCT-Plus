@@ -571,13 +571,11 @@
     <div class="card">
       <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>Console</div>
       <form class="field" id="rconForm">
-        <input type="text" id="rconText" placeholder="e.g. slomo 2" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace">
+        <input type="text" id="rconText" placeholder="e.g. SetTimeOfDay 12:00" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace">
         <button class="btn" type="submit">Run</button>
       </form>
       <div class="chips">
         <button class="chip" data-cmd="ListPlayers">ListPlayers</button>
-        <button class="chip" data-cmd="slomo 1">slomo 1</button>
-        <button class="chip" data-cmd="slomo 2">slomo 2</button>
         <button class="chip" data-cmd="SaveWorld">SaveWorld</button>
         <button class="chip" data-cmd="DestroyWildDinos">DestroyWildDinos</button>
       </div>
@@ -1341,6 +1339,7 @@
         sw('autoRestart', 'Restart after a crash') +
         sw('startWithAsct', 'Start when ASCT opens') +
         sw('noBattleye', 'Turn off BattlEye (next start)') +
+        sw('noWildBabies', 'Turn off wild baby dinos (next start)') +
         `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
         `<button class="btn" id="saveSettings" style="width:100%;margin-top:8px">Save changes</button>`;
       $('saveSettings').addEventListener('click', saveSettings);

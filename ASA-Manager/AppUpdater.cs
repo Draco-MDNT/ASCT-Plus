@@ -277,7 +277,9 @@ namespace ARKServerCreationTool
             {
                 string appDir = AppContext.BaseDirectory.TrimEnd('\\');
                 string exePath = Environment.ProcessPath ?? Path.Combine(appDir, "ARK Server Creation Tool.exe");
-                string work = Path.Combine(Path.GetTempPath(), "ASCTPlus_Update");
+                // A fresh folder for every update, so a leftover one that's still in use can never block it
+                CleanOldUpdateFolders();
+                string work = Path.Combine(Path.GetTempPath(), "ASCTPlus_Update_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
                 string zipPath = Path.Combine(work, AssetName);
                 string staged = Path.Combine(work, "files");
 
@@ -331,6 +333,19 @@ namespace ARKServerCreationTool
             }
         }
 
+        /// <summary>Deletes update folders left from earlier updates. Ones that are still in use are skipped.</summary>
+        private static void CleanOldUpdateFolders()
+        {
+            try
+            {
+                foreach (string dir in Directory.GetDirectories(Path.GetTempPath(), "ASCTPlus_Update*"))
+                {
+                    try { Directory.Delete(dir, true); } catch (Exception) { } // in use: try again next time
+                }
+            }
+            catch (Exception) { }
+        }
+
         private static string BuildScript(string source, string target, string exePath, int pid)
         {
             string xf = string.Join(" ", KeepFiles.Select(f => $"\"{f}\""));
@@ -353,7 +368,9 @@ if errorlevel 8 (
     echo The update could not copy all files. Close anything using the ASCT+ folder and try again.
     pause
 )
-start """" ""{exePath}""
+rem Start ASCT+ from its own folder, not from this temp folder (which would keep it locked)
+cd /d ""{target}""
+start """" /D ""{target}"" ""{exePath}""
 exit
 ";
         }

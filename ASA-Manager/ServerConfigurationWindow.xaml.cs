@@ -31,8 +31,19 @@ namespace ARKServerCreationTool
 
 
         bool windowReady = false;
-        public ServerConfigurationWindow(int? targetServerID = null)
+        /// <summary>True when this is shown as the Configure tab on a server's page instead of its own window.
+        /// Mods (the Mods tab) and BattlEye (Game Settings) are managed on their own tabs there, so they're hidden here.</summary>
+        public bool Embedded { get; private set; }
+
+        /// <summary>Called after Save when embedded, so the server page can refresh (instead of closing a window).</summary>
+        public Action? EmbeddedSaved;
+
+        /// <summary>Mods and BattlEye are only edited here when creating a new server.</summary>
+        private bool ManagesModsAndBattleye => !Embedded;
+
+        public ServerConfigurationWindow(int? targetServerID = null, bool embedded = false)
         {
+            Embedded = embedded && targetServerID != null;
 
             if (targetServerID == null)
             {
@@ -57,6 +68,12 @@ namespace ARKServerCreationTool
             foreach (var (box, code) in PlatformBoxes())
                 box.IsChecked = targetServer.AllPlatformsAllowed || targetServer.ServerPlatforms!.Contains(code, StringComparer.OrdinalIgnoreCase);
             chk_noBattleye.IsChecked = targetServer.NoBattleye;
+            if (Embedded)
+            {
+                tab_configMods.Visibility = Visibility.Collapsed;
+                chk_noBattleye.Visibility = Visibility.Collapsed;
+                lbl_configTitle.Text = "Configure";
+            }
             chk_useMultiHome.IsChecked = targetServer.UseMultihome;
             txt_multiHomeIPaddress.IsEnabled = targetServer.UseMultihome;
             txt_multiHomeIPaddress.Text = targetServer.IPAddress.ToString();
@@ -77,6 +94,8 @@ namespace ARKServerCreationTool
             CheckForMaps(quiet: true);
             UpdateCommandLineBox();
             UpdateModList();
+            UpdateExtraArgList();
+            BuildDynamicRateBoxes();
 
             windowReady = true;
         }
@@ -92,6 +111,174 @@ namespace ARKServerCreationTool
                     return;
                 }
             }
+        }
+
+        // ---------------- Live rates (dynamic config) ----------------
+
+        private readonly Dictionary<string, TextBox> dynamicRateBoxes = new Dictionary<string, TextBox>();
+
+        private void BuildDynamicRateBoxes()
+        {
+            chk_dynamicConfig.IsChecked = targetServer.DynamicConfigEnabled;
+
+            grid_dynamicRates.Children.Clear();
+            grid_dynamicRates.ColumnDefinitions.Clear();
+            grid_dynamicRates.RowDefinitions.Clear();
+            dynamicRateBoxes.Clear();
+
+            // Two columns of "label [box]"
+            foreach (double width in new[] { 170.0, 90.0, 40.0, 170.0, 90.0 })
+            {
+                grid_dynamicRates.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
+            }
+
+            var rates = DynamicConfigServer.SupportedRates;
+            int rowsNeeded = (rates.Length + 1) / 2;
+            for (int r = 0; r < rowsNeeded; r++) grid_dynamicRates.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            for (int i = 0; i < rates.Length; i++)
+            {
+                var (key, label) = rates[i];
+                int row = i % rowsNeeded;
+                int col = i < rowsNeeded ? 0 : 3;
+
+                var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, ToolTip = key };
+                text.SetResourceReference(StyleProperty, "FormLabel");
+                Grid.SetRow(text, row);
+                Grid.SetColumn(text, col);
+
+                var box = new TextBox { Height = 30, Margin = new Thickness(0, 0, 0, 8), ToolTip = $"{key} (blank = normal)" };
+                if (targetServer.DynamicConfigValues != null && targetServer.DynamicConfigValues.TryGetValue(key, out string? value)) box.Text = value;
+                Grid.SetRow(box, row);
+                Grid.SetColumn(box, col + 1);
+
+                grid_dynamicRates.Children.Add(text);
+                grid_dynamicRates.Children.Add(box);
+                dynamicRateBoxes[key] = box;
+            }
+
+            UpdateDynamicRateBoxesEnabled();
+        }
+
+        private void UpdateDynamicRateBoxesEnabled()
+        {
+            grid_dynamicRates.IsEnabled = chk_dynamicConfig.IsChecked == true;
+            grid_dynamicRates.Opacity = grid_dynamicRates.IsEnabled ? 1.0 : 0.55;
+        }
+
+        private void chk_dynamicConfig_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateDynamicRateBoxesEnabled();
+            UpdateCommandLineBox();
+        }
+
+        /// <summary>Returns an error message if a live rate isn't a valid number, otherwise null.</summary>
+        private string? ValidateDynamicRates()
+        {
+            foreach (var (key, label) in DynamicConfigServer.SupportedRates)
+            {
+                if (dynamicRateBoxes.TryGetValue(key, out TextBox? box) && !DynamicConfigServer.TryNormalize(box.Text, out _))
+                {
+                    return $"Live rates: \"{label}\" must be a number like 2 or 1.5, or left blank.";
+                }
+            }
+            return null;
+        }
+
+        // ---------------- Extra launch arguments ----------------
+
+        public class ExtraArgRow : System.ComponentModel.INotifyPropertyChanged
+        {
+            public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+            private void Changed(string name) => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
+
+            private string arg = string.Empty;
+            public string Arg { get => arg; set { arg = value; Changed(nameof(Arg)); } }
+
+            private bool enabled = true;
+            public bool Enabled { get => enabled; set { enabled = value; Changed(nameof(Enabled)); } }
+        }
+
+        private readonly ObservableCollection<ExtraArgRow> extraArgRows = new ObservableCollection<ExtraArgRow>();
+
+        private void UpdateExtraArgList()
+        {
+            extraArgRows.Clear();
+            foreach (LaunchArgEntry entry in targetServer.ExtraLaunchArgs ?? new List<LaunchArgEntry>())
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.Arg)) continue;
+                extraArgRows.Add(new ExtraArgRow { Arg = entry.Arg.Trim(), Enabled = entry.Enabled });
+            }
+            dg_extraArgs.ItemsSource = extraArgRows;
+        }
+
+        /// <summary>Splits what was typed into separate arguments. Quoted parts stay together, e.g. -Foo="a b".</summary>
+        private static IEnumerable<string> SplitArgs(string text)
+        {
+            var current = new StringBuilder();
+            bool inQuotes = false;
+            foreach (char c in text)
+            {
+                if (c == '"') inQuotes = !inQuotes;
+                if (char.IsWhiteSpace(c) && !inQuotes)
+                {
+                    if (current.Length > 0) { yield return current.ToString(); current.Clear(); }
+                    continue;
+                }
+                current.Append(c);
+            }
+            if (current.Length > 0) yield return current.ToString();
+        }
+
+        private void AddExtraArgsFromBox()
+        {
+            foreach (string raw in SplitArgs(txt_addExtraArg.Text))
+            {
+                string arg = raw.Trim();
+                if (arg.Length == 0) continue;
+
+                // ARK arguments always start with - or ?; add the - if it was left off (ForceRespawnDinos -> -ForceRespawnDinos)
+                if (arg[0] != '-' && arg[0] != '?') arg = "-" + arg;
+
+                if (extraArgRows.Any(r => string.Equals(r.Arg.Trim(), arg, StringComparison.OrdinalIgnoreCase))) continue;
+                extraArgRows.Add(new ExtraArgRow { Arg = arg, Enabled = true });
+            }
+
+            txt_addExtraArg.Clear();
+            UpdateCommandLineBox();
+        }
+
+        private void btn_addExtraArg_Click(object sender, RoutedEventArgs e) => AddExtraArgsFromBox();
+
+        private void txt_addExtraArg_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                AddExtraArgsFromBox();
+            }
+        }
+
+        private void btn_removeExtraArg_Click(object sender, RoutedEventArgs e)
+        {
+            foreach (ExtraArgRow row in dg_extraArgs.SelectedItems.OfType<ExtraArgRow>().ToList())
+            {
+                extraArgRows.Remove(row);
+            }
+            UpdateCommandLineBox();
+        }
+
+        private void dg_extraArgs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            btn_removeExtraArg.IsEnabled = dg_extraArgs.SelectedItems.Count > 0;
+        }
+
+        private void extraArgEnabled_Click(object sender, RoutedEventArgs e) => UpdateCommandLineBox();
+
+        private void dg_extraArgs_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+        {
+            // The new text is only in the row after the edit finishes
+            Dispatcher.BeginInvoke(new Action(UpdateCommandLineBox), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         // ---------------- Mods ----------------
@@ -497,7 +684,7 @@ namespace ARKServerCreationTool
 
         private void btn_save_Click(object sender, RoutedEventArgs e)
         {
-            string? settingsError = ValidateRestartAndRconSettings();
+            string? settingsError = ValidateRestartAndRconSettings() ?? ValidateDynamicRates();
             if (settingsError != null)
             {
                 MessageBox.Show(settingsError, "Check your settings");
@@ -546,15 +733,21 @@ namespace ARKServerCreationTool
                 }
             }
 
+            dg_extraArgs.CommitEdit(DataGridEditingUnit.Row, true);
             string previousLaunchArgs = targetServer.LaunchArguments;
+            bool liveRatesWereOn = targetServer.DynamicConfigEnabled;
+            string previousLiveRates = DynamicConfigServer.BuildIni(targetServer);
 
             UpdateServerObject(ref targetServer);
 
             // Remember mod names (shared by all servers)
-            dg_mods.CommitEdit();
-            foreach (ModEntry mod in modEntries)
+            if (ManagesModsAndBattleye)
             {
-                if (!string.IsNullOrWhiteSpace(mod.Name)) config.ModNames[mod.Id] = mod.Name.Trim();
+                dg_mods.CommitEdit();
+                foreach (ModEntry mod in modEntries)
+                {
+                    if (!string.IsNullOrWhiteSpace(mod.Name)) config.ModNames[mod.Id] = mod.Name.Trim();
+                }
             }
 
             if (!newServer && targetServer.IsRunning && previousLaunchArgs != targetServer.LaunchArguments)
@@ -570,10 +763,25 @@ namespace ARKServerCreationTool
             config.Save();
             DiscordBot.RefreshCommands(); // keep the bot's server list in sync
 
+            // Live rates: make sure ASCT is serving them, and push changed rates to a running server straight away
+            if (targetServer.DynamicConfigEnabled)
+            {
+                DynamicConfigServer.EnsureStarted();
+                if (!newServer && liveRatesWereOn && targetServer.IsRunning && previousLiveRates != DynamicConfigServer.BuildIni(targetServer))
+                {
+                    _ = DynamicConfigServer.ApplyNowAsync(targetServer);
+                }
+            }
+
             if (newServer)
             {
                 ASCTTools.FindOrCreateServerUpdaterWindow(targetServer.ID);
                 Close();
+            }
+            else if (Embedded)
+            {
+                ASCTTools.FindAndUpdateListWindow(); // name/cluster in the sidebar
+                EmbeddedSaved?.Invoke();
             }
             else
             {
@@ -596,11 +804,20 @@ namespace ARKServerCreationTool
             serv.useCustomLaunchArgs = chkbx_overrideCommandline.IsChecked.Value;
             serv.GamePort = ushort.Parse(txt_gamePort.Text);
             serv.Slots = ushort.Parse(txt_slots.Text);
-            serv.modIDs = new HashSet<ulong>(modEntries.Select(m => m.Id));
-            serv.disabledModIDs = new HashSet<ulong>(modEntries.Where(m => !m.Active).Select(m => m.Id));
+            if (ManagesModsAndBattleye)
+            {
+                serv.modIDs = new HashSet<ulong>(modEntries.Select(m => m.Id));
+                serv.disabledModIDs = new HashSet<ulong>(modEntries.Where(m => !m.Active).Select(m => m.Id));
+            }
+            else
+            {
+                // Managed on the server page's Mods tab: keep whatever is saved there now
+                serv.modIDs = new HashSet<ulong>(targetServer.modIDs);
+                serv.disabledModIDs = new HashSet<ulong>(targetServer.disabledModIDs);
+            }
             var platforms = PlatformBoxes().Where(p => p.box.IsChecked == true).Select(p => p.code).ToList();
             serv.ServerPlatforms = platforms.Count == ASCTServerConfig.AllPlatforms.Length ? null : platforms;
-            serv.NoBattleye = chk_noBattleye.IsChecked.Value;
+            serv.NoBattleye = ManagesModsAndBattleye ? chk_noBattleye.IsChecked.Value : targetServer.NoBattleye; // else set in Game Settings
             serv.UseMultihome = chk_useMultiHome.IsChecked.Value;
             serv.IPAddress = txt_multiHomeIPaddress.Text.Trim();
             if (chkbx_overrideCommandline.IsChecked.Value) serv.customLaunchArgs = txt_commandLine.Text.Trim();
@@ -617,6 +834,17 @@ namespace ARKServerCreationTool
             }
             serv.UpdateOnScheduledRestart = chk_updateOnRestart.IsChecked.Value;
             serv.AutoRestartOnCrash = chk_autoRestartCrash.IsChecked.Value;
+            serv.DynamicConfigEnabled = chk_dynamicConfig.IsChecked == true;
+            var liveRates = new Dictionary<string, string>();
+            foreach (var (key, box) in dynamicRateBoxes)
+            {
+                if (DynamicConfigServer.TryNormalize(box.Text, out string normalized) && normalized.Length > 0) liveRates[key] = normalized;
+            }
+            serv.DynamicConfigValues = liveRates;
+            serv.ExtraLaunchArgs = extraArgRows
+                .Where(r => !string.IsNullOrWhiteSpace(r.Arg))
+                .Select(r => new LaunchArgEntry { Arg = r.Arg.Trim(), Enabled = r.Enabled })
+                .ToList();
         }
 
         /// <summary>

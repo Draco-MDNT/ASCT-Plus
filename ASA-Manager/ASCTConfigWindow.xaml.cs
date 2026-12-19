@@ -42,6 +42,15 @@ namespace ARKServerCreationTool
             chk_minimizeToTray.IsChecked = ASCTGlobalConfig.Instance.MinimizeToTray;
             chk_notifications.IsChecked = ASCTGlobalConfig.Instance.ShowNotifications;
             foreach (string accent in ThemeManager.Accents.Keys) cmbo_accent.Items.Add(accent);
+            cmbo_discordButton.Items.Add("Discord blue");
+            cmbo_discordButton.Items.Add("Match accent colour");
+            cmbo_discordButton.Items.Add("Hidden");
+            cmbo_discordButton.SelectedIndex = (ASCTGlobalConfig.Instance.DiscordButtonStyle ?? "Discord") switch
+            {
+                "Accent" => 1,
+                "Hidden" => 2,
+                _ => 0
+            };
             cmbo_accent.SelectedItem = ThemeManager.Accents.ContainsKey(ASCTGlobalConfig.Instance.AccentColor) ? ASCTGlobalConfig.Instance.AccentColor : "Blue";
             txt_discordToken.Password = ASCTGlobalConfig.Instance.DiscordBotToken;
             txt_discordAllowedIds.Text = ASCTGlobalConfig.Instance.DiscordAllowedIds;
@@ -106,6 +115,7 @@ namespace ARKServerCreationTool
             config.MinimizeToTray = chk_minimizeToTray.IsChecked.Value;
             config.ShowNotifications = chk_notifications.IsChecked.Value;
             config.Animations = chk_animations.IsChecked.Value;
+            config.DiscordButtonStyle = cmbo_discordButton.SelectedIndex switch { 1 => "Accent", 2 => "Hidden", _ => "Discord" };
 
             string accentChoice = cmbo_accent.SelectedItem as string ?? "Blue";
             if (config.DarkMode != chk_darkMode.IsChecked.Value || config.AccentColor != accentChoice)
@@ -210,6 +220,33 @@ namespace ARKServerCreationTool
                 {
                     txt_InstallPath.Text = dialog.SelectedPath;
                 }
+            }
+        }
+
+        /// <summary>Warns before turning off the phone web app, since anyone using it (maybe you, remotely) loses access.</summary>
+        private void chk_webEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            var config = ASCTGlobalConfig.Instance;
+
+            // Only when turning it off while it's actually running, and only if they haven't hidden this warning
+            if (chk_webEnabled.IsChecked == true || !config.WebPanelEnabled || config.HideWebPanelOffWarning) return;
+
+            var (result, dontShowAgain) = DontShowAgainDialog.Show(
+                "Turning off the phone web app stops ASCT+ Mobile as soon as you click Save.\n\n" +
+                "• Anyone using it on their phone will be disconnected.\n" +
+                "• If you're controlling this PC remotely (for example over Tailscale), you won't be able to start, stop or save your servers from your phone until it's turned back on here.\n\n" +
+                "Turn off the phone web app?",
+                "Turn Off Phone App?", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+
+            if (dontShowAgain)
+            {
+                config.HideWebPanelOffWarning = true;
+                config.Save(); // nothing else in this window has been applied yet, so this only stores the choice
+            }
+
+            if (result != MessageBoxResult.Yes)
+            {
+                chk_webEnabled.IsChecked = true;
             }
         }
 

@@ -35,6 +35,8 @@ namespace ARKServerCreationTool
 
         public HelpView()
         {
+            // Everything on this page inherits the theme's text colour (white-ish in dark mode)
+            SetResourceReference(ForegroundProperty, "TextBrush");
             topics = LoadTopics();
 
             var root = new Grid();
@@ -152,12 +154,18 @@ namespace ARKServerCreationTool
         private FrameworkElement BuildCard(Topic t, bool expanded)
         {
             var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 10), Padding = new Thickness(16, 12, 16, 12) };
+            // Use the theme's text colour so topics are readable in dark mode (light text) and light mode (dark text)
+            var headerText = new TextBlock { Text = t.Title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextWrapping = TextWrapping.Wrap };
+            headerText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            var bodyText = new TextBlock { Text = t.Body, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), LineHeight = 20 };
+            bodyText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             var expander = new Expander
             {
                 IsExpanded = expanded,
-                Header = new TextBlock { Text = t.Title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextWrapping = TextWrapping.Wrap },
-                Content = new TextBlock { Text = t.Body, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), LineHeight = 20 }
+                Header = headerText,
+                Content = bodyText
             };
+            expander.SetResourceReference(Control.ForegroundProperty, "TextBrush");
             card.Child = expander;
             return card;
         }

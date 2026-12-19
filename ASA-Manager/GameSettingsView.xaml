@@ -44,6 +44,18 @@
                           Click="chk_noBattleye_Click" ToolTip="Starts the server with -NoBattlEye"/>
             </Grid>
         </Border>
+        <!-- Wild babies: also a launch option, saves straight away -->
+        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="14" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
+                    <TextBlock Text="Turn off wild baby dinos" FontWeight="SemiBold"/>
+                    <TextBlock Text="Stops baby dinos from spawning in the wild. Babies already in the world stay until they grow up or are killed. Applies the next time the server starts."
+                               Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+                <CheckBox x:Name="chk_noWildBabies" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                          Click="chk_noWildBabies_Click" ToolTip="Starts the server with -NoWildBabies"/>
+            </Grid>
+        </Border>
         <Border x:Name="banner_running" Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
             <TextBlock TextWrapping="Wrap" Text="The server is running. When you save, it will save the world, shut down, apply the settings and start again (ARK overwrites GameUserSettings.ini when it shuts down, so settings can't be changed while it runs)."/>
         </Border>

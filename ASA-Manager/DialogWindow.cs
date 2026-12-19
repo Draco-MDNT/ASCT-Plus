@@ -55,11 +55,44 @@ namespace ARKServerCreationTool
         }
     }
 
+    internal static class DontShowAgainDialog
+    {
+        /// <summary>
+        /// Shows an ASCT-style message with a "Don't show this again" checkbox under the text.
+        /// Returns which button was clicked and whether the box was ticked. Call from the UI thread.
+        /// </summary>
+        public static (MessageBoxResult result, bool dontShowAgain) Show(string text, string caption, MessageBoxButton button,
+            MessageBoxImage icon, MessageBoxResult defaultResult = MessageBoxResult.None, string checkboxText = "Don't show this again")
+        {
+            Application? app = Application.Current;
+            if (app != null && !app.Dispatcher.CheckAccess())
+            {
+                return app.Dispatcher.Invoke(() => Show(text, caption, button, icon, defaultResult, checkboxText));
+            }
+
+            try
+            {
+                var dialog = new DialogWindow(text, string.IsNullOrWhiteSpace(caption) ? "ASCT" : caption, button, icon, defaultResult, checkboxText);
+                dialog.ShowDialog();
+                return (dialog.Result, dialog.CheckboxChecked);
+            }
+            catch (Exception)
+            {
+                // Windows' own message box has no checkbox, so it will just ask again next time
+                return (System.Windows.MessageBox.Show(text, caption, button, icon, defaultResult), false);
+            }
+        }
+    }
+
     internal class DialogWindow : Window
     {
         public MessageBoxResult Result { get; private set; }
 
-        public DialogWindow(string text, string caption, MessageBoxButton buttons, MessageBoxImage icon, MessageBoxResult defaultResult)
+        /// <summary>Whether the optional checkbox (e.g. "Don't show this again") was ticked.</summary>
+        public bool CheckboxChecked { get; private set; }
+
+        public DialogWindow(string text, string caption, MessageBoxButton buttons, MessageBoxImage icon, MessageBoxResult defaultResult,
+                            string? checkboxText = null)
         {
             Title = caption;
             WindowStyle = WindowStyle.None;
@@ -161,6 +194,14 @@ namespace ARKServerCreationTool
             var message = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), MaxWidth = 460, LineHeight = 19 };
             message.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             textPanel.Children.Add(message);
+
+            if (!string.IsNullOrEmpty(checkboxText))
+            {
+                var checkbox = new CheckBox { Content = checkboxText, Margin = new Thickness(0, 14, 0, 0) };
+                checkbox.Checked += (s, e) => CheckboxChecked = true;
+                checkbox.Unchecked += (s, e) => CheckboxChecked = false;
+                textPanel.Children.Add(checkbox);
+            }
 
             layout.Children.Add(textPanel);
 

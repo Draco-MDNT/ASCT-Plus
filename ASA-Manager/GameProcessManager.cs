@@ -254,6 +254,9 @@ namespace ARKServerCreationTool
                         ASCTGlobalConfig.Instance.Save();
                     }
 
+                    // Live rates: point GameUserSettings.ini at ASCT's local dynamic config address (or remove it when off)
+                    DynamicConfigServer.PrepareServer(targetServer);
+
                     gameProcess = new Process();
                     ProcessStartInfo si = new ProcessStartInfo();
                     si.UseShellExecute = false;
@@ -471,11 +474,46 @@ namespace ARKServerCreationTool
         /// <summary>
         /// Shows a message to everyone on the server, both on screen and in chat. Errors are ignored.
         /// </summary>
+        /// <summary>
+        /// Commands that crash ARK: Survival Ascended's server when sent over RCON (there's no player behind an RCON
+        /// command, and these expect one). They work fine from the in-game admin console.
+        /// </summary>
+        public static bool IsCrashingRconCommand(string command, out string reason)
+        {
+            string first = command.Trim().Split(' ', 2)[0];
+            if (first.Equals("cheat", StringComparison.OrdinalIgnoreCase) || first.Equals("admincheat", StringComparison.OrdinalIgnoreCase))
+            {
+                string[] rest = command.Trim().Split(' ', 3);
+                first = rest.Length > 1 ? rest[1] : string.Empty;
+            }
+
+            if (first.Equals("slomo", StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "slomo crashes the ARK server when it's sent over RCON. Run it in game instead: open the console (Tab), " +
+                         "type enablecheats <admin password>, then admincheat slomo 1.";
+                return true;
+            }
+
+            reason = string.Empty;
+            return false;
+        }
+
+        /// <summary>"Broadcast hello" / "ServerChat hello" typed as a command → the message text.</summary>
+        public static bool TryGetBroadcastText(string command, out string text)
+        {
+            text = string.Empty;
+            string[] parts = command.Trim().Split(' ', 2);
+            if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1])) return false;
+            if (!parts[0].Equals("Broadcast", StringComparison.OrdinalIgnoreCase) && !parts[0].Equals("ServerChat", StringComparison.OrdinalIgnoreCase)) return false;
+            text = parts[1].Trim();
+            return true;
+        }
+
         public async Task<bool> BroadcastAsync(string message)
         {
             bool anySucceeded = false;
 
-            foreach (string command in new[] { $"Broadcast {message}", $"ServerChat {message}" })
+            foreach (string command in new[] { $"ServerChat {message}" })
             {
                 try
                 {

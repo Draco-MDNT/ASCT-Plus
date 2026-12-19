@@ -384,3 +384,8 @@ DepotDownloader/
 depotdownloader/
 *.zip
 *.before-phone-edit
+
+# Test builds (MAKE-TEST-BUILD.bat)
+ASCT-test-build/
+build-test-log.txt
+TEST-NOTES.txt

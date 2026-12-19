@@ -100,6 +100,13 @@ namespace ARKServerCreationTool
         public string WebPanelPassword { get; set; } = string.Empty; // generated the first time it's turned on
         public string WebPanelSessionKey { get; set; } = string.Empty; // signs login cookies; changing the password logs everyone out
         public bool WebPanelLocalOnly { get; set; } = true; // only answer Tailscale and home-network addresses
+        public bool HideWebPanelOffWarning { get; set; } = false; // "Don't show this again" on the turn-off warning
+
+        // Sidebar "Join the ASCT+ Discord" button: "Discord" (Discord's blue), "Accent" (ASCT+ accent colour) or "Hidden"
+        public string DiscordButtonStyle { get; set; } = "Discord";
+
+        // ---- Live rates (dynamic config, see DynamicConfigServer.cs) ----
+        public ushort DynamicConfigPort { get; set; } = 27080; // only answers this PC (127.0.0.1)
 
         // Friendly names for CurseForge mod IDs, shared by all servers
         public Dictionary<ulong, string> ModNames { get; set; } = new Dictionary<ulong, string>();
@@ -219,6 +226,9 @@ namespace ARKServerCreationTool
 
         public bool EnableIdlePlayerKick { get; set; } = false;
 
+        /// <summary>Stops wild baby dinos from spawning (ASA's -NoWildBabies launch option).</summary>
+        public bool NoWildBabies { get; set; } = false;
+
         public uint Slots { get; set; } = 70;
 
         /// <summary>Old on/off crossplay switch (before 0.9.3). Only read from old settings files; never saved.
@@ -254,6 +264,16 @@ namespace ARKServerCreationTool
         }
 
         public string ActiveEvent { get; set; } = string.Empty;
+
+        /// <summary>Extra launch arguments (e.g. -ForceRespawnDinos) added on top of the ones ASCT builds,
+        /// so you don't have to switch to writing the whole command line yourself. Each one can be turned on/off.</summary>
+        public List<LaunchArgEntry> ExtraLaunchArgs { get; set; } = new List<LaunchArgEntry>();
+
+        /// <summary>Live rates: change rates while the server runs, the way official servers do (see DynamicConfigServer).</summary>
+        public bool DynamicConfigEnabled { get; set; } = false;
+
+        /// <summary>Live rate values by ARK setting name (e.g. TamingSpeedMultiplier = "3"). Blank/missing = not changed live.</summary>
+        public Dictionary<string, string> DynamicConfigValues { get; set; } = new Dictionary<string, string>();
 
         public HashSet<ulong> modIDs = new HashSet<ulong>();
 
@@ -385,11 +405,31 @@ namespace ARKServerCreationTool
                 else
                 {
                     return
-                        $"\"{Map}{MultihomeArgs}{RconArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{IdleKickArgs}{ActiveEventArgs} -log -servergamelog"
+                        $"\"{Map}{MultihomeArgs}{RconArgs}{ExtraQueryArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{NoWildBabiesArgs}{IdleKickArgs}{ActiveEventArgs}{DynamicConfigArgs}{ExtraArgs} -log -servergamelog"
                             .Trim();
                 }
             }
         }
+
+        [JsonIgnore]
+        private IEnumerable<string> ActiveExtraArgs =>
+            (ExtraLaunchArgs ?? new List<LaunchArgEntry>())
+                .Where(a => a != null && a.Enabled && !string.IsNullOrWhiteSpace(a.Arg))
+                .Select(a => a.Arg.Trim());
+
+        /// <summary>Turned-on extra arguments that start with ? (e.g. ?AllowFlyerCarryPvE=True). These go inside the map part.</summary>
+        [JsonIgnore]
+        public string ExtraQueryArgs => string.Concat(ActiveExtraArgs.Where(a => a.StartsWith("?")));
+
+        /// <summary>Turned-on extra arguments that start with - (or anything else), added after ASCT's own.</summary>
+        [JsonIgnore]
+        public string ExtraArgs => string.Concat(ActiveExtraArgs.Where(a => !a.StartsWith("?")).Select(a => " " + a));
+
+        [JsonIgnore]
+        public string NoWildBabiesArgs => NoWildBabies ? " -NoWildBabies" : string.Empty;
+
+        [JsonIgnore]
+        public string DynamicConfigArgs => DynamicConfigEnabled ? " -UseDynamicConfig" : string.Empty;
 
         [JsonIgnore]
         public string IdleKickArgs => EnableIdlePlayerKick ? " -EnableIdlePlayerKick" : string.Empty;
@@ -465,5 +505,12 @@ namespace ARKServerCreationTool
         {
             get { return !string.IsNullOrEmpty(ActiveEvent) ? $" -ActiveEvent={ActiveEvent}" : string.Empty; }
         }
+    }
+
+    /// <summary>One extra launch argument for a server, e.g. "-ForceRespawnDinos".</summary>
+    public class LaunchArgEntry
+    {
+        public string Arg { get; set; } = string.Empty;
+        public bool Enabled { get; set; } = true;
     }
 }

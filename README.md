@@ -33,10 +33,12 @@ Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, 
 | **Redesigned app** | Dashboard for all servers, per-server pages with tabs, light and dark mode, accent colours, smooth animations |
 | **Live numbers** | Players, memory and CPU per server with 1h / 6h / 24h charts |
 | **Daily restarts** | Warns players, saves, backs up, installs ARK updates, starts again |
-| **Crash recovery** | Restarts a crashed server automatically (up to 3 times in 30 minutes) |
+| **Crash recovery** | Restarts a crashed server automatically (up to 3 times in 30 minutes); can be turned off per server |
+| **Live rates** | Change taming, harvest, XP and breeding rates while the server runs, like official servers (dynamic config) |
+| **Launch options** | Extra launch arguments you can turn on and off (e.g. `-ForceRespawnDinos`), turn off wild baby dinos or BattlEye |
 | **Backups** | Automatic backups before restarts and updates, one-click restore |
 | **Mods** | Add by CurseForge ID, turn on/off, reorder, remove with undo, copy mods to other servers, look up names |
-| **Players & console** | Player list with kick/ban, RCON console, broadcast messages |
+| **Players & console** | Player list with kick/ban, RCON console, messages to everyone in game |
 | **Updater** | Shows the real game version, live update progress, update all servers in one go |
 | **New maps** | Finds new official maps in the game files after an ARK update |
 | **ASCT+ Mobile** | Phone web app: start/stop/update servers, players, mods, restart settings, game settings, backups, log, activity |

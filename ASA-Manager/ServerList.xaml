@@ -274,6 +274,16 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#4752C4"/></Trigger>
                             <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#3C45A5"/></Trigger>
+                            <!-- Settings → Discord button → Match accent colour (Tag="Accent") -->
+                            <Trigger Property="Tag" Value="Accent"><Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/></Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="Tag" Value="Accent"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="Tag" Value="Accent"/><Condition Property="IsPressed" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Button.Template>

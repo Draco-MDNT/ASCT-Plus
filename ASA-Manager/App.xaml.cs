@@ -70,6 +70,11 @@ namespace ARKServerCreationTool
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // Always work from the app's own folder. After an update ASCT+ is started by the update script, which used to
+            // leave it "inside" the temp update folder: that locked the folder (so the next update failed) and made
+            // default paths that use the current folder point into Temp.
+            try { Environment.CurrentDirectory = AppContext.BaseDirectory; } catch (Exception) { }
+
             AppDomain.CurrentDomain.UnhandledException += (s, a) => WriteCrashReport("background", a.ExceptionObject as Exception);
             DispatcherUnhandledException += (s, a) =>
             {
@@ -170,6 +175,9 @@ namespace ARKServerCreationTool
             // Phone web app (only listens if turned on in Settings)
             WebPanel.Start();
 
+            // Live rates for servers that use them (local only, separate from the phone app)
+            DynamicConfigServer.StartIfNeeded();
+
             // Checks GitHub for a newer ASCT+ (shows in the sidebar; never installs without asking)
             AppUpdater.StartBackgroundChecks();
         }
@@ -194,6 +202,7 @@ namespace ARKServerCreationTool
         private void Application_Exit(object sender, ExitEventArgs e)
         {
             WebPanel.Stop();
+            DynamicConfigServer.Stop();
             TrayIcon.Dispose();
         }
     }

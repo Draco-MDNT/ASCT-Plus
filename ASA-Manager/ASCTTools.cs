@@ -39,16 +39,23 @@ namespace ARKServerCreationTool
             }
         }
 
-        /// <summary>Shows the main window with this server's page open (optionally on a tab: overview, players, log, settings).</summary>
+        /// <summary>Shows the main window with this server's page open (optionally on a tab: overview, players, configure, settings, mods, backups, log).</summary>
         public static void FindOrCreateServerWindow(int serverID, string? tab = null)
         {
             TrayIcon.ShowMainWindow();
             Application.Current.Windows.OfType<ServerList>().FirstOrDefault()?.ShowServer(serverID, tab);
         }
 
-        /// <summary>Opens a server's configuration window, optionally on a tab (e.g. "Mods").</summary>
+        /// <summary>Opens a server's Configure tab (or, for a new server, the configuration window), optionally on one of its tabs (e.g. "Live Rates").</summary>
         public static void FindOrCreateServerConfigWindow(int? serverID, string? tab = null)
         {
+            // An existing server is configured on its page's Configure tab; only a new server gets the window
+            if (serverID != null)
+            {
+                FindOrCreateServerWindow(serverID.Value, tab == null ? "configure" : "configure:" + tab);
+                return;
+            }
+
             ServerConfigurationWindow? desiredWindow = Application.Current.Windows.OfType<ServerConfigurationWindow>().Where(w => w.targetServerID == serverID).FirstOrDefault();
 
             if (desiredWindow != null)

@@ -191,6 +191,7 @@ namespace ARKServerCreationTool
 
             lbl_title.Text = "Game Settings";
             chk_noBattleye.IsChecked = Server.NoBattleye;
+            chk_noWildBabies.IsChecked = Server.NoWildBabies;
 
             LoadAndBuild();
         }
@@ -199,6 +200,7 @@ namespace ARKServerCreationTool
         {
             if (!IsVisible) return;
             chk_noBattleye.IsChecked = Server.NoBattleye;
+            chk_noWildBabies.IsChecked = Server.NoWildBabies;
 
             banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
 
@@ -328,6 +330,22 @@ namespace ARKServerCreationTool
             {
                 MessageBox.Show($"BattlEye will be {(off ? "off" : "on")} the next time {Server.Name} starts. Restart the server to apply it now.",
                     "BattlEye", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void chk_noWildBabies_Click(object sender, RoutedEventArgs e)
+        {
+            bool off = chk_noWildBabies.IsChecked == true;
+            if (Server.NoWildBabies == off) return;
+
+            Server.NoWildBabies = off;
+            ASCTGlobalConfig.Instance.Save();
+            ActivityLog.Write(Server.Name, off ? "Wild baby dinos turned off (applies on next start)." : "Wild baby dinos turned on (applies on next start).");
+
+            if (Server.IsRunning)
+            {
+                MessageBox.Show($"Wild baby dinos will be {(off ? "off" : "on")} the next time {Server.Name} starts. Restart the server to apply it now.",
+                    "Wild Baby Dinos", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 

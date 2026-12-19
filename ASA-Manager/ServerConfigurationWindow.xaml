@@ -23,7 +23,7 @@
         <!-- Header -->
         <Grid Grid.Row="0" Margin="0,0,0,8">
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Server Configuration" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="lbl_configTitle" Text="Server Configuration" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Changes are saved when you click Save." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
             </StackPanel>
             <Button x:Name="btn_save" Content="Save" Style="{StaticResource AccentButton}" Click="btn_save_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Width="130" Height="36"/>
@@ -160,7 +160,7 @@
             </TabItem>
 
             <!-- ======================= MODS ======================= -->
-            <TabItem Header="Mods">
+            <TabItem x:Name="tab_configMods" Header="Mods">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -317,6 +317,25 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- ======================= LIVE RATES ======================= -->
+            <TabItem Header="Live Rates">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,4,4">
+                        <StackPanel>
+                            <TextBlock Text="Live rates" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource FormHint}" Margin="0,4,0,10" TextWrapping="Wrap"
+                                       Text="Change rates while the server is running, the way official servers do. When you click Save, ASCT tells the server to use the new rates straight away (needs RCON), otherwise they apply at the next world save. Leave a box blank to use your normal Game Settings value."/>
+                            <CheckBox x:Name="chk_dynamicConfig" Content="Use live rates for this server" Click="chk_dynamicConfig_Click"
+                                      ToolTip="Starts the server with -UseDynamicConfig and points it at ASCT. Turning this on or off needs a server restart."/>
+                            <TextBlock Text="Turning this on or off takes effect the next time the server starts. After that, rate changes apply without a restart." Style="{StaticResource FormHint}" Margin="0,2,0,12"/>
+                            <Grid x:Name="grid_dynamicRates"/>
+                            <TextBlock Style="{StaticResource FormHint}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       Text="Live rates replace the same settings from Game Settings while they're set. To undo one live, type your normal value back in rather than clearing the box; a cleared box only goes back to normal after a restart."/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ======================= ADMIN ======================= -->
             <TabItem Header="Admin &amp; RCON">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -356,7 +375,73 @@
 
             <!-- ======================= ADVANCED ======================= -->
             <TabItem Header="Advanced">
-                <Border Style="{StaticResource Card}" Margin="0,0,4,4">
+                <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Extra launch arguments: added on top of the ones ASCT builds, each can be turned on/off -->
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,4,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Extra launch arguments" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Grid.Row="1" Style="{StaticResource FormHint}" Margin="0,4,0,8" TextWrapping="Wrap"
+                                   Text="Added to the end of ASCT's launch arguments, so your mods and other settings keep working. Use - for switches (e.g. -ForceRespawnDinos) and ? for options (e.g. ?AllowFlyerCarryPvE=True). Untick one to turn it off without deleting it."/>
+                        <DataGrid x:Name="dg_extraArgs" Grid.Row="2" Height="120" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow"
+                                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" CanUserReorderColumns="False" RowHeight="28"
+                                  HeadersVisibility="Column" SelectionChanged="dg_extraArgs_SelectionChanged" CellEditEnding="dg_extraArgs_CellEditEnding">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="On" Width="44">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Click="extraArgEnabled_Click" HorizontalAlignment="Center"
+                                                      ToolTip="Ticked arguments are used when the server starts"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Argument (double-click to edit)" Binding="{Binding Arg, UpdateSourceTrigger=PropertyChanged}" Width="*" FontFamily="Consolas"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Grid Grid.Row="3" Margin="0,8,0,0">
+                            <TextBox x:Name="txt_addExtraArg" Height="32" Margin="0,0,226,0" FontFamily="Consolas" PreviewKeyDown="txt_addExtraArg_PreviewKeyDown"
+                                     ToolTip="Type an argument and press Enter or click Add. You can paste several separated by spaces."/>
+                            <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource SubtleTextBrush}"
+                                       Text="e.g.  -ForceRespawnDinos">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=txt_addExtraArg}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="btn_addExtraArg" Content="＋ Add" Style="{StaticResource AccentButton}" Width="78" Height="32" Margin="0,0,6,0" Click="btn_addExtraArg_Click"/>
+                                <Button x:Name="btn_removeExtraArg" Content="Remove Selected" Width="136" Height="32" IsEnabled="False" Click="btn_removeExtraArg_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,4,4">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -365,13 +450,14 @@
                         </Grid.RowDefinitions>
                         <TextBlock Text="Launch arguments" Style="{StaticResource SectionTitle}"/>
                         <StackPanel Grid.Row="1" Margin="0,6,0,8">
-                            <TextBlock Text="This is the command ASCT uses to start the server, built from your settings. Only change it if you know what you're doing." Style="{StaticResource FormHint}" Margin="0,0,0,8"/>
+                            <TextBlock Text="This is the command ASCT uses to start the server, built from your settings. Only change it if you know what you're doing. If you write them yourself, the extra arguments above are not added." Style="{StaticResource FormHint}" Margin="0,0,0,8"/>
                             <CheckBox x:Name="chkbx_overrideCommandline" Content="Write the launch arguments myself" Click="chkbx_overrideCommandline_Click"/>
                         </StackPanel>
-                        <TextBox x:Name="txt_commandLine" Grid.Row="2" IsEnabled="False" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="120"
+                        <TextBox x:Name="txt_commandLine" Grid.Row="2" IsEnabled="False" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="80"
                                  FontFamily="Consolas" FontSize="12" Padding="8,6"/>
                     </Grid>
                 </Border>
+                </Grid>
             </TabItem>
         </TabControl>
     </Grid>

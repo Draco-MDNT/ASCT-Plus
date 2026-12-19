@@ -128,7 +128,42 @@ namespace ARKServerCreationTool
                 case "mods": tabs_server.SelectedItem = tab_mods; break;
                 case "backups": tabs_server.SelectedItem = tab_backups; break;
                 case "overview": tabs_server.SelectedItem = tab_overview; break;
+                case "configure": tabs_server.SelectedItem = tab_config; break;
+                default:
+                    // "configure:Live Rates" opens Configure on one of its own tabs
+                    if (tab != null && tab.Equals("configure:Mods", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tabs_server.SelectedItem = tab_mods; // mods have their own tab on the server page
+                    }
+                    else if (tab != null && tab.StartsWith("configure:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tabs_server.SelectedItem = tab_config;
+                        configView?.SelectTab(tab.Substring("configure:".Length));
+                    }
+                    break;
             }
+        }
+
+        // ---------------- Configure tab ----------------
+
+        private ServerConfigurationWindow? configView;
+
+        /// <summary>Builds the Configure tab from the current saved settings (so it never shows stale values).</summary>
+        private void BuildConfigTab()
+        {
+            configView = new ServerConfigurationWindow(targetServerID, embedded: true);
+            configView.EmbeddedSaved = () =>
+            {
+                UpdateStatus();
+                UpdateGameControls();
+                RefreshModsMini();
+                BuildConfigTab(); // show what was just saved
+            };
+
+            // Use the window's content as the tab's content (the window itself is never shown)
+            var root = (UIElement)configView.Content;
+            configView.Content = null;
+            host_config.Content = root;
         }
 
         // Log, Game Settings and Mods are only created the first time their tab is opened
@@ -136,7 +171,11 @@ namespace ARKServerCreationTool
         {
             if (e.OriginalSource != tabs_server) return;
 
-            if (tabs_server.SelectedItem == tab_log && host_log.Content == null)
+            if (tabs_server.SelectedItem == tab_config)
+            {
+                BuildConfigTab();
+            }
+            else if (tabs_server.SelectedItem == tab_log && host_log.Content == null)
             {
                 host_log.Content = new LogView(targetServerID);
             }
@@ -325,6 +364,20 @@ namespace ARKServerCreationTool
         {
             command = command.Trim();
             if (command.Length == 0) return;
+
+            // Typed "Broadcast hello": send it the same way as Message players (ServerChat too), so it shows in game
+            if (GameProcessManager.TryGetBroadcastText(command, out string broadcastText))
+            {
+                await SendMessageAsync(broadcastText);
+                return;
+            }
+
+            if (GameProcessManager.IsCrashingRconCommand(command, out string why))
+            {
+                AppendConsole($"› {command}");
+                AppendConsole($"Not sent: {why}");
+                return;
+            }
 
             commandHistory.Remove(command);
             commandHistory.Add(command);
@@ -892,11 +945,6 @@ namespace ARKServerCreationTool
             else if (WindowMemory.IsShortcut(e, Key.M, ModifierKeys.Control)) { ShowTab("mods"); e.Handled = true; }
             else if (WindowMemory.IsShortcut(e, Key.R, ModifierKeys.Control)) { if (btn_restartNow.IsEnabled) btn_restartNow_Click(sender, e); e.Handled = true; }
             else if (WindowMemory.IsShortcut(e, Key.F5, ModifierKeys.None)) { UpdateStatus(); UpdateGameControls(); RefreshPlayersAsync(); RefreshChart(); e.Handled = true; }
-        }
-
-        private void btn_openConfig_Click(object sender, RoutedEventArgs e)
-        {
-            ASCTTools.FindOrCreateServerConfigWindow(targetServerID);
         }
 
         private void btn_openUpdater_Click(object sender, RoutedEventArgs e)

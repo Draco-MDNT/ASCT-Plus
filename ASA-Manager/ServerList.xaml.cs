@@ -40,6 +40,7 @@ namespace ARKServerCreationTool
             AppUpdater.StateChanged += UpdateAppUpdateCard;
             Closed += (s, e) => AppUpdater.StateChanged -= UpdateAppUpdateCard;
             UpdateAppUpdateCard();
+            ApplyDiscordButtonStyle();
 
             if (Icon != null) img_logo.Source = Icon;
             Loaded += (s, e) => { if (img_logo.Source == null) img_logo.Source = Icon; };
@@ -542,6 +543,14 @@ namespace ARKServerCreationTool
         private void btn_activity_Click(object sender, RoutedEventArgs e) => ShowPage("activity");
         private void btn_help_Click(object sender, RoutedEventArgs e) => ShowPage("help");
         private void btn_discord_Click(object sender, RoutedEventArgs e) => HelpView.OpenDiscord();
+
+        /// <summary>Settings → Discord button: Discord's blue, the ASCT+ accent colour, or hidden.</summary>
+        public void ApplyDiscordButtonStyle()
+        {
+            string style = ASCTGlobalConfig.Instance.DiscordButtonStyle ?? "Discord";
+            btn_discord.Visibility = style.Equals("Hidden", StringComparison.OrdinalIgnoreCase) ? Visibility.Collapsed : Visibility.Visible;
+            btn_discord.Tag = style.Equals("Accent", StringComparison.OrdinalIgnoreCase) ? "Accent" : null;
+        }
         private HelpView? helpPage;
 
         private void btn_mainConfig_Click(object sender, RoutedEventArgs e) => ShowPage("settings");
@@ -648,6 +657,7 @@ namespace ARKServerCreationTool
                     settingsWindow = new ASCTConfigWindow();
                     settingsWindow.EmbeddedDone = () =>
                     {
+                        ApplyDiscordButtonStyle();
                         UpdateList();
                         ShowDashboard();
                     };
@@ -829,7 +839,7 @@ namespace ARKServerCreationTool
 
         private void menu_configure_Click(object sender, RoutedEventArgs e)
         {
-            if (SelectedServer is ASCTServerConfig server) ASCTTools.FindOrCreateServerConfigWindow(server.ID);
+            if (SelectedServer is ASCTServerConfig server) ShowServer(server.ID, "configure");
         }
 
         private void menu_update_Click(object sender, RoutedEventArgs e)

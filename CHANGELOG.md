@@ -3,6 +3,53 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.4] - 2026-12-18
+
+### Added
+- **Live rates** (Configure → Live Rates): change taming, harvest, XP, breeding, crop, spoiling, food drain, structure
+  damage and hexagon rates while the server runs, the way official servers do (ARK's dynamic config). ASCT+ serves the
+  rates from a small web server that only this PC can reach (`127.0.0.1:27080`, separate from the phone app), adds
+  `-UseDynamicConfig`, sets `CustomDynamicConfigUrl` in GameUserSettings.ini when the server starts, and sends
+  `ForceUpdateDynamicConfig` over RCON when you save so changes apply straight away. Thanks to Elite master for the idea.
+- **Extra launch arguments** (Configure → Advanced): add your own arguments such as `-ForceRespawnDinos` on top of
+  the ones ASCT+ builds, and turn each one on or off, without writing the whole launch line yourself. `-` switches go
+  at the end, `?` options go in the map part. Thanks to Elite master for the idea.
+- **Turn off wild baby dinos**: a switch at the top of Game Settings (also in ASCT+ Mobile's Restarts card) that
+  starts the server with `-NoWildBabies`.
+- **Configure is now a tab** on the server page, next to Overview and Players & Console, instead of a separate
+  window. Right-click a server → Configure Server opens it. A new server still opens the full window.
+- **Phone app warning**: turning off the phone web app in Settings asks you to confirm first, with a
+  "Don't show this again" option.
+- **Discord button option** (Settings → Interface): show the sidebar's Join the ASCT+ Discord button in Discord's
+  blue, in your accent colour, or hide it.
+- Manual: live rates, extra launch arguments, the Configure tab, messaging players, and new troubleshooting entries
+  (slomo, messages in chat). The PDF manual is updated to match.
+
+### Fixed
+- **Updating ASCT+ could fail** with "The update couldn't be installed ... being used by another process" after an
+  earlier update. The update script started ASCT+ from inside its temporary update folder, which kept that folder in
+  use. ASCT+ now always runs from its own folder, the update script starts it from there, and every update uses a
+  fresh temporary folder. (Updating *to* 0.9.4 from 0.9.3 or older can still hit this once: exit ASCT+ from the tray, open it
+  again and click Update.)
+- Default paths that use the current folder (such as the default servers folder) could point into the temporary
+  update folder after an update.
+- **slomo crashed the server.** ARK: Survival Ascended's server crashes when `slomo` is sent over RCON. The slomo
+  buttons are gone from the console (desktop and phone), and typing `slomo` now explains how to run it in game
+  (`enablecheats <admin password>`, then `admincheat slomo 1`) instead of sending it.
+- **Messages to players showed twice in chat.** On ASA, `Broadcast` shows in chat just like `ServerChat`, so
+  Message players, restart warnings, the phone app and the Discord bot's `/broadcast` sent every line twice. They
+  now send one `ServerChat` line. Typing `Broadcast <message>` in the console sends it the same way.
+
+### Changed
+- Configure no longer has its own Mods tab or BattlEye box: mods are on the server page's Mods tab and BattlEye is at
+  the top of Game Settings. Saving Configure could otherwise undo a change made on those tabs.
+- Removed the ⚙ Configure button from the server page header (it's a tab now).
+- Removed the console's **Broadcast…** quick button: it did the same thing as **Message players**.
+
+### For developers
+- `MAKE-TEST-BUILD.bat` makes numbered test builds (`ASCTPlus-x.y.z-test.N.zip`) for a test PC, whose Update button
+  picks them up from its test folders. A failed build now stops instead of making an empty zip.
+
 ## [0.9.3] - 2026-12-18
 
 ### Added

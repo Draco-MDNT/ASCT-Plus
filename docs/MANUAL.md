@@ -19,6 +19,7 @@ The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the phon
 7. [A server's page](#7-a-servers-page)
    - [Overview](#71-overview) · [Players & Console](#72-players--console) · [Game Settings](#73-game-settings) · [Mods](#74-mods) · [Backups](#75-backups) · [Log](#76-log)
 8. [Configuring a server](#8-configuring-a-server)
+   - [Extra launch arguments](#81-extra-launch-arguments) · [Live rates](#82-live-rates-change-rates-without-a-restart)
 9. [Daily restarts, crash recovery and backups](#9-daily-restarts-crash-recovery-and-backups)
 10. [Updating ARK servers (the Updater)](#10-updating-ark-servers-the-updater)
 11. [New official maps](#11-new-official-maps)
@@ -91,10 +92,11 @@ The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** i
 | **Backups to keep** | How many saved-game backups to keep per server; older ones are deleted automatically |
 | **CurseForge API key** | Optional, free from console.curseforge.com. Lets ASCT+ find mod names for mods your servers haven't downloaded yet |
 | **Dark mode, accent colour, animations** | Light or dark look, the accent colour used for buttons and highlights, and smooth animations on or off |
+| **Discord button** | The *Join the ASCT+ Discord* button in the sidebar: **Discord blue**, **Match accent colour** (follows your accent), or **Hidden**. With it hidden, **Need help? → Ask on Discord** still opens the Discord |
 | **Keep ASCT+ running in the tray** | Closing the window keeps ASCT+ running (recommended). See [section 17](#17-the-tray-icon-closing-and-minimizing) |
 | **Windows notifications** | Pop-ups for crashes, restarts, updates and servers coming online |
 | **Discord bot** | See [section 16](#16-discord-bot) |
-| **Phone app** | See [section 15](#15-asct-mobile-phone-app) |
+| **Phone app** | See [section 15](#15-asct-mobile-phone-app). Turning it off asks you to confirm first, because anyone using it is disconnected; tick **Don't show this again** to skip that question |
 
 Tip: to use your own app icon, put a file named `custom-icon.ico` next to the ASCT+ exe and restart ASCT+.
 
@@ -138,7 +140,8 @@ Discord, and **Open the full manual (PDF)** opens this manual.
 ## 7. A server's page
 
 Click a server in the sidebar or **Open** on its card. The header shows its name, status and map,
-with **Save world**, **Restart now**, **Start/Stop** and **⚙ Configure**.
+with **Save world**, **Restart now** and **Start/Stop**. Below it are the tabs: **Overview**, **Players & Console**,
+**Configure** (see [section 8](#8-configuring-a-server)), **Game Settings**, **Mods**, **Backups** and **Log**.
 
 ### 7.1 Overview
 
@@ -159,10 +162,15 @@ The same page in light mode:
 ![Players and console](images/desktop-players-console.png)
 
 - **Kick** removes a player from the server; **Ban** bans their account ID.
-- **Message players** broadcasts a message to everyone in game.
+- **Message players** sends a message to everyone in game. It shows in the chat box (bottom left) as the server.
+  ARK: Survival Ascended doesn't show these in the middle of the screen. Typing `Broadcast <message>` in the
+  console does the same thing.
 - **Console** sends RCON admin commands. Quick buttons cover common ones (`SaveWorld`, `ListPlayers`,
-  `DestroyWildDinos`, `slomo 1`, `SetTimeOfDay 12:00`, `Broadcast`).
+  `DestroyWildDinos`, `SetTimeOfDay 12:00`).
   Many commands reply with nothing: "No reply from the server" is normal for those.
+- **`slomo` can't be sent from ASCT+.** ARK's server crashes when `slomo` comes over RCON, so ASCT+ doesn't send it.
+  Change the game speed in game instead: open the console (**Tab**), type `enablecheats <admin password>`, then
+  `admincheat slomo 1` (1 is normal speed).
 
 RCON must be on for this tab (it is by default). See [section 8](#8-configuring-a-server).
 
@@ -190,6 +198,9 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
   keeps the password on the server's start-up line the same, so changing it here is enough.
 - **Kick idle players** is a start-up option: it applies the next time the server starts.
 - **Turn off BattlEye anti-cheat** (switch at the top): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
+- **Turn off wild baby dinos** (switch at the top): stops baby dinos from spawning in the wild (ASCT+ starts the
+  server with `-NoWildBabies`). It's saved right away and applies the next time the server starts. Babies already in
+  the world aren't removed; to clear them, start once with `-ForceRespawnDinos` (see [section 8.1](#81-extra-launch-arguments)).
 - Hover over a setting to see what it does. Click **Save** to write the files.
 - The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
   **Open Folder** opens their folder, and **Reload from Files** picks up changes made outside ASCT+.
@@ -244,26 +255,78 @@ and you can **Open in Notepad** or **Open Log Folder**.
 
 ## 8. Configuring a server
 
-Click **⚙ Configure** on the server's page.
-
-![Configure server](images/desktop-configure-server.png)
+A server's own settings are on the **Configure** tab of its page, next to **Overview** and **Players & Console**.
+Right-clicking a server in the sidebar and choosing **Configure Server** opens the same tab. Make your changes and
+click **Save** at the top of the tab.
 
 | Tab | Settings |
 |---|---|
 | **Basics** | Name (inside ASCT+ only), map, install folder, cluster, active event, start with ASCT+ |
-| **Network & Players** | Game port (UDP), max players, which platforms can join (Steam, MS Store / Game Pass, Xbox, PS5), BattlEye on/off, specific IP address (only for PCs with several network addresses) |
-| **Mods** | The same mod list as the Mods tab, in a table (double-click a name to edit it) |
-| **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
+| **Network & Players** | Game port (UDP), max players, which platforms can join (Steam, MS Store / Game Pass, Xbox, PS5), specific IP address (only for PCs with several network addresses) |
 | **Restarts & Updates** | Daily restart and time, warning minutes, install ARK updates when restarting, restart after a crash |
-| **Advanced** | Write the launch arguments yourself (only if you know what you're doing) |
+| **Live Rates** | Change rates while the server runs (see [section 8.2](#82-live-rates-change-rates-without-a-restart)) |
+| **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
+| **Advanced** | Extra launch arguments (see [section 8.1](#81-extra-launch-arguments)), and the full launch line, which you can write yourself if you know what you're doing |
+
+- **Mods** are on the server page's **Mods** tab, and the **BattlEye** switch is at the top of **Game Settings**,
+  so they aren't repeated here.
+- The tab always shows what's saved. If you switch to another tab before clicking **Save**, unsaved changes on
+  Configure are dropped.
+- **Creating a new server** opens the full configuration window instead (including a Mods tab), because the
+  server has no page yet.
 
 The RCON port is only used on the PC itself. **Never port-forward it.**
+
+### 8.1 Extra launch arguments
+
+Add your own launch arguments without giving up the ones ASCT+ builds for you (map, port, mods, RCON and the rest).
+Open the server's **Configure → Advanced**.
+
+1. Type an argument in the box under **Extra launch arguments**, for example `-ForceRespawnDinos`, and press
+   **Enter** or click **＋ Add**. You can paste several at once, separated by spaces.
+2. Tick or untick **On** to turn one on or off without deleting it. Double-click an argument to edit it.
+3. Select one or more and click **Remove Selected** to delete them.
+4. Click **Save**. If the server is running, restart it to use the change.
+
+- Switches start with `-` (e.g. `-ForceRespawnDinos`). If you leave the dash off, ASCT+ adds it.
+- Options start with `?` (e.g. `?AllowFlyerCarryPvE=True`). ASCT+ puts these in the map part of the launch line,
+  where ARK expects them.
+- Keep a value with spaces together using quotes, e.g. `-Example="two words"`.
+- The **Launch arguments** box below the list shows the full line the server will start with.
+- If **Write the launch arguments myself** is ticked, the extra arguments are not added; ASCT+ uses exactly what
+  you typed instead.
+
+### 8.2 Live rates (change rates without a restart)
+
+Change taming, harvest, XP, breeding and other rates while the server is running, the way official servers do.
+Open the server's **Configure → Live Rates**.
+
+1. Tick **Use live rates for this server** and click **Save**.
+2. Restart the server once. (Turning live rates on or off only takes effect when the server starts.)
+3. From then on, type new values and click **Save**. ASCT+ tells the running server to use them straight away.
+
+- Leave a box blank to use the normal value from **Game Settings**. While a live rate is set, it replaces the same
+  setting from Game Settings.
+- Use numbers like `2` or `1.5`.
+- Rates apply immediately when **RCON** is on (Configure → Admin & RCON). Without RCON they apply at the next
+  world save.
+- **To undo a rate while the server is running, type your normal value back in.** Clearing a box only puts it back
+  to normal after the next restart.
+- Rates you can change live: taming speed, harvest amount, XP, mating interval, mating speed, egg hatch speed, baby
+  mature speed, baby cuddle interval, imprint amount, baby food use, crop growth speed, spoiling time, dino food
+  drain, structure damage and hexagon rewards.
+- ASCT+ serves the rates to the server from a small built-in web server that only this PC can reach
+  (`http://127.0.0.1:27080`). It's separate from the phone app, so live rates keep working when the phone app is
+  off. ASCT+ must be running for the server to fetch new rates.
+- When live rates are on, ASCT+ adds `-UseDynamicConfig` to the launch line and sets `CustomDynamicConfigUrl` in
+  `GameUserSettings.ini` each time the server starts. Turning live rates off removes ASCT+'s address again (a URL
+  you added yourself is left alone).
 
 ## 9. Daily restarts, crash recovery and backups
 
 **Daily restart** (per server, in Configure → Restarts & Updates):
 
-1. Players get warnings in game, starting the chosen number of minutes before (default 10).
+1. Players get warnings in the in-game chat, starting the chosen number of minutes before (default 10).
 2. The world is saved and the server stops.
 3. A backup is made.
 4. If *Install ARK updates when restarting* is on, any ARK update is downloaded.
@@ -271,7 +334,9 @@ The RCON port is only used on the PC itself. **Never port-forward it.**
 
 **Crash recovery**: if a server closes without ASCT+ asking it to, ASCT+ starts it again after a short
 delay, up to **3 times in 30 minutes**. After that it leaves it off and reports it in Activity, so a
-broken server doesn't loop forever.
+broken server doesn't loop forever. Closing a server's console window yourself also counts as a crash. To stop a
+server from starting again by itself, untick **Restart automatically if it crashes** in **Configure → Restarts &
+Updates** (or under **Restarts** in the phone app), or stop it from ASCT+ instead of closing its window.
 
 **Before any update** (from the Updater, the phone or Discord) a backup is always made first.
 
@@ -386,7 +451,8 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 </p>
 
 - **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
-  start with ASCT+, player slots, then **Save changes** (at the top or bottom of the card).
+  start with ASCT+, turn off BattlEye, turn off wild baby dinos, player slots, then **Save changes** (at the top or
+  bottom of the card).
 - **Game settings**: edit `GameUserSettings.ini` and `Game.ini`. Passwords show as `********` and are
   never changed or sent to the phone. A copy of the previous file is kept on the PC.
 - **Backups**: see recent backups and **Back up now**. Restoring is done on the PC on purpose,
@@ -436,6 +502,10 @@ The bot is only online while ASCT+ is running. **Keep the token secret.** Anyone
 **The easy way:** when a new ASCT+ release is published, the card at the bottom of the sidebar offers it.
 Click **Update**: ASCT+ downloads the release, replaces its own files in the same folder and restarts.
 Your settings, servers, saves, backups and logs are kept, and your ARK servers keep running.
+
+> **"The update couldn't be installed ... being used by another process"?** That's a bug in v0.9.3 and older
+> (fixed in v0.9.4): after an earlier update, ASCT+ kept its temporary update folder in use. Exit ASCT+ (tray icon
+> → **Exit ASCT**), open it again from its normal shortcut, and click **Update** again. Your servers keep running.
 
 **By hand:**
 1. Exit ASCT+ (tray icon → **Exit ASCT**). Your servers keep running.
@@ -501,14 +571,44 @@ browser, players need *Unofficial* and *Show player servers*.
 **ASCT+ shows no players (or "Can't read the player list") while people are on the server.** Another program on
 the PC is probably using the RCON port. Many programs (Steam-related tools, other game servers) listen on
 `127.0.0.1:27015`, which was ASCT+'s default RCON port before v0.9.2, and Windows then sends ASCT+ to that program
-instead of ARK. Fix: **⚙ Configure → Admin & RCON → RCON port**, set `32330` (or any free port), save, and restart the
+instead of ARK. Fix: the server's **Configure** tab **→ Admin & RCON → RCON port**, set `32330` (or any free port), save, and restart the
 server. To check, run `netstat -ano | findstr :27015` in Command Prompt: more than one process ID listening means a conflict.
+
+**The server crashed when I ran `slomo`.** ARK: Survival Ascended's server crashes when `slomo` is sent over RCON
+(from any RCON tool). Since v0.9.4 ASCT+ refuses to send it. Run it in game instead: open the console (**Tab**), type
+`enablecheats <admin password>`, then `admincheat slomo 1`. The admin password is in **Game Settings**.
+
+**Messages to players show in chat, not in the middle of the screen.** That's how ARK: Survival Ascended shows
+messages sent from ASCT+, the phone app or Discord, including `Broadcast`. The message of the day can't be pushed to
+players who are already online; change it with `SetMessageOfTheDay <text>` and players see it when they join.
+
+**Every message to players showed twice.** Versions before v0.9.4 sent both `Broadcast` and `ServerChat`, and ASA
+shows both in chat. Update ASCT+.
 
 **Console says "Server received, but no response".** That's normal for commands that don't reply. If
 no command works, check RCON is on and the admin password is set.
 
 **The phone app shows "Can't reach your PC".** Check that Tailscale is connected on the phone and the
 PC, the PC is awake, ASCT+ is running, and the phone app is turned on in Settings.
+
+**"The update couldn't be installed ... being used by another process".** Exit ASCT+ (tray icon → **Exit ASCT**),
+open it again from its normal shortcut and click **Update** again. This only happens when updating from v0.9.3 or
+older; v0.9.4 fixes it.
+
+**Live rates don't change anything in game.** Check that the server was restarted after you turned live rates on,
+that ASCT+ is running, and that RCON is on so changes apply straight away (otherwise wait for the next world save).
+Look in **Activity** for a "Live rates" message. If it says the port couldn't be used, another program is using
+port 27080.
+
+**I cleared a live rate but the server still uses it.** A cleared box isn't sent to the server, so the server keeps
+the last value until it restarts. Type your normal value back in and click **Save** to undo it live.
+
+**An extra launch argument isn't working.** Check it's ticked **On**, that **Write the launch arguments myself**
+isn't ticked on the Advanced tab, and that you restarted the server after saving. The **Launch arguments** box shows
+exactly what the server starts with.
+
+**My server keeps starting again after I close it.** That's crash recovery. Untick **Restart automatically if it
+crashes** in **Configure → Restarts & Updates**, or stop the server from ASCT+ instead of closing its window.
 
 **Version shows "Version unknown".** The version is read from the server log after the server's first start. Start it once.
 

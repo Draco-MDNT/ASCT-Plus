@@ -612,6 +612,7 @@ namespace ARKServerCreationTool
             autoRestart = server.AutoRestartOnCrash,
             startWithAsct = server.StartAutomatically,
             noBattleye = server.NoBattleye,
+            noWildBabies = server.NoWildBabies,
             slots = server.Slots
         };
 
@@ -643,6 +644,7 @@ namespace ARKServerCreationTool
             server.AutoRestartOnCrash = Flag("autoRestart", server.AutoRestartOnCrash);
             server.StartAutomatically = Flag("startWithAsct", server.StartAutomatically);
             server.NoBattleye = Flag("noBattleye", server.NoBattleye);
+            server.NoWildBabies = Flag("noWildBabies", server.NoWildBabies);
 
             ASCTGlobalConfig.Instance.Save();
             ActivityLog.Write(server.Name, "Phone app: changed restart settings");
@@ -1319,6 +1321,13 @@ namespace ARKServerCreationTool
                     if (!pm.IsRunning) return Message($"{name} isn't running.", false);
                     if (string.IsNullOrWhiteSpace(text)) return Message("Type a command first.", false);
                     string command = text.Trim();
+                    if (GameProcessManager.TryGetBroadcastText(command, out string broadcastText))
+                    {
+                        return await pm.BroadcastAsync(broadcastText)
+                            ? Message($"Sent to {name}: {broadcastText}")
+                            : Message($"Couldn't send the message to {name}.", false);
+                    }
+                    if (GameProcessManager.IsCrashingRconCommand(command, out string why)) return Message($"Not sent: {why}", false);
                     Log($"command: {command}");
                     string reply = await pm.SendRconCommandAsync(command, 15000);
                     reply = reply.Trim();
