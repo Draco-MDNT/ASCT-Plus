@@ -3,7 +3,7 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [0.9.3] - unreleased
+## [0.9.3] - 2026-12-18
 
 ### Added
 - **Need help?** page in the sidebar (F1): search how ASCT+ works. It shows the matching parts of the manual,
@@ -17,7 +17,6 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 - **ASCT+ Mobile**: the Save changes bar for mods now sits at the top of the screen, with a
   **Save mod changes** button under Add. Restart settings have Save at the top as well as the bottom.
 - Manual: setting up ASCT+ Mobile on Android.
-- Test builds: a test PC can get builds from a folder instead of GitHub (`test-channel.txt` next to the exe).
 
 ### Fixed
 - Crossplay could not be turned off. The old "Allow crossplay" box added `-ServerPlatform=ALL` when ticked and nothing
