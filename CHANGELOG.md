@@ -3,7 +3,21 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [0.9.3] - 2026-12-18
+## [0.9.3] - unreleased
+
+### Added
+- **Need help?** page in the sidebar (F1): search how ASCT+ works. It shows the matching parts of the manual,
+  with buttons to ask on Discord or open the full PDF manual.
+- **Join the ASCT+ Discord** button in the sidebar, above the ARK server version.
+- **Game Settings**: a search box, the **admin password** (`ServerAdminPassword`, used for `enablecheats`; ASCT+
+  keeps its start-up password the same), and new groups: Building, Dinos & taming, Players, Items & world and
+  Cluster transfers (decay, cave building, structure limits, tame limits, imprinting, speed leveling, damage,
+  stamina, idle kick, friendly fire, damage numbers, stack size, spoil time, crops, fuel, loot quality,
+  auto-save, fog, upload/download blocks, admin command logging).
+- **ASCT+ Mobile**: the Save changes bar for mods now sits at the top of the screen, with a
+  **Save mod changes** button under Add. Restart settings have Save at the top as well as the bottom.
+- Manual: setting up ASCT+ Mobile on Android.
+- Test builds: a test PC can get builds from a folder instead of GitHub (`test-channel.txt` next to the exe).
 
 ### Fixed
 - Crossplay could not be turned off. The old "Allow crossplay" box added `-ServerPlatform=ALL` when ticked and nothing

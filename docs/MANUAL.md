@@ -127,8 +127,13 @@ Click **Save** when you're done.
 
 ![Server menu](images/desktop-server-menu.png)
 
-The **sidebar** lists Dashboard, Activity, Updater and Settings, then all servers with a status dot and
-player count. At the bottom you'll see the **ARK server version** your servers run and whether they're up to date.
+The **sidebar** lists Dashboard, Activity, Updater, Settings and **Need help?**, then all servers with a status dot and
+player count. At the bottom you'll see **Join the ASCT+ Discord**, the **ARK server version** your servers run and
+whether they're up to date, and your ASCT+ version with its update button.
+
+**Need help?** (or **F1**) opens a help page inside ASCT+. Type what you're stuck on (for example *no players*,
+*mods*, *backup* or *port*) and it shows the matching parts of this manual. **Ask on Discord** opens the ASCT+
+Discord, and **Open the full manual (PDF)** opens this manual.
 
 ## 7. A server's page
 
@@ -165,10 +170,25 @@ RCON must be on for this tab (it is by default). See [section 8](#8-configuring-
 
 ![Game settings](images/desktop-game-settings.png)
 
-An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.ini`, in three groups:
-**Server** (name players see, message of the day, password, PvE, crosshair, map position...),
-**Rates** (XP, taming, harvesting, difficulty, day/night...) and **Breeding**.
+An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.ini`, in groups:
 
+| Group | Settings |
+|---|---|
+| **Server** | Name players see, join password, **admin password**, log admin commands to chat, message of the day, PvE, third person, crosshair, map position, join/leave messages |
+| **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
+| **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), anyone can imprint, dino damage, speed leveling (ground and flyers), flyer stamina recovery |
+| **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |
+| **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, fog off |
+| **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
+| **Rates** | XP, taming, harvesting, resource respawn, difficulty, day/night, hunger and thirst |
+| **Breeding** | Mating interval and speed, egg hatching, baby growth, imprinting |
+
+- **Search** box at the top: type part of a setting's name (for example *taming*, *xp* or *password*) to show only
+  matching settings.
+- **Admin password** (Server group): the `ServerAdminPassword` players use in game to turn on admin commands.
+  Open the console and type `enablecheats <password>`. ASCT+ also uses it to show players and run commands, and
+  keeps the password on the server's start-up line the same, so changing it here is enough.
+- **Kick idle players** is a start-up option: it applies the next time the server starts.
 - **Turn off BattlEye anti-cheat** (switch at the top): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
 - Hover over a setting to see what it does. Click **Save** to write the files.
 - The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
@@ -321,6 +341,20 @@ it to your home screen like an app. Nothing goes through any outside server.
 At home on the same Wi-Fi, the PC's local address works too.
 **Never port-forward the phone app's port** to make it reachable from the internet.
 
+### Setting it up on Android
+
+1. Install **Tailscale** from the Google Play Store and sign in with the same account as the PC. You can skip this
+   if you'll only use the app on your home Wi-Fi.
+2. Open **Chrome** and go to the address from ASCT+ Settings, for example `http://your-pc-name:8080`.
+   Away from home, turn Tailscale on first.
+3. Log in with the phone app password.
+4. Tap **⋮** (top right) → **Add to Home screen** → **Add**. If Chrome offers **Install app**, that works too.
+5. Open **ASCT+ Mobile** from the home screen icon. It opens full-screen, like an app.
+
+If it says it can't reach your PC: check that the PC is on and ASCT+ is running, that Tailscale is connected on the
+phone (away from home), and that the address is right. Samsung Internet and other browsers work the same way through
+their menu (**Add page to → Home screen**).
+
 ### Logging in
 
 ![Login](images/mobile-login.png)
@@ -341,7 +375,8 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
   **Start all / Stop all / Update all**, and a list of your servers.
 - **Server page**: live players/RAM/CPU chart, **Start, Stop, Restart, Save, Backup, Update**, version and restart info.
 - **Players**: list, **Kick**, and message everyone in game. **Console** for admin commands.
-- **Mods**: add by ID, switch on/off, reorder, remove, **Show mod names**, then **Save changes**
+- **Mods**: add by ID, switch on/off, reorder, remove, **Show mod names**. As soon as something changes, a
+  **Save changes** bar appears at the top of the screen and a **Save mod changes** button shows under **Add**
   (optionally use the same list on all servers).
 
 <p>
@@ -351,7 +386,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 </p>
 
 - **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
-  start with ASCT+, player slots, then **Save changes**.
+  start with ASCT+, player slots, then **Save changes** (at the top or bottom of the card).
 - **Game settings**: edit `GameUserSettings.ini` and `Game.ini`. Passwords show as `********` and are
   never changed or sent to the phone. A copy of the previous file is kept on the PC.
 - **Backups**: see recent backups and **Back up now**. Restoring is done on the PC on purpose,
@@ -433,6 +468,7 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 | **Ctrl+,** | Settings |
 | **Ctrl+N** | Add a server |
 | **Ctrl+U** | Update all servers |
+| **F1** | Need help? (search the manual) |
 | **F5** | Refresh |
 
 ## 21. Files and folders

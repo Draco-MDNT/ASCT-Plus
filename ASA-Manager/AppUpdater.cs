@@ -41,6 +41,45 @@ namespace ARKServerCreationTool
             public string Tag = "";
             public string Notes = "";
             public string DownloadUrl = "";
+            public int TestBuild;          // > 0 for a test build from the test folder
+            public bool IsLocal;           // DownloadUrl is a zip on this PC (test builds)
+        }
+
+        // ---------- Test builds ----------
+        // A test PC gets builds from a folder instead of GitHub. The test build's zip contains test-channel.txt
+        // (one line: the folder to watch), so only test installs use it. Public releases never include it.
+        public const string TestChannelFileName = "test-channel.txt";
+
+        /// <summary>The folders test builds come from (test-channel.txt, one per line, %VARS% allowed), or null on a normal install.</summary>
+        public static string[]? TestFolders
+        {
+            get
+            {
+                try
+                {
+                    string file = Path.Combine(AppContext.BaseDirectory, TestChannelFileName);
+                    if (!File.Exists(file)) return null;
+                    string[] folders = File.ReadAllLines(file).Select(l => Environment.ExpandEnvironmentVariables(l.Trim()))
+                                           .Where(l => l.Length > 0 && !l.StartsWith("#")).ToArray();
+                    return folders.Length == 0 ? null : folders;
+                }
+                catch (Exception) { return null; }
+            }
+        }
+
+        public static string? TestFolder => TestFolders is string[] f ? string.Join(" or ", f) : null;
+
+        public static bool IsTestInstall => TestFolder != null;
+
+        /// <summary>The test build number of this copy (from "0.9.3-test.4"), or 0.</summary>
+        public static int CurrentTestBuild
+        {
+            get
+            {
+                string? info = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+                var m = info == null ? null : System.Text.RegularExpressions.Regex.Match(info, @"test\.(\d+)");
+                return m != null && m.Success ? int.Parse(m.Groups[1].Value) : 0;
+            }
         }
 
         /// <summary>The newest release found by the last check, if it's newer than this copy.</summary>
@@ -65,7 +104,9 @@ namespace ARKServerCreationTool
         }
 
         /// <summary>"v0.9" or "v0.9.1".</summary>
-        public static string CurrentVersionText => Pretty(CurrentVersion);
+        public static string CurrentVersionText => Pretty(CurrentVersion) + (CurrentTestBuild > 0 ? $" test {CurrentTestBuild}" : "");
+
+        public static string Pretty(ReleaseInfo r) => Pretty(r.Version) + (r.TestBuild > 0 ? $" test {r.TestBuild}" : "");
 
         public static string Pretty(Version v) => "v" + (v.Build > 0 ? $"{v.Major}.{v.Minor}.{v.Build}" : $"{v.Major}.{v.Minor}");
 
@@ -97,6 +138,11 @@ namespace ARKServerCreationTool
 
             IsChecking = true;
             Raise();
+            if (TestFolders is string[] testFolders)
+            {
+                try { return Available = CheckTestFolders(testFolders); }
+                finally { IsChecking = false; Raise(); }
+            }
             try
             {
                 string json = await http.GetStringAsync($"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest");
@@ -142,6 +188,47 @@ namespace ARKServerCreationTool
             }
         }
 
+        private static readonly System.Text.RegularExpressions.Regex TestZipName =
+            new System.Text.RegularExpressions.Regex(@"^ASCTPlus-(\d+\.\d+\.\d+)-test\.(\d+)\.zip$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        /// <summary>Finds the newest ASCTPlus-0.9.3-test.4.zip in the test folders.</summary>
+        private static ReleaseInfo? CheckTestFolders(string[] folders)
+        {
+            try
+            {
+                ReleaseInfo? best = null;
+                foreach (string folder in folders.Where(Directory.Exists))
+                {
+                    foreach (string zip in Directory.GetFiles(folder, "ASCTPlus-*-test.*.zip"))
+                    {
+                        var m = TestZipName.Match(Path.GetFileName(zip));
+                        if (!m.Success || !Version.TryParse(m.Groups[1].Value, out Version? v)) continue;
+                        int build = int.Parse(m.Groups[2].Value);
+                        if (best == null || v > best.Version || (v == best.Version && build > best.TestBuild))
+                            best = new ReleaseInfo { Version = v, TestBuild = build, Tag = $"v{v} test {build}", DownloadUrl = zip, IsLocal = true };
+                    }
+                }
+                LastError = null;
+                if (best == null) return null;
+                bool newer = best.Version > CurrentVersion || (best.Version == CurrentVersion && best.TestBuild > CurrentTestBuild);
+                if (!newer) return null;
+
+                try
+                {
+                    using ZipArchive archive = ZipFile.OpenRead(best.DownloadUrl);
+                    ZipArchiveEntry? notes = archive.Entries.FirstOrDefault(e => e.Name.Equals("TEST-NOTES.txt", StringComparison.OrdinalIgnoreCase));
+                    if (notes != null) { using var r = new StreamReader(notes.Open()); best.Notes = r.ReadToEnd().Trim(); }
+                }
+                catch (Exception) { } // still copying in, or not a zip yet: notes are optional
+                return best;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                return null;
+            }
+        }
+
         /// <summary>
         /// What the Update button does: checks, shows what's new, and installs if the user agrees.
         /// </summary>
@@ -151,14 +238,14 @@ namespace ARKServerCreationTool
 
             if (LastError != null && release == null)
             {
-                MessageBox.Show($"Couldn't reach GitHub to check for updates.\n\n{LastError}", "ASCT+ Update",
+                MessageBox.Show((IsTestInstall ? "Couldn't read the test builds folder.\n\n" : "Couldn't reach GitHub to check for updates.\n\n") + LastError, "ASCT+ Update",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (release == null)
             {
-                MessageBox.Show($"You have the latest ASCT+ ({CurrentVersionText}).", "ASCT+ Update",
+                MessageBox.Show(IsTestInstall ? $"You have the newest test build ({CurrentVersionText})." : $"You have the latest ASCT+ ({CurrentVersionText}).", "ASCT+ Update",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -166,7 +253,8 @@ namespace ARKServerCreationTool
             string notes = string.IsNullOrWhiteSpace(release.Notes) ? "" : $"What's new:\n{Shorten(release.Notes, 900)}\n\n";
 
             MessageBoxResult answer = MessageBox.Show(
-                $"ASCT+ {Pretty(release.Version)} is available. You have {CurrentVersionText}.\n\n{notes}" +
+                (release.IsLocal ? $"Test build {Pretty(release)} is ready. You have {CurrentVersionText}.\n\n{notes}"
+                                 : $"ASCT+ {Pretty(release.Version)} is available. You have {CurrentVersionText}.\n\n{notes}") +
                 "Update now? ASCT+ will close for a few seconds and open again.\n" +
                 "Your ARK servers keep running, and your settings, saves and backups are not touched.",
                 "ASCT+ Update", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
@@ -196,8 +284,13 @@ namespace ARKServerCreationTool
                 if (Directory.Exists(work)) Directory.Delete(work, true);
                 Directory.CreateDirectory(staged);
 
-                using (HttpResponseMessage response = await http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead))
+                if (release.IsLocal)
                 {
+                    await Task.Run(() => File.Copy(release.DownloadUrl, zipPath, true));
+                }
+                else
+                {
+                    using HttpResponseMessage response = await http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
                     response.EnsureSuccessStatusCode();
                     await using FileStream file = File.Create(zipPath);
                     await response.Content.CopyToAsync(file);
@@ -214,7 +307,7 @@ namespace ARKServerCreationTool
                     throw new InvalidOperationException($"The download doesn't contain {Path.GetFileName(exePath)}, so nothing was changed.");
                 }
 
-                ActivityLog.Write("ASCT+", $"Updating ASCT+ from {CurrentVersionText} to {Pretty(release.Version)}");
+                ActivityLog.Write("ASCT+", $"Updating ASCT+ from {CurrentVersionText} to {Pretty(release)}");
 
                 string script = Path.Combine(work, "update.bat");
                 File.WriteAllText(script, BuildScript(staged, appDir, exePath, Environment.ProcessId), Encoding.Default);

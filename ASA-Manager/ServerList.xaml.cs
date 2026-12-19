@@ -285,8 +285,9 @@ namespace ARKServerCreationTool
                 Button? activeNav = dashboard ? nav_dashboard
                     : shownPage == "activity" ? btn_activity
                     : shownPage == "updater" ? btn_openUpdater
-                    : shownPage == "settings" ? btn_mainConfig : null;
-                foreach (Button b in new[] { nav_dashboard, btn_activity, btn_openUpdater, btn_mainConfig }) b.Tag = b == activeNav ? "active" : null;
+                    : shownPage == "settings" ? btn_mainConfig
+                    : shownPage == "help" ? btn_help : null;
+                foreach (Button b in new[] { nav_dashboard, btn_activity, btn_openUpdater, btn_mainConfig, btn_help }) b.Tag = b == activeNav ? "active" : null;
 
                 bool pillWasHidden = nav_pill.Opacity < 0.5;
                 FadeTo(nav_pill, activeNav != null ? 1 : 0, animate);
@@ -539,6 +540,9 @@ namespace ARKServerCreationTool
         }
 
         private void btn_activity_Click(object sender, RoutedEventArgs e) => ShowPage("activity");
+        private void btn_help_Click(object sender, RoutedEventArgs e) => ShowPage("help");
+        private void btn_discord_Click(object sender, RoutedEventArgs e) => HelpView.OpenDiscord();
+        private HelpView? helpPage;
 
         private void btn_mainConfig_Click(object sender, RoutedEventArgs e) => ShowPage("settings");
 
@@ -651,6 +655,12 @@ namespace ARKServerCreationTool
                     Title = "ASCT+ - Settings";
                     break;
 
+                case "help":
+                    helpPage ??= new HelpView();
+                    content = helpPage;
+                    Title = "ASCT+ - Help";
+                    break;
+
                 default:
                     ShowDashboard();
                     return;
@@ -696,6 +706,7 @@ namespace ARKServerCreationTool
             else if (WindowMemory.IsShortcut(e, Key.N, ModifierKeys.Control)) { btn_addServer_Click(sender, e); e.Handled = true; }
             else if (WindowMemory.IsShortcut(e, Key.U, ModifierKeys.Control)) { btn_updateAll_Click(sender, e); e.Handled = true; }
             else if (WindowMemory.IsShortcut(e, Key.H, ModifierKeys.Control)) { ShowPage("activity"); e.Handled = true; }
+            else if (WindowMemory.IsShortcut(e, Key.F1, ModifierKeys.None)) { ShowPage("help"); e.Handled = true; }
             else if (WindowMemory.IsShortcut(e, Key.OemComma, ModifierKeys.Control)) { btn_mainConfig_Click(sender, e); e.Handled = true; }
         }
 
@@ -874,6 +885,8 @@ namespace ARKServerCreationTool
         private void UpdateAppUpdateCard()
         {
             lbl_appVersion.Text = $"ASCT+ {AppUpdater.CurrentVersionText}";
+            btn_appUpdate.ToolTip = AppUpdater.IsTestInstall ? $"Test PC: gets test builds from {AppUpdater.TestFolder}. Your servers keep running."
+                                                              : "Gets the newest ASCT+ from GitHub. Your servers keep running.";
 
             if (AppUpdater.IsInstalling)
             {
@@ -887,7 +900,7 @@ namespace ARKServerCreationTool
 
             if (AppUpdater.Available != null)
             {
-                string newVersion = AppUpdater.Pretty(AppUpdater.Available.Version);
+                string newVersion = AppUpdater.Pretty(AppUpdater.Available);
                 lbl_appUpdateStatus.Text = $"{newVersion} is available";
                 lbl_appUpdateStatus.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
                 btn_appUpdate.Content = $"Update to {newVersion}";
@@ -895,8 +908,9 @@ namespace ARKServerCreationTool
             }
             else
             {
-                lbl_appUpdateStatus.Text = AppUpdater.IsChecking ? "Checking GitHub…"
-                    : AppUpdater.LastError != null ? "Couldn't check for updates" : "Up to date";
+                lbl_appUpdateStatus.Text = AppUpdater.IsChecking ? (AppUpdater.IsTestInstall ? "Checking test builds…" : "Checking GitHub…")
+                    : AppUpdater.LastError != null ? "Couldn't check for updates"
+                    : AppUpdater.IsTestInstall ? "Test PC: newest test build" : "Up to date";
                 lbl_appUpdateStatus.SetResourceReference(TextBlock.ForegroundProperty,
                     AppUpdater.LastError != null ? "WarningBrush" : AppUpdater.IsChecking ? "MutedTextBrush" : "SuccessBrush");
                 btn_appUpdate.Content = "Check for updates";

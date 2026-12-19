@@ -6,6 +6,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -48,7 +49,14 @@
         </Border>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <Grid Grid.Row="2" Margin="0,0,8,10">
+            <TextBox x:Name="txt_search" Height="34" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="txt_search_TextChanged"
+                     ToolTip="Type part of a setting's name, e.g. taming, password, xp"/>
+            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Opacity="0.55" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock x:Name="lbl_searchHint" Text="Search settings (e.g. taming, xp, password)" Style="{StaticResource MutedText}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        </Grid>
+        <TextBlock x:Name="lbl_noMatch" Grid.Row="3" Text="No settings match your search." Style="{StaticResource MutedText}" Margin="2,4,0,0" Visibility="Collapsed"/>
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="panel_settings" Margin="0,0,8,0"/>
         </ScrollViewer>
     </Grid>

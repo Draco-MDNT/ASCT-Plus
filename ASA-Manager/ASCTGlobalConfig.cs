@@ -217,6 +217,8 @@ namespace ARKServerCreationTool
 
         public bool NoBattleye { get; set; } = false;
 
+        public bool EnableIdlePlayerKick { get; set; } = false;
+
         public uint Slots { get; set; } = 70;
 
         /// <summary>Old on/off crossplay switch (before 0.9.3). Only read from old settings files; never saved.
@@ -383,11 +385,14 @@ namespace ARKServerCreationTool
                 else
                 {
                     return
-                        $"\"{Map}{MultihomeArgs}{RconArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{ActiveEventArgs} -log -servergamelog"
+                        $"\"{Map}{MultihomeArgs}{RconArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{IdleKickArgs}{ActiveEventArgs} -log -servergamelog"
                             .Trim();
                 }
             }
         }
+
+        [JsonIgnore]
+        public string IdleKickArgs => EnableIdlePlayerKick ? " -EnableIdlePlayerKick" : string.Empty;
 
         [JsonIgnore]
         public string NoBattleyeArgs

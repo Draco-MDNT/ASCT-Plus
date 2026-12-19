@@ -285,11 +285,13 @@
   .switch input:checked + span::after { transform: translateX(18px); }
 
   .savebar {
-    position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px); z-index: 12;
+    position: fixed; left: 12px; right: 12px; top: calc(var(--safe-top) + 70px); z-index: 12;
     max-width: 616px; margin: 0 auto; background: var(--primary); color: var(--on-primary);
     border-radius: 22px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px;
     box-shadow: 0 12px 40px rgba(0,0,0,.25);
   }
+  .savebar { animation: barIn .35s cubic-bezier(.2,.9,.2,1); }
+  @keyframes barIn { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
   .savebar .grow { flex: 1; min-width: 0; font-size: 14px; }
   .savebar label { display: flex; align-items: center; gap: 6px; font-size: 13px; opacity: .85; margin-top: 2px; }
   .savebar input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
@@ -556,6 +558,7 @@
         <input type="text" id="addModText" placeholder="CurseForge mod ID, e.g. 928621" inputmode="numeric" enterkeyhint="done" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
+      <button class="btn hidden" id="modSaveInline" type="button" style="width:100%;margin-top:10px">Save mod changes</button>
       <div style="display:flex;gap:8px;margin-top:10px">
         <input type="search" id="modSearch" placeholder="Search your mods" style="flex:1;min-width:0" autocomplete="off">
         <button class="btn ghost small" id="modNames" type="button">Show mod names</button>
@@ -1152,6 +1155,7 @@
   function setDirty(dirty) {
     state.modsDirty = dirty;
     $('saveBar').classList.toggle('hidden', !dirty);
+    $('modSaveInline').classList.toggle('hidden', !dirty);
     $('modAllLabel').textContent = `Use on all ${state.modServerCount || ''} servers`.replace('  ', ' ');
   }
   function changed() { setDirty(JSON.stringify(state.mods) !== state.savedMods); renderMods(); }
@@ -1223,9 +1227,10 @@
     if (!added) { toast('That mod is already in the list.'); return; }
     state.showAllMods = true;
     changed();
-    toast(`Added ${added} mod${added > 1 ? 's' : ''}. Tap Save when you're done.`);
+    toast(`Added ${added} mod${added > 1 ? 's' : ''}. Tap Save changes when you're done.`);
   });
 
+  $('modSaveInline').addEventListener('click', () => $('modSave').click());
   $('modDiscard').addEventListener('click', () => { state.mods = JSON.parse(state.savedMods); changed(); });
 
   $('modSave').addEventListener('click', async () => {
@@ -1328,6 +1333,7 @@
       const sw = (key, label) => `<div class="setting-row"><span>${label}</span><label class="switch"><input type="checkbox" data-set="${key}" ${st[key] ? 'checked' : ''}><span></span></label></div>`;
       const time = /^\d{1,2}:\d{2}$/.test(st.restartTime) ? st.restartTime.padStart(5, '0') : '03:00';
       $('settingsBox').innerHTML =
+        `<button class="btn" id="saveSettingsTop" style="width:100%;margin-bottom:8px">Save changes</button>` +
         sw('dailyRestart', 'Restart every day') +
         `<div class="setting-row"><span>Restart time</span><input type="time" id="setTime" value="${esc(time)}"></div>` +
         `<div class="setting-row"><span>Warn players (minutes)</span><input type="number" id="setWarn" min="1" max="60" value="${st.warningMinutes}" inputmode="numeric"></div>` +
@@ -1338,6 +1344,7 @@
         `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
         `<button class="btn" id="saveSettings" style="width:100%;margin-top:8px">Save changes</button>`;
       $('saveSettings').addEventListener('click', saveSettings);
+      $('saveSettingsTop').addEventListener('click', saveSettings);
     } catch (e) { $('settingsBox').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
   }
   async function saveSettings() {
@@ -1345,14 +1352,14 @@
     if (!s) return;
     const body = { restartTime: $('setTime').value, warningMinutes: Number($('setWarn').value), slots: Number($('setSlots').value) };
     document.querySelectorAll('[data-set]').forEach(c => body[c.dataset.set] = c.checked);
-    const b = $('saveSettings');
-    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    const bs = [$('saveSettings'), $('saveSettingsTop')];
+    bs.forEach(b => { b.disabled = true; b.innerHTML = '<span class="spinner"></span>'; });
     try {
       const r = await api(`/api/servers/${s.id}/settings`, body);
       toast(r.message, r.ok === false);
       await loadServers();
     } catch (e) { toast(e.message, true); }
-    finally { b.disabled = false; b.textContent = 'Save changes'; }
+    finally { bs.forEach(b => { b.disabled = false; b.textContent = 'Save changes'; }); }
   }
 
   // ---------- Game settings editor ----------

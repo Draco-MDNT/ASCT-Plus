@@ -16,7 +16,7 @@ namespace ARKServerCreationTool
     public partial class GameSettingsView : UserControl
     {
         private enum SettingKind { Number, Toggle, Text }
-        private enum IniTarget { GameUserSettings, GameIni }
+        private enum IniTarget { GameUserSettings, GameIni, Launch }  // Launch = a start-up option kept in ASCT+, not in an .ini
 
         private sealed class SettingDef
         {
@@ -37,7 +37,11 @@ namespace ARKServerCreationTool
             public Func<string> GetValue = null!;
             public Action<string> SetValue = null!;
             public bool Dirty;                  // changed by the user since the page was loaded
+            public FrameworkElement Element = null!;
+            public Border Card = null!;
         }
+
+        private readonly List<(Border card, string title)> cards = new List<(Border, string)>();
 
         // When the files were last written at load time, to notice files edited, deleted or recreated later
         private DateTime gusStamp, gameStamp;
@@ -58,6 +62,25 @@ namespace ARKServerCreationTool
         private static SettingDef Bool(string key, string label, bool def, string help) =>
             new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
 
+        private static SettingDef GBool(string key, string label, bool def, string help) =>
+            new SettingDef { File = IniTarget.GameIni, Section = GameMode, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
+
+        private static SettingDef Launch(string key, string label, string help) =>
+            new SettingDef { File = IniTarget.Launch, Key = key, Label = label, Kind = SettingKind.Toggle, Default = "False", Help = help };
+
+        private static SettingDef GUS(string key, string label, double min, double max, string def, string help) =>
+            Num(IniTarget.GameUserSettings, ServerSettings, key, label, min, max, def, help);
+
+        private static SettingDef GNum(string key, string label, double min, double max, string def, string help) =>
+            Num(IniTarget.GameIni, GameMode, key, label, min, max, def, help);
+
+        private string? ReadValue(SettingDef d, IniFile g, IniFile game) => d.File switch
+        {
+            IniTarget.GameIni => game.Get(d.Section, d.Key),
+            IniTarget.Launch => d.Key == "EnableIdlePlayerKick" ? (Server.EnableIdlePlayerKick ? "True" : "False") : null,
+            _ => g.Get(d.Section, d.Key)
+        };
+
         private static SettingDef Text(string section, string key, string label, string help) =>
             new SettingDef { File = IniTarget.GameUserSettings, Section = section, Key = key, Label = label, Kind = SettingKind.Text, Help = help };
 
@@ -67,6 +90,8 @@ namespace ARKServerCreationTool
             {
                 Text("SessionSettings", "SessionName", "Server name", "The name shown in the server list."),
                 Text(ServerSettings, "ServerPassword", "Join password", "Players need this to join. Leave blank for no password."),
+                Text(ServerSettings, "ServerAdminPassword", "Admin password", "Lets you use admin commands in game: open the console and type enablecheats <password>. ASCT+ also uses it to show players and run commands."),
+                Bool("AdminLogging", "Log admin commands to chat", false, "Everyone sees in chat when an admin uses a command."),
                 Text("MessageOfTheDay", "Message", "Message of the day", "Shown to players when they join."),
                 Num(IniTarget.GameUserSettings, "MessageOfTheDay", "Duration", "Message of the day duration (seconds)", 5, 120, "20", "How long the message of the day stays on screen."),
                 Bool("ServerPVE", "PvE (players can't damage each other)", false, "Turns off player-vs-player damage."),
@@ -89,6 +114,54 @@ namespace ARKServerCreationTool
                 Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterFoodDrainMultiplier", "Player hunger", 0.1, 5, "1", "Lower = players get hungry more slowly."),
                 Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterWaterDrainMultiplier", "Player thirst", 0.1, 5, "1", "Lower = players get thirsty more slowly."),
                 Num(IniTarget.GameUserSettings, ServerSettings, "DinoCharacterFoodDrainMultiplier", "Dino hunger", 0.1, 5, "1", "Lower = tamed dinos get hungry more slowly."),
+            }),
+            ("Building", new[]
+            {
+                Bool("DisableStructureDecayPvE", "Structures don't decay (PvE)", false, "Buildings are never auto-destroyed when their owners stop playing."),
+                Bool("AllowCaveBuildingPvE", "Allow building in caves (PvE)", false, "Lets players build inside caves on PvE servers."),
+                Bool("PvEAllowStructuresAtSupplyDrops", "Allow building near supply drops (PvE)", false, "Lets players build next to supply drop locations."),
+                GUS("TheMaxStructuresInRange", "Max structures in an area", 1000, 50000, "10500", "How many structures can be placed close together."),
+                GUS("StructureResistanceMultiplier", "Structure damage taken", 0.1, 5, "1", "Lower = buildings take less damage. 0.5 = half damage."),
+            }),
+            ("Dinos & taming", new[]
+            {
+                GUS("MaxTamedDinos", "Max tamed dinos on the server", 100, 20000, "5000", "The most tamed dinos the whole server can have."),
+                GNum("MaxPersonalTamedDinos", "Max tamed dinos per tribe (0 = no limit)", 0, 2000, "0", "The most tamed dinos one tribe can have. 0 means no limit."),
+                Bool("DisableDinoDecayPvE", "Tamed dinos don't decay (PvE)", false, "Tamed dinos are never auto-claimable when their owners stop playing."),
+                GBool("bAllowAnyoneBabyImprintCuddle", "Anyone can imprint babies", false, "Any tribe member can cuddle a baby, not just the one who raised it."),
+                GUS("DinoDamageMultiplier", "Dino damage dealt", 0.1, 10, "1", "Higher = dinos hit harder."),
+                GBool("bAllowSpeedLeveling", "Allow speed leveling (ground dinos)", false, "Lets players put points into movement speed for dinos."),
+                GBool("bAllowFlyerSpeedLeveling", "Allow speed leveling (flyers)", false, "Lets players put points into movement speed for flying dinos."),
+                Bool("AllowFlyingStaminaRecovery", "Flyers get stamina back while flying", false, "Flying dinos regain stamina while a player is riding them in the air."),
+            }),
+            ("Players", new[]
+            {
+                GUS("PlayerDamageMultiplier", "Player damage dealt", 0.1, 10, "1", "Higher = players hit harder."),
+                GUS("PlayerCharacterStaminaDrainMultiplier", "Player stamina drain", 0.1, 5, "1", "Lower = players get tired more slowly."),
+                Launch("EnableIdlePlayerKick", "Kick idle players", "Kicks players who don't move for the time below. Applies the next time the server starts."),
+                GUS("KickIdlePlayersPeriod", "Idle time before kick (seconds)", 300, 86400, "3600", "3600 = one hour. Only used when Kick idle players is on."),
+                GBool("bDisableFriendlyFire", "Turn off friendly fire", false, "Tribe members can't hurt each other."),
+                Bool("ShowFloatingDamageText", "Show damage numbers", false, "Shows floating numbers for the damage you deal."),
+                Bool("AllowHitMarkers", "Show hit markers", true, "Shows a marker when your shots hit."),
+            }),
+            ("Items & world", new[]
+            {
+                GUS("ItemStackSizeMultiplier", "Item stack size", 1, 100, "1", "How many of an item fit in one stack. 10 = ten times as many."),
+                GNum("GlobalSpoilingTimeMultiplier", "Spoil time", 0.1, 20, "1", "Higher = food and other items take longer to spoil."),
+                GNum("CropGrowthSpeedMultiplier", "Crop growth speed", 0.1, 20, "1", "Higher = crops grow faster."),
+                GNum("FuelConsumptionIntervalMultiplier", "Fuel lasts", 0.1, 20, "1", "Higher = fuel lasts longer in generators, campfires and forges."),
+                GNum("SupplyCrateLootQualityMultiplier", "Supply crate loot quality", 1, 5, "1", "Higher = better items in supply drops."),
+                GUS("AutoSavePeriodMinutes", "Auto-save every (minutes)", 5, 60, "15", "How often the server saves the world on its own."),
+                Bool("DisableWeatherFog", "Turn off fog", false, "Removes fog from the weather."),
+            }),
+            ("Cluster transfers", new[]
+            {
+                Bool("PreventUploadSurvivors", "Block uploading survivors", false, "Players can't upload their character to move to another server."),
+                Bool("PreventDownloadSurvivors", "Block downloading survivors", false, "Players can't bring a character in from another server."),
+                Bool("PreventUploadDinos", "Block uploading dinos", false, "Players can't upload dinos."),
+                Bool("PreventDownloadDinos", "Block downloading dinos", false, "Players can't bring dinos in from another server."),
+                Bool("PreventUploadItems", "Block uploading items", false, "Players can't upload items."),
+                Bool("PreventDownloadItems", "Block downloading items", false, "Players can't bring items in from another server."),
             }),
             ("Breeding", new[]
             {
@@ -217,6 +290,31 @@ namespace ARKServerCreationTool
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
         }
 
+        // ---------- Search ----------
+        private void txt_search_TextChanged(object sender, TextChangedEventArgs e) => ApplySearch();
+
+        private void ApplySearch()
+        {
+            string q = txt_search.Text.Trim();
+            lbl_searchHint.Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            string[] words = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var (card, title) in cards)
+            {
+                bool titleMatch = words.Length > 0 && words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase));
+                bool any = false;
+                foreach (var row in rows.Where(r => r.Card == card))
+                {
+                    string hay = row.Def.Label + " " + row.Def.Key + " " + row.Def.Help;
+                    bool show = words.Length == 0 || titleMatch || words.All(w => hay.Contains(w, StringComparison.OrdinalIgnoreCase));
+                    row.Element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                    any |= show;
+                }
+                card.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            }
+            lbl_noMatch.Visibility = cards.Count > 0 && cards.All(c => c.card.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void chk_noBattleye_Click(object sender, RoutedEventArgs e)
         {
             bool off = chk_noBattleye.IsChecked == true;
@@ -249,6 +347,7 @@ namespace ARKServerCreationTool
             banner_changed.Visibility = Visibility.Collapsed;
 
             rows.Clear();
+            cards.Clear();
             panel_settings.Children.Clear();
 
             foreach (var (title, settings) in Groups)
@@ -259,12 +358,17 @@ namespace ARKServerCreationTool
 
                 foreach (SettingDef def in settings)
                 {
-                    stack.Children.Add(BuildRow(def));
+                    var element = BuildRow(def);
+                    rows[^1].Element = element;
+                    rows[^1].Card = card;
+                    stack.Children.Add(element);
                 }
 
                 card.Child = stack;
                 panel_settings.Children.Add(card);
+                cards.Add((card, title));
             }
+            ApplySearch();
 
             banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
             building = false;
@@ -272,9 +376,10 @@ namespace ARKServerCreationTool
 
         private FrameworkElement BuildRow(SettingDef def)
         {
-            IniFile file = def.File == IniTarget.GameIni ? gameIni : gus;
-            string? original = file.Get(def.Section, def.Key);
+            string? original = ReadValue(def, gus, gameIni);
             string current = original ?? def.Default;
+            // The password ASCT+ puts on the start-up line wins over the .ini, so show that one
+            if (def.Key == "ServerAdminPassword" && !string.IsNullOrWhiteSpace(Server.AdminPassword)) current = Server.AdminPassword.Trim();
 
             var row = new SettingRow { Def = def, Original = original };
             rows.Add(row);
@@ -383,8 +488,7 @@ namespace ARKServerCreationTool
 
             foreach (SettingRow row in rows.Where(r => r.Dirty))
             {
-                IniFile file = row.Def.File == IniTarget.GameIni ? currentGame : currentGus;
-                string? inFile = file.Get(row.Def.Section, row.Def.Key);
+                string? inFile = ReadValue(row.Def, currentGus, currentGame);
                 string value = row.GetValue();
 
                 if (row.Def.Kind == SettingKind.Number)
@@ -466,11 +570,26 @@ namespace ARKServerCreationTool
 
                 var changes = GetChanges(gus, gameIni);
 
+                bool configChanged = false;
                 foreach (var (row, value) in changes)
                 {
+                    if (row.Def.File == IniTarget.Launch)
+                    {
+                        if (row.Def.Key == "EnableIdlePlayerKick") Server.EnableIdlePlayerKick = value == "True";
+                        configChanged = true;
+                        continue;
+                    }
                     IniFile file = row.Def.File == IniTarget.GameIni ? gameIni : gus;
                     file.Set(row.Def.Section, row.Def.Key, value);
+
+                    // ASCT+ also puts the admin password on the start-up line, which wins over the .ini, so keep them the same
+                    if (row.Def.Key == "ServerAdminPassword" && Server.AdminPassword != value)
+                    {
+                        Server.AdminPassword = value;
+                        configChanged = true;
+                    }
                 }
+                if (configChanged) ASCTGlobalConfig.Instance.Save();
 
                 if (changes.Any(c => c.row.Def.File == IniTarget.GameUserSettings)) gus.Save();
                 if (changes.Any(c => c.row.Def.File == IniTarget.GameIni)) gameIni.Save();
@@ -479,7 +598,7 @@ namespace ARKServerCreationTool
                 IniFile checkGus = IniFile.Load(Server.GUSConfigPath);
                 IniFile checkGame = IniFile.Load(GameIniPath);
                 List<string> notSaved = changes
-                    .Where(c => (c.row.Def.File == IniTarget.GameIni ? checkGame : checkGus).Get(c.row.Def.Section, c.row.Def.Key) != c.value)
+                    .Where(c => c.row.Def.File != IniTarget.Launch && ReadValue(c.row.Def, checkGus, checkGame) != c.value)
                     .Select(c => c.row.Def.Label).ToList();
 
                 if (changes.Count > 0)

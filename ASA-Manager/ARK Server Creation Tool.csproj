@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -26,6 +26,7 @@
   <ItemGroup>
     <!-- Phone web app page, served by WebPanel.cs -->
     <EmbeddedResource Include="Web\index.html" LogicalName="ASCT.Web.index.html" />
+    <EmbeddedResource Include="..\docs\MANUAL.md" LogicalName="ASCT.Help.MANUAL.md" Link="Help\MANUAL.md" />
     <EmbeddedResource Include="Web\manifest.webmanifest" LogicalName="ASCT.Web.manifest.webmanifest" />
     <EmbeddedResource Include="Web\icon-180.png" LogicalName="ASCT.Web.icon-180.png" />
     <EmbeddedResource Include="Web\icon-512.png" LogicalName="ASCT.Web.icon-512.png" />
