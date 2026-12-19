@@ -29,6 +29,7 @@ namespace ARKServerCreationTool
             singleInstanceMutex = new Mutex(true, name, out bool isFirstInstance);
             if (!isFirstInstance)
             {
+                StartupDiagnostics.Note("another copy of ASCT+ is already running: asked it to show its window, then quit");
                 // Ask the copy that's already running to show its window, then quit
                 try
                 {
@@ -55,7 +56,38 @@ namespace ARKServerCreationTool
             return true;
         }
 
+        /// <summary>Writes a crash report next to the exe and in the settings folder, so a silent crash can be diagnosed.</summary>
+        internal static void WriteCrashReport(string where, Exception? ex)
+        {
+            string text = $"ASCT+ {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version} crashed ({where}) at {DateTime.Now}\r\n{ex}\r\n";
+            foreach (string dir in new[] { AppContext.BaseDirectory, SafeDataDir() })
+            {
+                try { if (!string.IsNullOrEmpty(dir)) System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "ASCTPlus-crash.txt"), text + "\r\n"); } catch (Exception) { }
+            }
+        }
+
+        private static string SafeDataDir() { try { return AppPaths.DataDir; } catch (Exception) { return ""; } }
+
         private void Application_Startup(object sender, StartupEventArgs e)
+        {
+            AppDomain.CurrentDomain.UnhandledException += (s, a) => WriteCrashReport("background", a.ExceptionObject as Exception);
+            DispatcherUnhandledException += (s, a) =>
+            {
+                WriteCrashReport("window", a.Exception);
+                MessageBox.Show($"ASCT+ hit an error:\n\n{a.Exception.Message}\n\nDetails were saved to ASCTPlus-crash.txt next to the app.", "ASCT+", MessageBoxButton.OK, MessageBoxImage.Error);
+                a.Handled = true;
+            };
+            StartupDiagnostics.Note("Application_Startup");
+            try { StartupCore(e); StartupDiagnostics.Note("start-up finished"); }
+            catch (Exception ex)
+            {
+                WriteCrashReport("startup", ex);
+                MessageBox.Show($"ASCT+ couldn't start:\n\n{ex.Message}\n\nDetails were saved to ASCTPlus-crash.txt next to the app.", "ASCT+", MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown();
+            }
+        }
+
+        private void StartupCore(StartupEventArgs e)
         {
             if (!EnsureSingleInstance())
             {
