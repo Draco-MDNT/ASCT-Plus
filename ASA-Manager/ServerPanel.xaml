@@ -59,6 +59,29 @@
 
                         <!-- Left: chart + console -->
                         <StackPanel Grid.Column="0">
+                            <!-- Crash explained (shown after a crash, see CrashDiagnosisService) -->
+                            <Border x:Name="card_crash" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed" BorderThickness="1" BorderBrush="{DynamicResource WarningBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="dot_crash" Width="34" Height="34" CornerRadius="17" Background="{DynamicResource WarningBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                                        <TextBlock x:Name="lbl_crashGlyph" Text="!" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lbl_crashWhen" Text="" Style="{StaticResource MutedText}" FontSize="12"/>
+                                        <TextBlock x:Name="lbl_crashTitle" Text="" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="lbl_crashSummary" Text="" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" MaxHeight="58" TextTrimming="WordEllipsis"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <Button x:Name="btn_crashDetails" Content="What to do" Style="{StaticResource AccentButton}" Height="38" Padding="16,0" Click="btn_whyCrash_Click"/>
+                                        <Button x:Name="btn_crashDismiss" Content="✕" Width="38" Height="38" Margin="8,0,0,0" Click="btn_crashDismiss_Click" ToolTip="Hide this until the next crash"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
                             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                                 <StackPanel>
                                     <Grid>
@@ -186,6 +209,7 @@
                                         <TextBlock Text="Start and stop the whole cluster" FontSize="13" TextWrapping="Wrap"/>
                                     </CheckBox>
                                     <Button x:Name="btn_updateThis" Content="⬇  Update this server" Height="40" Margin="0,12,0,0" Click="btn_updateThis_Click" ToolTip="Saves, backs up and updates this server, then starts it again if it was running"/>
+                                    <Button x:Name="btn_whyCrash" Content="🩺  Why did it crash?" Height="40" Margin="0,8,0,0" Click="btn_whyCrash_Click" ToolTip="Reads the server's log and ARK's crash report and explains in plain English why it crashed or won't start, and what to do"/>
                                 </StackPanel>
                             </Border>
 
@@ -385,12 +409,20 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                 <TextBlock Text="Automatic" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                <TextBlock Grid.Column="1" Text="Before every update" FontSize="13" FontWeight="Medium" TextAlignment="Right"/>
-                                <TextBlock Grid.Row="1" Text="Keep" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lbl_backupKeep" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right"/>
+                                <TextBlock Grid.Column="1" Text="Before every update" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap"/>
+                                <TextBlock Grid.Row="1" Text="Timed" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lbl_backupTimed" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
+                                <TextBlock Grid.Row="2" Text="Keep" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="lbl_backupKeep" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
+                                <TextBlock Grid.Row="3" Text="Second copy" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="lbl_backupSecond" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
+                                <TextBlock Grid.Row="4" Text="Free space" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="lbl_backupFree" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right"/>
                             </Grid>
+                            <Button x:Name="btn_backupSettings" Content="Backup settings…" Height="36" Margin="0,12,0,0" Click="btn_backupSettings_Click"
+                                    ToolTip="How many to keep, the free-space limit and the second-copy drive. The timed schedule is in Configure → Restarts &amp; Updates."/>
                             <Border Background="{DynamicResource Surface2Brush}" CornerRadius="12" Padding="12,9" Margin="0,12,0,0">
                                 <TextBlock Text="Stop the server before replacing save files yourself." Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                             </Border>

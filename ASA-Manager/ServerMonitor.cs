@@ -328,23 +328,62 @@ namespace ARKServerCreationTool
             state.CrashTimes.RemoveAll(t => now - t > CrashWindow);
             state.CrashTimes.Add(now);
 
+            // How long this run lasted (for "it crashes every time within a minute of starting")
+            DateTime runStartedAt = server.ProcessManager.StartedAt;
+
             // Don't treat the same crash twice (this doesn't count as someone stopping it on purpose)
             server.ProcessManager.MarkCrashHandled();
 
             if (!server.AutoRestartOnCrash)
             {
                 Log(server, "WARNING: The server stopped unexpectedly (crash). Auto-restart is off.");
-                return;
             }
-
-            if (state.CrashTimes.Count > MaxCrashRestarts)
+            else if (state.CrashTimes.Count > MaxCrashRestarts)
             {
                 Log(server, $"ERROR: The server crashed {state.CrashTimes.Count} times in 30 minutes. Not restarting it again, check the log.");
-                return;
+            }
+            else
+            {
+                state.RestartAt = now + CrashRestartDelay;
+                Log(server, $"WARNING: The server stopped unexpectedly (crash). Restarting it in {CrashRestartDelay.TotalSeconds:0} seconds ({state.CrashTimes.Count}/{MaxCrashRestarts}).");
             }
 
-            state.RestartAt = now + CrashRestartDelay;
-            Log(server, $"WARNING: The server stopped unexpectedly (crash). Restarting it in {CrashRestartDelay.TotalSeconds:0} seconds ({state.CrashTimes.Count}/{MaxCrashRestarts}).");
+            // Work out why, in plain English (reads ARK's log and crash report in the background)
+            _ = ExplainCrashAsync(server, state, state.CrashTimes.Count, runStartedAt);
+        }
+
+        /// <summary>Diagnoses a crash, tells the user why (activity, tray, Discord) and stops auto-restart if restarting can't fix it.</summary>
+        private static async Task ExplainCrashAsync(ASCTServerConfig server, State state, int crashCount, DateTime runStartedAt)
+        {
+            try
+            {
+                // One diagnosis per crash loop is enough: the same cause repeats every time
+                CrashDiagnosis? previous = CrashDiagnosisService.GetLatest(server.ID);
+                bool sameAsLast = previous != null && crashCount > 1 && previous.CrashTime.HasValue && DateTime.Now - previous.CrashTime.Value < CrashWindow;
+
+                CrashDiagnosis diagnosis = await CrashDiagnosisService.DiagnoseAsync(server, justCrashed: true, crashesRecently: crashCount, runStartedAt: runStartedAt);
+                diagnosis.CrashTime ??= DateTime.Now;
+                CrashDiagnosisService.Store(server.ID, diagnosis);
+
+                bool repeat = sameAsLast && previous!.Cause == diagnosis.Cause;
+                if (!repeat)
+                {
+                    ActivityLog.Write(server.Name, diagnosis.ToShortText());
+                    DiscordBot.Notify(diagnosis.ToDiscord(server.Name));
+                    TrayIcon.Notify(server.Name, $"Why it crashed: {diagnosis.Title}", diagnosis.RestartWontHelp ? NotifyKind.Error : NotifyKind.Warning);
+                }
+
+                // A damaged save, a taken port... restarting just crashes again (and can make things worse)
+                if (diagnosis.RestartWontHelp && state.RestartAt.HasValue && !server.IsRunning)
+                {
+                    state.RestartAt = null;
+                    Log(server, $"ERROR: Not restarting it: restarting won't fix this ({diagnosis.Title.ToLowerInvariant()}). Open the server and click Why did it crash? for what to do.");
+                }
+            }
+            catch (Exception)
+            {
+                // Explaining a crash must never break crash handling
+            }
         }
 
         private static void Log(ASCTServerConfig server, string message)

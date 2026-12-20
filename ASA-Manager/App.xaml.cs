@@ -162,6 +162,7 @@ namespace ARKServerCreationTool
 
             // Watches for each server's daily restart time while ASCT is open
             ScheduledRestartManager.Start();
+            TimedBackupManager.Start();
 
             // Starting/Online status, CPU/RAM and crash auto-restart
             ServerMonitor.Start();

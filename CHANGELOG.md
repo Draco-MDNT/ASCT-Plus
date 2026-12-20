@@ -3,6 +3,44 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.5] - 2026-12-19
+
+### Added
+- **Why did it crash?** ASCT+ now explains crashes in plain English. After every crash it reads the server's log and
+  ARK's crash report (`.crashstack`) and says what happened and what to do, in Activity, a Windows notification, the
+  Discord notify channel and a banner on the server's page. A **🩺 Why did it crash?** button on the Overview (or
+  **Why isn't it starting?** while starting) checks any time and opens a window with the steps, recent changes to the
+  server and the log lines it's based on, plus Copy, Open logs folder and Open save folder. Recognises damaged saves
+  (and names the newest of ARK's own save copies to restore), running out of memory (including a too-small page file),
+  the `slomo` RCON crash, CurseForge being unreachable, failed mod downloads, crashes inside a mod (names the mod),
+  a full drive, a port already in use, a missing map, the PC restarting or losing power, and servers stuck while
+  starting (says which step, e.g. which mod).
+- When restarting can't fix it (damaged save, port in use, missing map), crash auto-restart now stops straight away
+  instead of crashing 3 more times.
+- ASCT+ Mobile: a **Why did it crash?** card on each server, a crash banner with **What to do**, and "Crashed: …" in the
+  server list. New endpoint `GET /api/servers/{id}/diagnose`.
+- Discord bot: `/whycrash`.
+- **Timed backups while the server runs** (Configure → Restarts & Updates): presets (every 30 min, 1/2/3/6/12 hours,
+  once a day) or a custom interval (`45m`, `1.5h`, `4 hours`...), optionally only between two times (can cross
+  midnight). Saves the world first; players keep playing. Skipped when nobody has played since the last backup, when
+  the save hasn't changed, during restarts/updates, or when the drive is nearly full (limit in Backup settings).
+  Also in the phone app's Restarts card.
+- **Backup settings** window (Settings → Backup settings…, or the Backups tab): keep the newest 15 per server, plus
+  one a day for 7 days; backups made before updates and restores are kept separately; free-space limit; **second copy
+  on another drive** with a Browse… button, drive check and "Copy current backups now".
+- **Bad-save protection**: a backup whose save doesn't look like a valid ARK save, or is much smaller than the last
+  one, is marked ⚠ (`-CHECK`), you're warned (Activity, notification, Discord), and nothing older is deleted until a
+  good backup is made.
+- Backups tab: timed schedule and next backup, what's kept, second copy folder, free space.
+- Manual: crash explanations, timed backups, keep rules, second copy. The PDF manual is updated to match.
+
+### Changed
+- Backups now keep **15** per server instead of 7 (changed once automatically if it was still on 7).
+- Backups no longer include ARK's own timestamped copies (`.arkrbf`, `.ark.gz`, dated `.ark`), which are already in
+  the save folder and could make each backup several times bigger. Restores leave those copies in place.
+- Backups before a daily-restart update are skipped when the save is identical to the last backup.
+- Only one backup per server runs at a time.
+
 ## [0.9.4] - 2026-12-18
 
 ### Added

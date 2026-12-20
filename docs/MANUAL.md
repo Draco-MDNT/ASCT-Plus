@@ -89,7 +89,7 @@ The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** i
 | **Automatically create firewall rules** | Opens each server's ports in Windows Firewall when it starts |
 | **Allow servers to start when ASCT opens** | Master switch for each server's own "Start with ASCT" setting |
 | **Prompt start all servers in cluster** | When you start one server of a cluster, asks whether to start the rest |
-| **Backups to keep** | How many saved-game backups to keep per server; older ones are deleted automatically |
+| **Backups to keep** | How many saved-game backups to keep per server (default 15); older ones are deleted automatically. **Backup settings…** has the rest: one a day kept for 7 days, the free-space limit, and a second copy on another drive |
 | **CurseForge API key** | Optional, free from console.curseforge.com. Lets ASCT+ find mod names for mods your servers haven't downloaded yet |
 | **Dark mode, accent colour, animations** | Light or dark look, the accent colour used for buttons and highlights, and smooth animations on or off |
 | **Discord button** | The *Join the ASCT+ Discord* button in the sidebar: **Discord blue**, **Match accent colour** (follows your accent), or **Hidden**. With it hidden, **Need help? → Ask on Discord** still opens the Discord |
@@ -235,15 +235,38 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 ![Backups](images/desktop-backups.png)
 
 A backup is a zip of the server's saved game (`SavedArks`) and its two `.ini` files, stored in the
-server's `ASCT-Backups` folder. Each shows when and why it was made (daily restart, before an update,
-Back up now, phone app, Discord, before a restore).
+server's `ASCT-Backups` folder. Each shows when and why it was made (timed, daily restart, before an update,
+Back up now, phone app, Discord, before a restore). ARK's own timestamped copies (`.arkrbf`, `.ark.gz` and dated
+`.ark` files) are left out because they're already in the save folder, which keeps backups much smaller; a restore
+leaves them in place.
 
 - **Back up now** makes one immediately.
 - **Restore…** replaces the saved game with a backup; **Restore from a file…** uses a backup zip from
   somewhere else. The current save is backed up first, so a restore can be undone. If the server is
   running, it saves and shuts down first and is **not** started again automatically.
 - **Open backups** and **Open save folder** open those folders in Explorer.
-- ASCT+ keeps the number of backups set in Settings and deletes older ones.
+- The card on the right shows the **timed backup** schedule, what's kept, the **second copy** folder and free space.
+  **Backup settings…** changes them.
+- A backup marked **⚠ Looked wrong when made** had a problem (the save didn't look like a valid ARK save, or it was
+  much smaller than the last backup). Check before restoring it. While the newest backup is marked like this, ASCT+
+  deletes nothing older.
+
+**Timed backups** (Configure → Restarts & Updates): back a server up while it runs, with no restart. Pick a preset
+(every 30 minutes, hour, 2, 3, 6 or 12 hours, once a day) or **Custom…** and type any interval (`45m`, `90`, `1.5h`,
+`4 hours`, `1:30`; 10 minutes or more). Tick **Only between** to limit them to a time range (it can cross midnight,
+e.g. 18:00 to 02:00). The world is saved first, then zipped while players keep playing. A timed backup is skipped
+when nobody has played since the last backup (untick to back up anyway), when the save hasn't changed, during a
+restart or update, or when the drive has less free space than the limit (20 GB by default; you get a warning).
+
+**What's kept** (Settings → Backup settings): the newest **15** backups per server, **plus** the newest of each of
+the last **7 days**, **plus** up to 15 made before updates and restores, counted separately so a run of hourly
+backups can never delete them. Backups before a daily-restart update are also skipped when the save is exactly the
+same as the last backup (a server nobody started), instead of piling up identical copies.
+
+**Second copy**: in Backup settings, tick **Also save a copy of every backup to this folder** and click **Browse…**
+to pick a folder on another drive (picking a whole drive makes an `ASCT+ Backups` folder on it). Each server gets
+its own subfolder and old copies are removed by the same rules. If the drive isn't connected, ASCT+ warns you and
+keeps backing up to the main drive. **Copy current backups now** copies the ones you already have.
 
 ### 7.6 Log
 
@@ -332,11 +355,34 @@ Open the server's **Configure → Live Rates**.
 4. If *Install ARK updates when restarting* is on, any ARK update is downloaded.
 5. The server starts again.
 
+**Timed backups** run while a server is online, on the schedule set in Configure → Restarts & Updates (see
+[Backups](#75-backups)).
+
 **Crash recovery**: if a server closes without ASCT+ asking it to, ASCT+ starts it again after a short
 delay, up to **3 times in 30 minutes**. After that it leaves it off and reports it in Activity, so a
 broken server doesn't loop forever. Closing a server's console window yourself also counts as a crash. To stop a
 server from starting again by itself, untick **Restart automatically if it crashes** in **Configure → Restarts &
 Updates** (or under **Restarts** in the phone app), or stop it from ASCT+ instead of closing its window.
+
+**Why did it crash?** Every time a server crashes, ASCT+ reads ARK's log and crash report and works out why, in plain
+English: the reason goes in Activity, a Windows notification and your Discord notify channel, and the server's page
+shows a banner with **What to do**. Click **🩺 Why did it crash?** on the Overview (it says **Why isn't it starting?**
+while a server is starting) to check any time. It recognises, among others:
+
+| What it says | What it means |
+|---|---|
+| The world save file is damaged | ARK found the save corrupt (usually after a power cut or forced restart mid-save). It names the newest of ARK's own save copies to restore. |
+| The PC ran out of memory | RAM and page file were full. It shows how much the server used and warns if the page file is too small. |
+| The slomo command crashed the server | ARK's server crashes when `slomo` is sent over RCON. |
+| The server couldn't reach CurseForge | The mod check at start-up failed (internet, firewall or CurseForge down). |
+| A mod failed to download / A mod crashed the server | Names the mod, so you know which one to turn off. |
+| Port is already being used · The drive is full · The map couldn't be loaded | Self-explanatory, with the fix. |
+| The PC restarted or lost power · The server was closed without an error | The log just stops: something outside ARK ended it. |
+| ARK itself crashed | An error inside ARK with no sign of a cause on your side. |
+
+When restarting can't help (a damaged save, a port in use, a missing map), ASCT+ **doesn't** auto-restart the server,
+so it doesn't keep crashing. The same explanation is in ASCT+ Mobile (**Why did it crash?** on a server) and the
+Discord bot (`/whycrash`). **Copy** in the window copies everything, handy for asking for help in the ASCT+ Discord.
 
 **Before any update** (from the Updater, the phone or Discord) a backup is always made first.
 
@@ -477,7 +523,10 @@ ASCT+ Settings → Phone app → **New password**. Every phone is logged out.
 ## 16. Discord bot
 
 Control your servers from a Discord server with slash commands:
-`/status`, `/players`, `/start`, `/stop`, `/restart`, `/save`, `/update`, `/backup`, `/broadcast`.
+`/status`, `/players`, `/start`, `/stop`, `/restart`, `/save`, `/update`, `/backup`, `/broadcast`, `/whycrash`.
+
+`/whycrash` explains in plain English why a server crashed (or why it isn't starting) and what to do. Crash
+explanations are also posted to the notify channel automatically.
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications), create an application, add a **Bot**, and copy its **token**.
 2. Invite the bot to your Discord server (OAuth2 → URL Generator, scopes `bot` and `applications.commands`).
@@ -557,7 +606,8 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 
 **ASCT+ won't open.** Install the .NET 9 *Desktop* Runtime (x64). If it still fails, check Windows Event Viewer → Application.
 
-**A server stops while starting.** Open its **Log** tab. Common causes:
+**A server stops while starting.** Click **🩺 Why did it crash?** on its Overview first: it reads the logs for you and
+says what to do. Or open its **Log** tab. Common causes:
 - *Mod server unreachable* or *mod is already being installed*: a mod download failed or is still
   running. Wait a minute and start again, or temporarily turn off the newest mod.
 - *Ran out of memory / paging file too small*: the PC is out of memory. Increase the Windows paging file,

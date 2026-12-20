@@ -613,7 +613,13 @@ namespace ARKServerCreationTool
             startWithAsct = server.StartAutomatically,
             noBattleye = server.NoBattleye,
             noWildBabies = server.NoWildBabies,
-            slots = server.Slots
+            slots = server.Slots,
+            timedBackupMinutes = server.TimedBackupMinutes,
+            timedWindow = server.TimedBackupWindow,
+            timedFrom = server.TimedBackupFrom,
+            timedTo = server.TimedBackupTo,
+            timedOnlyIfPlayed = server.TimedBackupOnlyIfPlayed,
+            backupPresets = BackupPolicy.Presets.Select(p => new { minutes = p.minutes, label = p.label }).ToList()
         };
 
         private static Response SaveSettings(ASCTServerConfig server, JsonElement? body)
@@ -639,6 +645,22 @@ namespace ARKServerCreationTool
             {
                 server.Slots = (uint)Math.Clamp(slots, 1, 500);
             }
+            if (root.TryGetProperty("timedBackup", out JsonElement timedJson))
+            {
+                string text = (timedJson.ValueKind == JsonValueKind.Number ? timedJson.GetRawText() : timedJson.GetString() ?? "").Trim();
+                if (text == "0" || text.Length == 0) server.TimedBackupMinutes = 0;
+                else if (BackupPolicy.TryParseInterval(text, out int minutes)) server.TimedBackupMinutes = minutes;
+                else return Message($"\"{text}\" isn't a backup interval. Use something like 45m, 2h or 1.5h (10 minutes or more).", false);
+            }
+            foreach (string key in new[] { "timedFrom", "timedTo" })
+            {
+                if (!root.TryGetProperty(key, out JsonElement t)) continue;
+                string text = (t.GetString() ?? "").Trim();
+                if (!ASCTServerConfig.TryParseRestartTime(text, out TimeSpan parsedTime)) return Message($"\"{text}\" isn't a time. Use something like 08:00.", false);
+                if (key == "timedFrom") server.TimedBackupFrom = parsedTime.ToString(@"hh\:mm"); else server.TimedBackupTo = parsedTime.ToString(@"hh\:mm");
+            }
+            server.TimedBackupWindow = Flag("timedWindow", server.TimedBackupWindow);
+            server.TimedBackupOnlyIfPlayed = Flag("timedOnlyIfPlayed", server.TimedBackupOnlyIfPlayed);
             server.ScheduledRestartEnabled = Flag("dailyRestart", server.ScheduledRestartEnabled);
             server.UpdateOnScheduledRestart = Flag("updateOnRestart", server.UpdateOnScheduledRestart);
             server.AutoRestartOnCrash = Flag("autoRestart", server.AutoRestartOnCrash);
@@ -647,7 +669,7 @@ namespace ARKServerCreationTool
             server.NoWildBabies = Flag("noWildBabies", server.NoWildBabies);
 
             ASCTGlobalConfig.Instance.Save();
-            ActivityLog.Write(server.Name, "Phone app: changed restart settings");
+            ActivityLog.Write(server.Name, "Phone app: changed restart and backup settings");
             ASCTTools.FindAndUpdateListWindow();
             return Message("Settings saved.");
         }
@@ -709,13 +731,21 @@ namespace ARKServerCreationTool
         private static object GetBackupList(ASCTServerConfig server)
         {
             List<FileInfo> files = BackupManager.GetBackups(server);
+            ASCTGlobalConfig config = ASCTGlobalConfig.Instance;
+            long total = files.Sum(f => f.Length);
+            double free = BackupManager.GetFreeSpaceGb(server.GameDirectory);
             return new
             {
-                keep = Math.Max(1, ASCTGlobalConfig.Instance.BackupsToKeep),
+                keep = Math.Max(1, config.BackupsToKeep),
+                timed = TimedBackupManager.GetStatusText(server),
+                total = total >= 1024L * 1024 * 1024 ? $"{total / 1024d / 1024 / 1024:0.0} GB" : $"{total / 1024d / 1024:0} MB",
+                free = free < 0 ? string.Empty : $"{free:0} GB free" + (free < config.BackupMinFreeGb ? " (low)" : string.Empty),
+                secondCopy = BackupManager.GetSecondCopyFolder(server) ?? string.Empty,
                 backups = files.Take(30).Select(file => new
                 {
                     when = ServerPanel.DescribeWhen(file.LastWriteTime),
                     why = ServerPanel.DescribeReason(file.Name),
+                    check = file.Name.Contains("-CHECK", StringComparison.OrdinalIgnoreCase),
                     size = file.Length >= 1024L * 1024 * 1024 ? $"{file.Length / 1024d / 1024 / 1024:0.0} GB" : $"{file.Length / 1024d / 1024:0} MB"
                 }).ToList()
             };
@@ -846,6 +876,7 @@ namespace ARKServerCreationTool
                 if (action == "ini" && request.Method == "GET") return ReadIni(server, ParseQuery(request.Query).GetValueOrDefault("file", "gus"));
                 if (action == "backups" && request.Method == "GET") return Ok(GetBackupList(server));
                 if (action == "log" && request.Method == "GET") return Ok(GetLogTail(server));
+                if (action == "diagnose" && request.Method == "GET") return Ok(await OnUiAsync(() => DiagnoseForPhoneAsync(server)));
 
                 if (request.Method != "POST") return Json(405, new { error = "Use POST." });
 
@@ -1196,9 +1227,47 @@ namespace ARKServerCreationTool
                     busy = pm.IsLocked,
                     updating = ServerVersionInfo.IsBeingUpdated(server.ID),
                     updateStep = ServerVersionInfo.GetLiveStatus(server.ID) ?? string.Empty,
-                    autoRestart = server.AutoRestartOnCrash
+                    autoRestart = server.AutoRestartOnCrash,
+                    crash = CrashForList(server)
                 };
             }).ToList();
+        }
+
+        /// <summary>The latest crash explanation for the server list banner (null if none worth showing).</summary>
+        private static object? CrashForList(ASCTServerConfig server)
+        {
+            CrashDiagnosis? d = CrashDiagnosisService.GetLatest(server.ID);
+            if (d == null || d.Cause is "no-crash" or "online" or "stuck-loading") return null;
+            bool recent = d.CrashTime is DateTime when && DateTime.Now - when < TimeSpan.FromHours(2);
+            if (server.StatusKind == "Online" && !recent) return null;
+            return new
+            {
+                title = d.Title,
+                when = d.CrashTime.HasValue ? ServerPanel.DescribeWhen(d.CrashTime.Value) : string.Empty,
+                serious = d.RestartWontHelp
+            };
+        }
+
+        /// <summary>"Why did it crash?" for the phone app.</summary>
+        private static async Task<object> DiagnoseForPhoneAsync(ASCTServerConfig server)
+        {
+            CrashDiagnosis? latest = CrashDiagnosisService.GetLatest(server.ID);
+            CrashDiagnosis d = await CrashDiagnosisService.DiagnoseAsync(server);
+            if (!server.IsRunning && latest != null && string.Equals(d.LogFile, latest.LogFile, StringComparison.OrdinalIgnoreCase) && d.Cause == latest.Cause) d = latest;
+
+            return new
+            {
+                cause = d.Cause,
+                title = d.Title,
+                summary = d.Summary,
+                steps = d.Steps,
+                recentChanges = d.RecentChanges,
+                evidence = d.Evidence,
+                confidence = d.Confidence,
+                when = d.CrashTime.HasValue ? d.CrashTime.Value.ToString("MMM d, h:mm tt") : string.Empty,
+                restartWontHelp = d.RestartWontHelp,
+                text = d.ToLongText(server.Name)
+            };
         }
 
         private static string Safe(Func<string> get)

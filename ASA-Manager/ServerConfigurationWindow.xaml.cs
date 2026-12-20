@@ -88,6 +88,7 @@ namespace ARKServerCreationTool
             txt_restartWarning.Text = targetServer.RestartWarningMinutes.ToString();
             chk_updateOnRestart.IsChecked = targetServer.UpdateOnScheduledRestart;
             chk_autoRestartCrash.IsChecked = targetServer.AutoRestartOnCrash;
+            LoadTimedBackup(targetServer);
 
             UpdateClusterCombo();
             UpdateMapCombo();
@@ -790,6 +791,65 @@ namespace ARKServerCreationTool
             }
         }
 
+        // ---------------- Timed backups ----------------
+
+        private const string CustomLabel = "Custom…";
+
+        private void LoadTimedBackup(ASCTServerConfig server)
+        {
+            cmbo_timedBackup.Items.Clear();
+            foreach (var preset in BackupPolicy.Presets) cmbo_timedBackup.Items.Add(preset.label);
+            cmbo_timedBackup.Items.Add(CustomLabel);
+
+            int index = Array.FindIndex(BackupPolicy.Presets, p => p.minutes == server.TimedBackupMinutes);
+            if (index >= 0)
+            {
+                cmbo_timedBackup.SelectedIndex = index;
+            }
+            else
+            {
+                cmbo_timedBackup.SelectedItem = CustomLabel;
+                txt_timedCustom.Text = server.TimedBackupMinutes % 60 == 0 ? $"{server.TimedBackupMinutes / 60}h" : $"{server.TimedBackupMinutes}m";
+            }
+            chk_timedWindow.IsChecked = server.TimedBackupWindow;
+            txt_timedFrom.Text = server.TimedBackupFrom;
+            txt_timedTo.Text = server.TimedBackupTo;
+            chk_timedOnlyIfPlayed.IsChecked = server.TimedBackupOnlyIfPlayed;
+            UpdateTimedBackupControls();
+        }
+
+        /// <summary>Minutes from the preset or the custom box; 0 when off. A custom value that can't be read keeps the saved one.</summary>
+        private int SelectedTimedBackupMinutes()
+        {
+            if (cmbo_timedBackup.SelectedItem as string == CustomLabel)
+            {
+                return BackupPolicy.TryParseInterval(txt_timedCustom.Text, out int minutes) ? minutes : targetServer.TimedBackupMinutes;
+            }
+            int index = cmbo_timedBackup.SelectedIndex;
+            return index >= 0 && index < BackupPolicy.Presets.Length ? BackupPolicy.Presets[index].minutes : 0;
+        }
+
+        private void UpdateTimedBackupControls()
+        {
+            if (pnl_timedCustom == null || pnl_timedOptions == null) return;
+            bool custom = cmbo_timedBackup.SelectedItem as string == CustomLabel;
+            bool off = !custom && cmbo_timedBackup.SelectedIndex == 0;
+            pnl_timedCustom.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+            pnl_timedOptions.IsEnabled = !off;
+            txt_timedFrom.IsEnabled = txt_timedTo.IsEnabled = !off && chk_timedWindow.IsChecked == true;
+
+            if (custom)
+            {
+                lbl_timedCustom.Text = string.IsNullOrWhiteSpace(txt_timedCustom.Text) ? "e.g. 45m or 4h"
+                    : BackupPolicy.TryParseInterval(txt_timedCustom.Text, out int minutes) ? BackupPolicy.DescribeInterval(minutes).Replace("Every ", "= every ")
+                    : "⚠ use e.g. 45m, 1.5h or 4h (10 min or more)";
+            }
+        }
+
+        private void cmbo_timedBackup_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateTimedBackupControls();
+        private void txt_timedCustom_TextChanged(object sender, TextChangedEventArgs e) => UpdateTimedBackupControls();
+        private void chk_timedWindow_Click(object sender, RoutedEventArgs e) => UpdateTimedBackupControls();
+
         private void UpdateServerObject(ref ASCTServerConfig serv)
         {
             if (!ValidateGamePortString(txt_gamePort.Text) || !ValidateSlotString(txt_slots.Text))
@@ -834,6 +894,11 @@ namespace ARKServerCreationTool
             }
             serv.UpdateOnScheduledRestart = chk_updateOnRestart.IsChecked.Value;
             serv.AutoRestartOnCrash = chk_autoRestartCrash.IsChecked.Value;
+            serv.TimedBackupMinutes = SelectedTimedBackupMinutes();
+            serv.TimedBackupWindow = chk_timedWindow.IsChecked == true;
+            if (ASCTServerConfig.TryParseRestartTime(txt_timedFrom.Text.Trim(), out TimeSpan timedFrom)) serv.TimedBackupFrom = timedFrom.ToString(@"hh\:mm");
+            if (ASCTServerConfig.TryParseRestartTime(txt_timedTo.Text.Trim(), out TimeSpan timedTo)) serv.TimedBackupTo = timedTo.ToString(@"hh\:mm");
+            serv.TimedBackupOnlyIfPlayed = chk_timedOnlyIfPlayed.IsChecked == true;
             serv.DynamicConfigEnabled = chk_dynamicConfig.IsChecked == true;
             var liveRates = new Dictionary<string, string>();
             foreach (var (key, box) in dynamicRateBoxes)

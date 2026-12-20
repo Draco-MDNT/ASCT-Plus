@@ -72,8 +72,20 @@ namespace ARKServerCreationTool
 
         public bool validateUpdates = true;
 
-        // How many save backups to keep per server (oldest are deleted first)
-        public int BackupsToKeep { get; set; } = 7;
+        // How many save backups to keep per server (oldest are deleted first). Backups made before updates and
+        // restores are counted separately, and the newest backup of each of the last BackupDailyDays days is kept too.
+        public int BackupsToKeep { get; set; } = 15;
+        public int BackupDailyDays { get; set; } = 7;
+
+        // Timed backups are skipped (with a warning) when the drive has less free space than this
+        public int BackupMinFreeGb { get; set; } = 20;
+
+        // Optional second copy of every backup on another drive/folder (in a subfolder per server)
+        public bool BackupSecondCopyEnabled { get; set; } = false;
+        public string BackupSecondCopyFolder { get; set; } = string.Empty;
+
+        // 1 = moved the old default of 7 backups to 15 (v0.9.5)
+        public int BackupSettingsVersion { get; set; } = 0;
 
         // Optional CurseForge API key (free from console.curseforge.com) used to look up mod names
         public string CurseForgeApiKey { get; set; } = string.Empty;
@@ -148,6 +160,13 @@ namespace ARKServerCreationTool
                 string json = File.ReadAllText(AppPaths.ConfigPath);
 
                 returnConfig = JsonConvert.DeserializeObject<ASCTGlobalConfig>(json);
+            }
+
+            // v0.9.5: keep 15 backups instead of 7 (only if it was still on the old default)
+            if (returnConfig != null && returnConfig.BackupSettingsVersion < 1)
+            {
+                if (returnConfig.BackupsToKeep == 7) returnConfig.BackupsToKeep = 15;
+                returnConfig.BackupSettingsVersion = 1;
             }
 
             return returnConfig;
@@ -302,6 +321,14 @@ namespace ARKServerCreationTool
         public bool UpdateOnScheduledRestart { get; set; } = true;
 
         public bool AutoRestartOnCrash { get; set; } = true;
+
+        // ---- Timed backups while the server runs (see TimedBackupManager) ----
+
+        public int TimedBackupMinutes { get; set; } = 0; // 0 = off
+        public bool TimedBackupWindow { get; set; } = false; // only between TimedBackupFrom and TimedBackupTo
+        public string TimedBackupFrom { get; set; } = "08:00";
+        public string TimedBackupTo { get; set; } = "02:00";
+        public bool TimedBackupOnlyIfPlayed { get; set; } = true; // skip when nobody has played since the last backup
 
         [JsonIgnore]
         public ushort EffectiveRconPort

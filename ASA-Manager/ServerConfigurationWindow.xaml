@@ -303,6 +303,35 @@
                                 </StackPanel>
                             </Grid>
 
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Timed backups" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,7,12,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox x:Name="cmbo_timedBackup" Width="190" Height="32" VerticalContentAlignment="Center" SelectionChanged="cmbo_timedBackup_SelectionChanged"
+                                                  ToolTip="Back the server up while it runs. The world is saved first; players don't have to leave."/>
+                                        <StackPanel x:Name="pnl_timedCustom" Orientation="Horizontal" Margin="10,0,0,0" Visibility="Collapsed">
+                                            <TextBlock Text="every" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox x:Name="txt_timedCustom" Width="90" Height="32" VerticalContentAlignment="Center" TextChanged="txt_timedCustom_TextChanged"
+                                                     ToolTip="e.g. 45 (minutes), 90m, 1.5h, 4 hours or 1:30. At least 10 minutes."/>
+                                            <TextBlock x:Name="lbl_timedCustom" Text="" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource FormHint}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel x:Name="pnl_timedOptions" Margin="0,8,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <CheckBox x:Name="chk_timedWindow" Content="Only between" VerticalAlignment="Center" Click="chk_timedWindow_Click"
+                                                      ToolTip="Only make timed backups in this time range, e.g. while people usually play. Can cross midnight (18:00 to 02:00)."/>
+                                            <TextBox x:Name="txt_timedFrom" Width="70" Height="32" Margin="10,0,0,0" VerticalContentAlignment="Center" ToolTip="Start time, e.g. 08:00 or 6:00 PM"/>
+                                            <TextBlock Text="and" VerticalAlignment="Center" Margin="8,0"/>
+                                            <TextBox x:Name="txt_timedTo" Width="70" Height="32" VerticalContentAlignment="Center" ToolTip="End time, e.g. 02:00"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="chk_timedOnlyIfPlayed" Content="Skip when nobody has played since the last backup" Margin="0,8,0,0"
+                                                  ToolTip="An empty server's backups are all the same world, they'd just push out the useful ones."/>
+                                    </StackPanel>
+                                    <TextBlock Text="Saves the world first, then backs it up while players keep playing. Also skipped when the save hasn't changed, during a restart or update, or when the drive is nearly full. How many are kept: Settings → Backup settings." Style="{StaticResource FormHint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+
                             <Grid Margin="0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Crashes" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,1,12,0"/>

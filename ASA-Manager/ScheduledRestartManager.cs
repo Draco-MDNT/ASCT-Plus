@@ -263,7 +263,7 @@ namespace ARKServerCreationTool
                 ServerVersionInfo.SetLiveStatus(server.ID, "Backing up");
                 try
                 {
-                    await BackupManager.CreateBackupAsync(server, "before-update", log, writeActivity: false); // log already records it
+                    await BackupManager.CreateBackupIfChangedAsync(server, "before-update", log, writeActivity: false); // log already records it; skipped if the save is the same as the last backup
                 }
                 catch (Exception ex)
                 {

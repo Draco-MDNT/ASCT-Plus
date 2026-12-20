@@ -26,8 +26,10 @@
         <CheckBox x:Name="chk_PromptStartAllServers" Content="Prompt start all servers in cluster" HorizontalAlignment="Left" Margin="126,212,0,0" VerticalAlignment="Top"/>
         <Label Content="Backups to Keep" HorizontalAlignment="Left" Margin="23,238,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="txt_backupsToKeep" Margin="126,238,0,0" VerticalAlignment="Top" Height="26" HorizontalAlignment="Left" Width="60" PreviewTextInput="NumberValidationTextBox"
-                 ToolTip="How many saved-game backups to keep per server. The oldest are deleted first."/>
-        <TextBlock Text="saved-game backups per server" Margin="194,243,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource MutedText}"/>
+                 ToolTip="How many saved-game backups to keep per server (newest first). Backups before updates/restores and one a day are kept on top of this."/>
+        <TextBlock Text="newest backups per server" Margin="194,243,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource MutedText}"/>
+        <Button x:Name="btn_backupSettings" Content="Backup settings…" Margin="0,238,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="150" Click="btn_backupSettings_Click"
+                ToolTip="Keep one a day, free-space limit for timed backups, and a second copy on another drive"/>
         <Label Content="CurseForge API Key" HorizontalAlignment="Left" Margin="6,269,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="txt_curseForgeKey" Margin="126,269,10,0" VerticalAlignment="Top" Height="26"
                  ToolTip="Optional. Lets ASCT look up mod names on CurseForge. Get a free key at console.curseforge.com"/>

@@ -223,6 +223,7 @@ namespace ARKServerCreationTool
                 Command("save", "Save the world now"),
                 Command("update", "Check for an ARK update and install it (warns players first)"),
                 Command("backup", "Save the world and make a backup of the saved game"),
+                Command("whycrash", "Explain in plain English why the server crashed or won't start"),
                 broadcast
             }.Select(b => (ApplicationCommandProperties)b.Build()).ToArray();
         }
@@ -293,6 +294,13 @@ namespace ARKServerCreationTool
 
             GameProcessManager pm = server.ProcessManager;
             bool restartInProgress = ScheduledRestartManager.IsRestartInProgress(server.ID);
+
+            if (name == "whycrash")
+            {
+                CrashDiagnosis? latest = CrashDiagnosisService.GetLatest(server.ID);
+                CrashDiagnosis diagnosis = !server.IsRunning && latest != null ? latest : await CrashDiagnosisService.DiagnoseAsync(server);
+                return diagnosis.ToDiscord(server.Name);
+            }
 
             switch (name)
             {

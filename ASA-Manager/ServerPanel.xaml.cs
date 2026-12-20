@@ -622,6 +622,78 @@ namespace ARKServerCreationTool
             lbl_controlStatus.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
 
             UpdateStartStopButtons();
+            UpdateCrashCard(server, isRunning, statusKind);
+        }
+
+        // ---------------- Why did it crash? ----------------
+
+        private void UpdateCrashCard(ASCTServerConfig server, bool isRunning, string statusKind)
+        {
+            if (btn_whyCrash.IsEnabled) btn_whyCrash.Content = isRunning && statusKind == "Starting" ? "🩺  Why isn't it starting?" : "🩺  Why did it crash?";
+
+            CrashDiagnosis? d = CrashDiagnosisService.GetLatest(targetServerID);
+            bool recent = d?.CrashTime is DateTime when && DateTime.Now - when < TimeSpan.FromHours(2);
+            bool show = d != null && d.Cause is not ("no-crash" or "online" or "stuck-loading") && (!isRunning || statusKind != "Online" || recent);
+
+            card_crash.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show || d == null) return;
+
+            lbl_crashWhen.Text = (d.CrashTime.HasValue ? $"Crashed {DescribeWhen(d.CrashTime.Value)}" : "Crashed") + (isRunning ? (statusKind == "Online" ? " · running again now" : " · starting again") : " · stopped");
+            lbl_crashTitle.Text = d.Title;
+            lbl_crashSummary.Text = d.Summary;
+            string brush = d.RestartWontHelp ? "DangerBrush" : "WarningBrush";
+            dot_crash.SetResourceReference(Border.BackgroundProperty, brush);
+            card_crash.SetResourceReference(Border.BorderBrushProperty, brush);
+            lbl_crashGlyph.Text = d.RestartWontHelp ? "✕" : "!";
+        }
+
+        private async void btn_whyCrash_Click(object sender, RoutedEventArgs e)
+        {
+            ASCTServerConfig server = targetServer;
+            CrashDiagnosis? latest = CrashDiagnosisService.GetLatest(targetServerID);
+
+            // The banner's button: show the crash it's about
+            if (sender == btn_crashDetails && latest != null)
+            {
+                CrashDiagnosisWindow.ShowFor(server, latest);
+                return;
+            }
+
+            object label = btn_whyCrash.Content;
+            btn_whyCrash.IsEnabled = false;
+            btn_whyCrash.Content = "🩺  Reading the logs…";
+            try
+            {
+                CrashDiagnosis fresh = await CrashDiagnosisService.DiagnoseAsync(server);
+
+                // Same crash as the one already explained? That one knows more (how often it crashed, run length)
+                CrashDiagnosis shown = !server.IsRunning && latest != null && !string.IsNullOrEmpty(fresh.LogFile) &&
+                                       string.Equals(fresh.LogFile, latest.LogFile, StringComparison.OrdinalIgnoreCase) && fresh.Cause == latest.Cause
+                    ? latest
+                    : fresh;
+                CrashDiagnosisWindow.ShowFor(server, shown);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Couldn't read the logs: {ex.Message}", "Why did it crash?", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                btn_whyCrash.IsEnabled = true;
+                btn_whyCrash.Content = label;
+            }
+        }
+
+        private void btn_backupSettings_Click(object sender, RoutedEventArgs e)
+        {
+            BackupSettingsWindow.ShowSettings();
+            RefreshBackups();
+        }
+
+        private void btn_crashDismiss_Click(object sender, RoutedEventArgs e)
+        {
+            CrashDiagnosisService.Clear(targetServerID);
+            card_crash.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>Labels treat "_" as a keyboard shortcut marker; double it so it shows.</summary>
@@ -702,7 +774,13 @@ namespace ARKServerCreationTool
                 bool gb = total >= 1024L * 1024 * 1024;
                 lbl_backupSize.Text = gb ? (total / 1024d / 1024 / 1024).ToString("0.00") : (total / 1024d / 1024).ToString("0");
                 lbl_backupSizeSub.Text = $"{(gb ? "GB" : "MB")} for {files.Count} backup{(files.Count == 1 ? "" : "s")}";
-                lbl_backupKeep.Text = $"Last {Math.Max(1, config.BackupsToKeep)} per server";
+                lbl_backupKeep.Text = $"Newest {Math.Max(1, config.BackupsToKeep)}" + (config.BackupDailyDays > 0 ? $" + 1 a day for {config.BackupDailyDays} days" : "");
+                lbl_backupTimed.Text = TimedBackupManager.GetStatusText(targetServer);
+                string? second = BackupManager.GetSecondCopyFolder(targetServer);
+                lbl_backupSecond.Text = second ?? "Off";
+                lbl_backupSecond.ToolTip = second;
+                double free = BackupManager.GetFreeSpaceGb(targetServer.GameDirectory);
+                lbl_backupFree.Text = free < 0 ? "–" : $"{free:0} GB" + (free < config.BackupMinFreeGb ? " (low)" : "");
             }
             catch (Exception)
             {
@@ -718,11 +796,19 @@ namespace ARKServerCreationTool
 
         internal static string DescribeReason(string fileName)
         {
-            // Files are named "2026-12-15_03-00-00_reason.zip"
+            // Files are named "2026-12-15_03-00-00_reason.zip" ("-CHECK" = looked wrong when it was made)
+            bool check = fileName.Contains("-CHECK", StringComparison.OrdinalIgnoreCase);
+            string text = DescribeReasonOnly(Regex.Replace(fileName, @"-CHECK", "", RegexOptions.IgnoreCase));
+            return check ? "⚠ Looked wrong when made, check before restoring · " + text : text;
+        }
+
+        private static string DescribeReasonOnly(string fileName)
+        {
             Match match = Regex.Match(Path.GetFileNameWithoutExtension(fileName), @"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_(.+?)(?:-\d+)?$");
             string reason = match.Success ? match.Groups[1].Value.Replace('-', ' ') : fileName;
             return reason.ToLowerInvariant() switch
             {
+                "timed" => "Timed backup",
                 "manual" => "Back up now",
                 "scheduled" or "scheduled restart" or "daily restart" => "Before the daily restart",
                 "update" or "before update" => "Before an update",

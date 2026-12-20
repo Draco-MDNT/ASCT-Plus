@@ -224,6 +224,16 @@
 
   .banner { display: flex; align-items: center; gap: 10px; background: var(--amber-soft); color: var(--text); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; margin-top: 14px; }
   .banner .grow { flex: 1; }
+  .banner.bad { background: var(--red-soft); }
+  .banner b { display: block; }
+  .diag h3 { font-size: 17px; margin: 2px 0 4px; letter-spacing: -.2px; }
+  .diag .meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .diag p { font-size: 14px; line-height: 1.5; margin: 0 0 10px; }
+  .diag ol { margin: 0 0 10px; padding-left: 22px; font-size: 14px; line-height: 1.5; }
+  .diag ol li { margin-bottom: 6px; }
+  .diag .lbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .diag .ev { background: var(--card-2); border-radius: var(--radius-sm); padding: 10px 12px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+  .meta .crash { color: var(--red); font-weight: 600; }
 
   .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .ctl { border: 0; background: var(--card-2); border-radius: var(--radius); padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -375,6 +385,10 @@
   .swatch:active { transform: scale(.92); }
   .setting-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
   .setting-row span { flex: 1; }
+  .setting-row select, .setting-row input[type=text] { width: 170px; border: 0; border-radius: 12px; background: var(--card-2); color: var(--text); font: inherit; padding: 8px 12px; -webkit-appearance: none; appearance: none; text-align: right; }
+  .setting-row.sub { border-top: 0; padding-top: 0; }
+  .setting-head { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 16px 0 4px; }
+  .list-row.check small { color: var(--red); }
   .setting-row input[type=time], .setting-row input[type=number] { width: 140px; text-align: right; border: 0; border-radius: 12px; background: var(--card-2); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; padding: 8px 12px; -webkit-appearance: none; appearance: none; }
   .actions3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .actions3 .btn { padding: 11px 6px; font-size: 14px; }
@@ -522,6 +536,7 @@
       </div>
       <div class="banner hidden" id="dUpdateBanner"><span class="spinner"></span><span class="grow" id="dUpdateText">Updating…</span></div>
       <div class="banner hidden" id="dRestartBanner"><span class="grow" id="dRestartText"></span><button class="btn small ghost" data-action="cancel">Cancel</button></div>
+      <div class="banner hidden" id="dCrashBanner"><span class="grow" id="dCrashText"></span><button class="btn small ghost" id="dCrashWhy">What to do</button></div>
     </div>
 
     <div class="card">
@@ -537,6 +552,11 @@
 
     <div class="card">
       <dl class="kv" id="dInfo"></dl>
+    </div>
+
+    <div class="card" id="diagCard">
+      <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span id="diagTitle">Why did it crash?</span><button class="btn small ghost right" id="diagBtn">Check</button></div>
+      <div id="diagBox"><p class="muted">Reads the server's log and ARK's crash report and explains what went wrong, in plain English.</p></div>
     </div>
 
     <div class="card">
@@ -813,6 +833,7 @@
       state.detailHistory = null;
       renderDetail();
       $('logBox').classList.add('hidden'); $('loadLog').textContent = 'Show';
+      $('diagBox').innerHTML = '<p class="muted">Reads the server\'s log and ARK\'s crash report and explains what went wrong, in plain English.</p>'; $('diagBtn').textContent = 'Check';
       loadPlayers(); loadDetailHistory(); loadMods(); loadSettings(); loadBackups();
       window.scrollTo(0, 0);
     } else if (state.tab === 'activity') {
@@ -942,6 +963,7 @@
       let meta = esc(s.map.replace(/_WP$/, ''));
       if (s.updating) meta = `<span style="color:var(--amber)">${esc(s.updateStep || 'Updating…')}…</span>`;
       else if (s.restarting) meta = `<span style="color:var(--amber)">${esc(s.restartStatus || 'Restarting…')}</span>`;
+      else if (s.crash && s.kind !== 'Online') meta = `<span class="crash">Crashed: ${esc(s.crash.title)}</span>`;
       else if (s.kind === 'Online' && s.stats) meta += ' · ' + esc(s.stats.replace(/^Up /, 'up ').replace(/ · CPU [^·]*/, ''));
       return `
         <div class="server" data-id="${s.id}">
@@ -1009,6 +1031,10 @@
     $('dUpdateText').textContent = `${s.updateStep || 'Updating'}… players can rejoin once it's back online.`;
     $('dRestartBanner').classList.toggle('hidden', !s.restarting || s.updating);
     $('dRestartText').textContent = s.restartStatus || 'Restart in progress…';
+    $('dCrashBanner').classList.toggle('hidden', !s.crash || s.updating || s.restarting);
+    $('dCrashBanner').classList.toggle('bad', !!(s.crash && s.crash.serious));
+    if (s.crash) $('dCrashText').innerHTML = `<b>Crashed ${esc(s.crash.when)}</b>${esc(s.crash.title)}`;
+    $('diagTitle').textContent = s.kind === 'Starting' ? "Why isn't it starting?" : 'Why did it crash?';
 
     const running = s.kind !== 'Stopped';
     const blocked = state.busy || s.busy || s.restarting || s.updating;
@@ -1330,6 +1356,9 @@
       if (id !== state.currentId) return;
       const sw = (key, label) => `<div class="setting-row"><span>${label}</span><label class="switch"><input type="checkbox" data-set="${key}" ${st[key] ? 'checked' : ''}><span></span></label></div>`;
       const time = /^\d{1,2}:\d{2}$/.test(st.restartTime) ? st.restartTime.padStart(5, '0') : '03:00';
+      const pad = (t, fallback) => /^\d{1,2}:\d{2}$/.test(t || '') ? t.padStart(5, '0') : fallback;
+      const isCustom = st.timedBackupMinutes > 0 && !st.backupPresets.some(p => p.minutes === st.timedBackupMinutes);
+      const customText = st.timedBackupMinutes % 60 === 0 ? `${st.timedBackupMinutes / 60}h` : `${st.timedBackupMinutes}m`;
       $('settingsBox').innerHTML =
         `<button class="btn" id="saveSettingsTop" style="width:100%;margin-bottom:8px">Save changes</button>` +
         sw('dailyRestart', 'Restart every day') +
@@ -1341,7 +1370,14 @@
         sw('noBattleye', 'Turn off BattlEye (next start)') +
         sw('noWildBabies', 'Turn off wild baby dinos (next start)') +
         `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
+        `<div class="setting-head">Timed backups (while running)</div>` +
+        `<div class="setting-row"><span>Back up</span><select id="setTimed">${st.backupPresets.map(p => `<option value="${p.minutes}" ${p.minutes === st.timedBackupMinutes ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}<option value="custom" ${isCustom ? 'selected' : ''}>Custom…</option></select></div>` +
+        `<div class="setting-row sub ${isCustom ? '' : 'hidden'}" id="timedCustomRow"><span>Every</span><input type="text" id="setTimedCustom" placeholder="e.g. 45m or 4h" value="${isCustom ? esc(customText) : ''}" autocapitalize="off"></div>` +
+        sw('timedWindow', 'Only between two times') +
+        `<div class="setting-row sub" id="timedWindowRow"><span>From – to</span><input type="time" id="setTimedFrom" value="${esc(pad(st.timedFrom, '08:00'))}" style="width:110px"><input type="time" id="setTimedTo" value="${esc(pad(st.timedTo, '02:00'))}" style="width:110px"></div>` +
+        sw('timedOnlyIfPlayed', 'Skip if nobody played since the last') +
         `<button class="btn" id="saveSettings" style="width:100%;margin-top:8px">Save changes</button>`;
+      $('setTimed').addEventListener('change', () => $('timedCustomRow').classList.toggle('hidden', $('setTimed').value !== 'custom'));
       $('saveSettings').addEventListener('click', saveSettings);
       $('saveSettingsTop').addEventListener('click', saveSettings);
     } catch (e) { $('settingsBox').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
@@ -1349,7 +1385,9 @@
   async function saveSettings() {
     const s = current();
     if (!s) return;
-    const body = { restartTime: $('setTime').value, warningMinutes: Number($('setWarn').value), slots: Number($('setSlots').value) };
+    const body = { restartTime: $('setTime').value, warningMinutes: Number($('setWarn').value), slots: Number($('setSlots').value),
+      timedBackup: $('setTimed').value === 'custom' ? $('setTimedCustom').value.trim() : $('setTimed').value,
+      timedFrom: $('setTimedFrom').value, timedTo: $('setTimedTo').value };
     document.querySelectorAll('[data-set]').forEach(c => body[c.dataset.set] = c.checked);
     const bs = [$('saveSettings'), $('saveSettingsTop')];
     bs.forEach(b => { b.disabled = true; b.innerHTML = '<span class="spinner"></span>'; });
@@ -1401,9 +1439,10 @@
       const r = await api(`/api/servers/${id}/backups`);
       if (id !== state.currentId) return;
       $('backupNote').textContent = r.backups.length ? `· ${r.backups.length}` : '';
-      $('backupList').innerHTML = r.backups.length
-        ? r.backups.slice(0, 8).map(b => `<div class="list-row"><div class="grow">${esc(b.when)}<small>${esc(b.why)}</small></div><span class="muted num">${esc(b.size)}</span></div>`).join('')
-        : '<p class="muted">No backups yet.</p>';
+      const summary = `<p class="muted" style="font-size:13px;margin:0 0 8px">${esc(r.timed)}<br>${esc(r.total)} in all${r.free ? ' · ' + esc(r.free) : ''}${r.secondCopy ? '<br>Second copy: ' + esc(r.secondCopy) : ''}</p>`;
+      $('backupList').innerHTML = summary + (r.backups.length
+        ? r.backups.slice(0, 10).map(b => `<div class="list-row ${b.check ? 'check' : ''}"><div class="grow">${esc(b.when)}<small>${esc(b.why)}</small></div><span class="muted num">${esc(b.size)}</span></div>`).join('')
+        : '<p class="muted">No backups yet.</p>');
     } catch (e) { $('backupList').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
   }
 
@@ -1421,6 +1460,33 @@
     } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   }
   $('loadLog').addEventListener('click', loadLog);
+
+  // ---------- Why did it crash? ----------
+  async function loadDiagnosis(scroll) {
+    const s = current();
+    if (!s) return;
+    const id = s.id;
+    $('diagBtn').disabled = true; $('diagBtn').textContent = 'Checking…';
+    $('diagBox').innerHTML = '<p class="muted"><span class="spinner"></span> Reading the logs…</p>';
+    if (scroll) $('diagCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const d = await api(`/api/servers/${id}/diagnose`);
+      if (id !== state.currentId) return;
+      const list = (items) => items.map(x => `<li>${esc(x)}</li>`).join('');
+      $('diagBox').innerHTML = `<div class="diag">
+          <h3>${esc(d.title)}</h3>
+          <div class="meta">${d.when ? esc(d.when) + ' · ' : ''}How sure: ${esc(d.confidence)}</div>
+          <p>${esc(d.summary)}</p>
+          ${d.steps.length ? `<div class="lbl">What to do</div><ol>${list(d.steps)}</ol>` : ''}
+          ${d.recentChanges.length ? `<div class="lbl">Changed recently</div><ol style="list-style:disc">${list(d.recentChanges)}</ol>` : ''}
+          ${d.evidence.length ? `<div class="lbl">From the logs</div><div class="ev">${d.evidence.map(esc).join('<br>')}</div>` : ''}
+        </div>`;
+      $('diagBtn').textContent = 'Check again';
+    } catch (e) { $('diagBox').innerHTML = `<p class="muted">${esc(e.message)}</p>`; $('diagBtn').textContent = 'Check'; }
+    $('diagBtn').disabled = false;
+  }
+  $('diagBtn').addEventListener('click', () => loadDiagnosis(false));
+  $('dCrashWhy').addEventListener('click', () => loadDiagnosis(true));
 
   // ---------- Activity ----------
   async function loadActivity() {

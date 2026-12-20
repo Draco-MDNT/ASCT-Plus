@@ -101,7 +101,7 @@ namespace ARKServerCreationTool
             ASCTGlobalConfig.Instance.PromptStartAllServersInCluster = chk_PromptStartAllServers.IsChecked.Value;
             if (int.TryParse(txt_backupsToKeep.Text.Trim(), out int backupsToKeep))
             {
-                ASCTGlobalConfig.Instance.BackupsToKeep = Math.Clamp(backupsToKeep, 1, 100);
+                ASCTGlobalConfig.Instance.BackupsToKeep = Math.Clamp(backupsToKeep, 1, 500);
             }
             ASCTGlobalConfig.Instance.CurseForgeApiKey = txt_curseForgeKey.Text.Trim();
 
@@ -207,6 +207,14 @@ namespace ARKServerCreationTool
             }
         }
 
+
+        private void btn_backupSettings_Click(object sender, RoutedEventArgs e)
+        {
+            // Keep the number box in step with the window (both edit BackupsToKeep)
+            if (int.TryParse(txt_backupsToKeep.Text.Trim(), out int keep)) ASCTGlobalConfig.Instance.BackupsToKeep = Math.Clamp(keep, 1, 500);
+            BackupSettingsWindow.ShowSettings();
+            txt_backupsToKeep.Text = ASCTGlobalConfig.Instance.BackupsToKeep.ToString();
+        }
 
         private void btn_gameDirBrowse_Click(object sender, RoutedEventArgs e)
         {
