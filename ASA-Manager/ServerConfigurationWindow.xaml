@@ -49,7 +49,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Install folder" Style="{StaticResource FormLabel}"/>
                                 <Grid Grid.Column="1">
-                                    <TextBox x:Name="txt_gameDir" Height="32" Margin="0,0,96,0" TextChanged="TextChanged"/>
+                                    <TextBox x:Name="txt_gameDir" Height="32" Margin="0,0,96,0" TextChanged="TextChanged" PreviewTextInput="Txt_gameDir_OnPreviewTextInput" PreviewGotKeyboardFocus="Txt_gameDir_OnPreviewGotKeyboardFocus"/>
                                     <Button x:Name="btn_browse" Content="Browse..." Width="88" Height="32" HorizontalAlignment="Right" Click="btn_browse_Click"/>
                                 </Grid>
                             </Grid>

@@ -29,7 +29,7 @@ namespace ARKServerCreationTool
 
         ASCTGlobalConfig config = ASCTGlobalConfig.Instance;
 
-
+        public bool MatchDirectoryToName = true;
         bool windowReady = false;
         /// <summary>True when this is shown as the Configure tab on a server's page instead of its own window.
         /// Mods (the Mods tab) and BattlEye (Game Settings) are managed on their own tabs there, so they're hidden here.</summary>
@@ -857,6 +857,11 @@ namespace ARKServerCreationTool
                 return;
             }
 
+            if (Path.GetFileName(txt_gameDir.Text) != txt_serverName.Text && !Directory.Exists(txt_gameDir.Text) && MatchDirectoryToName)
+            {
+                string foldername = SanitizeFolderName(txt_serverName.Text);
+                txt_gameDir.Text = Path.Combine(config.ServersInstallationPath , foldername);
+            }
             serv.Name = txt_serverName.Text;
             serv.GameDirectory = txt_gameDir.Text;
             serv.ClusterKey = cmbo_clusterKey.Visibility == Visibility.Visible ? (string)cmbo_clusterKey.SelectedItem : txt_newClusterID.Text.Trim();
@@ -1122,6 +1127,22 @@ namespace ARKServerCreationTool
         {
             txt_multiHomeIPaddress.IsEnabled = chk_useMultiHome.IsChecked.Value;
             UpdateCommandLineBox();
+        }
+        private void Txt_gameDir_OnPreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            string safename = SanitizeFolderName(e.Text);
+            if (safename != e.Text)
+                e.Handled = true;
+        }
+        private string SanitizeFolderName(string name)
+        {
+            foreach (char c in Path.GetInvalidFileNameChars())
+                name = name.Replace(c.ToString(), "");
+            return name.Trim();
+        }
+        private void Txt_gameDir_OnPreviewGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            MatchDirectoryToName = false;
         }
     }
 }
