@@ -281,26 +281,8 @@ namespace ARKServerCreationTool
                         StartedAt = DateTime.Now;
                     }
 
-                    if (ASCTGlobalConfig.Instance.AutomaticallyCreateFirewallRule && !FirewallManager.Instance.Rules.Any(r => r.IsEnable && r.Direction ==  FirewallDirection.Inbound && r.Action == FirewallAction.Allow && r.ApplicationName != null && r.ApplicationName.Equals(targetServer.EXEPath, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        try
-                        {
-                            var rule = FirewallManager.Instance.CreateApplicationRule(
-                                @"Rule for ARK SA (Created by ASCT)",
-                                FirewallAction.Allow,
-                                targetServer.EXEPath
-                            );
-                            rule.Direction = FirewallDirection.Inbound;
-                            FirewallManager.Instance.Rules.Add(rule);
-
-                            ActivityLog.Write(targetServer.Name, "Added a Windows Firewall rule so players can connect.");
-                        }
-                        catch (Exception ex)
-                        {
-                            ActivityLog.Write(targetServer.Name, $"WARNING: Couldn't add the Windows Firewall rule ({ex.Message}). Players outside this PC may not be able to connect.");
-                            TrayIcon.Notify(targetServer.Name, "Couldn't add the Windows Firewall rule. Players may not be able to connect.", NotifyKind.Warning);
-                        }
-                    }
+                    // Let players through Windows Firewall (all network types; turns off Windows' block rules for it)
+                    ServerFirewall.Ensure(targetServer);
                 }
 
                 return success;

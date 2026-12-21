@@ -757,6 +757,7 @@ namespace ARKServerCreationTool
             string previousLaunchArgs = targetServer.LaunchArguments;
             bool liveRatesWereOn = targetServer.DynamicConfigEnabled;
             string previousLiveRates = DynamicConfigServer.BuildIni(targetServer);
+            string previousGameDirectory = targetServer.GameDirectory;
 
             UpdateServerObject(ref targetServer);
 
@@ -782,6 +783,12 @@ namespace ARKServerCreationTool
 
             config.Save();
             DiscordBot.RefreshCommands(); // keep the bot's server list in sync
+
+            // Moved to another folder: its firewall rule has to follow the new ArkAscendedServer.exe
+            if (!newServer && !string.Equals(previousGameDirectory, targetServer.GameDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                ServerFirewall.FolderChanged(targetServer, previousGameDirectory);
+            }
 
             // Live rates: make sure ASCT is serving them, and push changed rates to a running server straight away
             if (targetServer.DynamicConfigEnabled)
