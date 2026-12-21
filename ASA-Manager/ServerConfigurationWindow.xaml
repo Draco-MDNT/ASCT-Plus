@@ -40,7 +40,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Server name" Style="{StaticResource FormLabel}"/>
                                 <StackPanel Grid.Column="1">
-                                    <TextBox x:Name="txt_serverName" Height="32" TextChanged="TextChanged" ToolTip="Just a name used to identify the server within the tool"/>
+                                    <TextBox x:Name="txt_serverName" Height="32" TextChanged="txt_serverName_TextChanged" ToolTip="Just a name used to identify the server within the tool"/>
                                     <TextBlock Text="Only used inside ASCT. The name players see is in Game Settings." Style="{StaticResource FormHint}"/>
                                 </StackPanel>
                             </Grid>
@@ -48,10 +48,14 @@
                             <Grid Style="{StaticResource Row}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Install folder" Style="{StaticResource FormLabel}"/>
-                                <Grid Grid.Column="1">
-                                    <TextBox x:Name="txt_gameDir" Height="32" Margin="0,0,96,0" TextChanged="TextChanged" PreviewTextInput="Txt_gameDir_OnPreviewTextInput" PreviewGotKeyboardFocus="Txt_gameDir_OnPreviewGotKeyboardFocus"/>
-                                    <Button x:Name="btn_browse" Content="Browse..." Width="88" Height="32" HorizontalAlignment="Right" Click="btn_browse_Click"/>
-                                </Grid>
+                                <StackPanel Grid.Column="1">
+                                    <Grid>
+                                        <TextBox x:Name="txt_gameDir" Height="32" Margin="0,0,96,0" TextChanged="txt_gameDir_TextChanged"/>
+                                        <Button x:Name="btn_browse" Content="Browse..." Width="88" Height="32" HorizontalAlignment="Right" Click="btn_browse_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lbl_invalidGameDir" Text="" Foreground="{DynamicResource DangerBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="lbl_gameDirFollows" Text="Follows the server name until the server is installed or you edit it." Style="{StaticResource FormHint}" Visibility="Collapsed"/>
+                                </StackPanel>
                             </Grid>
 
                             <Grid Style="{StaticResource Row}">

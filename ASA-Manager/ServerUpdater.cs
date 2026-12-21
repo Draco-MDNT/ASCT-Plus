@@ -18,6 +18,13 @@ namespace ARKServerCreationTool
             var config = ASCTGlobalConfig.Instance;
             string depotDownloaderExePath = Path.Combine(config.depotDownloaderFolder, config.depotDownloaderExe);
 
+            // A folder Windows can't create (e.g. a "*" from the server name) would make DepotDownloader fail
+            if (!Directory.Exists(server.GameDirectory) && PathSafety.CheckFolderPath(server.GameDirectory) is string pathProblem)
+            {
+                log($"ERROR: Can't install \"{server.Name}\": {pathProblem} Change the install folder in Configure, then try again.");
+                return -1;
+            }
+
             if (!File.Exists(depotDownloaderExePath))
             {
                 await DownloadDepotDownloaderAsync(log);

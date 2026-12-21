@@ -255,6 +255,14 @@ namespace ARKServerCreationTool
 
             WriteToUpdateOutput($"Updating: \"{targetServer.Name}\" in {targetServer.GameDirectory} ");
 
+            // A folder Windows can't create (e.g. a "*" from the server name) would make DepotDownloader fail
+            if (!Directory.Exists(targetServer.GameDirectory) && PathSafety.CheckFolderPath(targetServer.GameDirectory) is string pathProblem)
+            {
+                WriteToUpdateOutput($"ERROR: Can't install this server: {pathProblem} Change the install folder in Configure, then try again.");
+                ActivityLog.Write(targetServer.Name, $"ERROR: Can't install: {pathProblem}");
+                return -1;
+            }
+
             bool serverWasRunning = targetServer.IsRunning;
 
             int serverLockId = targetServer.ProcessManager.LockServer("Update in progress");

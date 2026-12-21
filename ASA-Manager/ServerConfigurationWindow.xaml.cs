@@ -29,7 +29,7 @@ namespace ARKServerCreationTool
 
         ASCTGlobalConfig config = ASCTGlobalConfig.Instance;
 
-        public bool MatchDirectoryToName = true;
+
         bool windowReady = false;
         /// <summary>True when this is shown as the Configure tab on a server's page instead of its own window.
         /// Mods (the Mods tab) and BattlEye (Game Settings) are managed on their own tabs there, so they're hidden here.</summary>
@@ -49,7 +49,7 @@ namespace ARKServerCreationTool
             {
                 newServer = true;
                 targetServer = new ASCTServerConfig(config.NextAvailableID(), config.NextAvailablePort());
-                targetServer.GameDirectory = Path.Combine(config.ServersInstallationPath, targetServer.Name);
+                targetServer.GameDirectory = Path.Combine(config.ServersInstallationPath, PathSafety.SafeFolderName(targetServer.Name, $"ASA Server {targetServer.ID}"));
             }
             else
             {
@@ -60,6 +60,12 @@ namespace ARKServerCreationTool
 
             txt_serverName.Text = targetServer.Name;
             txt_gameDir.Text = targetServer.GameDirectory;
+
+            // The folder follows the name while nothing is installed in it yet and it's still the name's folder
+            gameDirFollowsName = !Directory.Exists(targetServer.GameDirectory) &&
+                                 string.Equals(targetServer.GameDirectory, FolderForName(targetServer.Name), StringComparison.OrdinalIgnoreCase);
+            lbl_gameDirFollows.Visibility = gameDirFollowsName ? Visibility.Visible : Visibility.Collapsed;
+            ShowGameDirProblem();
             chkbx_overrideCommandline.IsChecked = targetServer.useCustomLaunchArgs;
             txt_commandLine.IsEnabled = targetServer.useCustomLaunchArgs;
             txt_commandLine.Text = targetServer.LaunchArguments;
@@ -692,6 +698,19 @@ namespace ARKServerCreationTool
                 return;
             }
 
+            // A folder Windows can't create (e.g. "*" in the name) makes installing the server fail.
+            // Only checked when it's new, changed or not there yet, so an existing server that works is never blocked.
+            txt_gameDir.Text = txt_gameDir.Text.Trim();
+            if (newServer || !string.Equals(txt_gameDir.Text, targetServer.GameDirectory, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(txt_gameDir.Text))
+            {
+                string? pathProblem = PathSafety.CheckFolderPath(txt_gameDir.Text);
+                if (pathProblem != null)
+                {
+                    MessageBox.Show(pathProblem, "Install folder");
+                    return;
+                }
+            }
+
             if (config.Servers.Any(s => s.ID != targetServer.ID && s.GameDirectory.Equals(txt_gameDir.Text, StringComparison.OrdinalIgnoreCase)))
             {
                 MessageBox.Show("Another server is already using this directory. ASCT does not support this.");
@@ -857,11 +876,6 @@ namespace ARKServerCreationTool
                 return;
             }
 
-            if (Path.GetFileName(txt_gameDir.Text) != txt_serverName.Text && !Directory.Exists(txt_gameDir.Text) && MatchDirectoryToName)
-            {
-                string foldername = SanitizeFolderName(txt_serverName.Text);
-                txt_gameDir.Text = Path.Combine(config.ServersInstallationPath , foldername);
-            }
             serv.Name = txt_serverName.Text;
             serv.GameDirectory = txt_gameDir.Text;
             serv.ClusterKey = cmbo_clusterKey.Visibility == Visibility.Visible ? (string)cmbo_clusterKey.SelectedItem : txt_newClusterID.Text.Trim();
@@ -990,6 +1004,51 @@ namespace ARKServerCreationTool
             UpdateCommandLineBox();
         }
 
+        // ---------------- Install folder follows the server name ----------------
+
+        private bool gameDirFollowsName;
+        private bool settingGameDirFromName;
+
+        /// <summary>The folder a server with this name gets: the same parent folder as now, named after the server.</summary>
+        private string FolderForName(string name)
+        {
+            string parent = Path.GetDirectoryName(targetServer.GameDirectory) is string p && p.Length > 0 ? p : config.ServersInstallationPath;
+            return Path.Combine(parent, PathSafety.SafeFolderName(name, $"ASA Server {targetServer.ID}"));
+        }
+
+        private void txt_serverName_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (gameDirFollowsName && txt_gameDir != null)
+            {
+                settingGameDirFromName = true;
+                try { txt_gameDir.Text = FolderForName(txt_serverName.Text); }
+                finally { settingGameDirFromName = false; }
+            }
+            UpdateCommandLineBox();
+        }
+
+        private void txt_gameDir_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Typing in the folder box yourself stops it following the name (until Configure is opened again)
+            if (!settingGameDirFromName && gameDirFollowsName && txt_gameDir.IsKeyboardFocusWithin)
+            {
+                gameDirFollowsName = false;
+                lbl_gameDirFollows.Visibility = Visibility.Collapsed;
+            }
+            ShowGameDirProblem();
+            UpdateCommandLineBox();
+        }
+
+        private void ShowGameDirProblem()
+        {
+            if (lbl_invalidGameDir == null || txt_gameDir == null || targetServer == null) return;
+            string path = txt_gameDir.Text.Trim();
+            bool check = newServer || !string.Equals(path, targetServer.GameDirectory, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(path);
+            string? problem = check ? PathSafety.CheckFolderPath(path) : null;
+            lbl_invalidGameDir.Text = problem ?? string.Empty;
+            lbl_invalidGameDir.Visibility = problem == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void comboSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateCommandLineBox();
@@ -1041,6 +1100,8 @@ namespace ARKServerCreationTool
 
                 if (result == System.Windows.Forms.DialogResult.OK)
                 {
+                    gameDirFollowsName = false;
+                    lbl_gameDirFollows.Visibility = Visibility.Collapsed;
                     txt_gameDir.Text = dialog.SelectedPath;
                 }
             }
@@ -1127,22 +1188,6 @@ namespace ARKServerCreationTool
         {
             txt_multiHomeIPaddress.IsEnabled = chk_useMultiHome.IsChecked.Value;
             UpdateCommandLineBox();
-        }
-        private void Txt_gameDir_OnPreviewTextInput(object sender, TextCompositionEventArgs e)
-        {
-            string safename = SanitizeFolderName(e.Text);
-            if (safename != e.Text)
-                e.Handled = true;
-        }
-        private string SanitizeFolderName(string name)
-        {
-            foreach (char c in Path.GetInvalidFileNameChars())
-                name = name.Replace(c.ToString(), "");
-            return name.Trim();
-        }
-        private void Txt_gameDir_OnPreviewGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-        {
-            MatchDirectoryToName = false;
         }
     }
 }

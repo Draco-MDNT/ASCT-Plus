@@ -3,6 +3,19 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [Unreleased]
+
+### Fixed
+- **Installing a server could fail if its folder name had a character Windows doesn't allow** (`* ? : | " < >`),
+  e.g. from a server named `**ASA Server 0`: Windows couldn't create the folder and DepotDownloader failed. The install
+  folder for a new server is now made from a cleaned-up version of the name, Configure shows a warning under the
+  folder and won't save one Windows can't create, and the updater stops with a clear message instead of failing.
+  Existing servers that work are never blocked. Thanks to Elite master for finding it.
+
+### Added
+- **The install folder follows the server name** while you set up a new server (or one that isn't installed yet).
+  Typing in the folder box or using Browse… stops it following. Thanks to Elite master for the idea.
+
 ## [0.9.5] - 2026-12-19
 
 ### Added
