@@ -3,18 +3,25 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [Unreleased]
+## [0.9.6] - 2026-12-21
 
 ### Fixed
+- **Players couldn't connect after moving a server to another folder, or to a new server** (thanks Ziva for the
+  report). The firewall rule ASCT+ made only covered the network type active at the time (often Private, not
+  Public), and it was skipped when Windows had already made its own rule from the "Allow access?" pop-up, which is
+  often a **block** rule for Public that beats any allow rule. Now each server gets its own rule
+  (*ARK SA - name (ASCT+)*) for Private, Public and Domain networks, Windows' block rules for that server's
+  `ArkAscendedServer.exe` are turned off (and logged in Activity), the rule follows the server when its install folder
+  changes in Configure, and ASCT+'s rules for an exe that no longer exists are cleaned up.
 - **Installing a server could fail if its folder name had a character Windows doesn't allow** (`* ? : | " < >`),
-  e.g. from a server named `**ASA Server 0`: Windows couldn't create the folder and DepotDownloader failed. The install
-  folder for a new server is now made from a cleaned-up version of the name, Configure shows a warning under the
-  folder and won't save one Windows can't create, and the updater stops with a clear message instead of failing.
-  Existing servers that work are never blocked. Thanks to Elite master for finding it.
+  e.g. from a server named `**ASA Server 0`: Windows couldn't create the folder and DepotDownloader failed. The
+  install folder is now made from a cleaned-up version of the name, Configure shows a warning under the folder and
+  won't save one Windows can't create, and the Updater and daily update stop with a clear message instead. Existing
+  servers that work are never blocked. Thanks to Elite master for finding it and for the pull request (#1).
 
 ### Added
-- **The install folder follows the server name** while you set up a new server (or one that isn't installed yet).
-  Typing in the folder box or using Browse… stops it following. Thanks to Elite master for the idea.
+- **The install folder follows the server name** while you set up a new server (or one that isn't installed yet), as
+  you type. Typing in the folder box or using Browse… stops it following. Idea and first version by Elite master (#1).
 
 ## [0.9.5] - 2026-12-19
 

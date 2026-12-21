@@ -86,7 +86,7 @@ The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** i
 | **Install folder** | Where new servers are installed (default: `InstalledServers` next to ASCT+). Each server gets its own sub-folder |
 | **Cluster data folder** | Shared folder for character and dino transfers between servers in a cluster |
 | **Default port / Port increment** | The first server gets the default game port (7777); each new server gets the next free port, this many higher |
-| **Automatically create firewall rules** | Opens each server's ports in Windows Firewall when it starts |
+| **Automatically create firewall rules** | Lets players through Windows Firewall when a server starts: one rule per server (*ARK SA - name (ASCT+)*) for Private, Public and Domain networks, and turns off Windows' own block rules for that server |
 | **Allow servers to start when ASCT opens** | Master switch for each server's own "Start with ASCT" setting |
 | **Prompt start all servers in cluster** | When you start one server of a cluster, asks whether to start the rest |
 | **Backups to keep** | How many saved-game backups to keep per server (default 15); older ones are deleted automatically. **Backup settings…** has the rest: one a day kept for 7 days, the free-space limit, and a second copy on another drive |
@@ -108,7 +108,9 @@ Click **Save** when you're done.
 2. Fill in the basics:
    - **Server name**: only used inside ASCT+. The name players see is set in Game Settings.
    - **Map**: pick an official map. Use **Check for maps** if a new map came out (see [section 11](#11-new-official-maps)).
-   - **Install folder**, **Cluster** (optional), **Game port**.
+   - **Install folder**, **Cluster** (optional), **Game port**. The install folder follows the server name as you
+     type it (until you edit the folder yourself). Folder names can't contain `* ? : | " < >`: Configure warns you
+     and won't save one Windows can't create.
 3. Click **Save**. The **Updater** opens with the new server selected.
 4. Click **Update Selected Servers**. The first time, ASCT+ offers to download **DepotDownloader**
    (the tool that downloads server files from Steam). Click **Yes**.
@@ -426,7 +428,13 @@ the cluster data folder from Settings. Choose a unique ID; don't reuse one from 
 - **Over the internet**: on your router, forward each server's **game port, UDP**, to your PC.
   Each server has its own port (7777, 7787, 7797... by default).
 - **Only forward game ports.** Never forward RCON ports, the phone app port (8080), or Remote Desktop.
-- ASCT+ creates the Windows Firewall rules for you if that setting is on.
+- ASCT+ creates the Windows Firewall rules for you if that setting is on: each time a server starts it checks
+  there's an allow rule for that server's `ArkAscendedServer.exe` on **Private, Public and Domain** networks.
+- When a new `ArkAscendedServer.exe` first runs, Windows may show an *Allow access?* pop-up. If it's closed, Windows
+  adds **block** rules for it, which beat any allow rule. ASCT+ turns those off (and says so in Activity).
+- **Moving a server to another folder**: stop it, move the folder, change **Install folder** in Configure and save.
+  ASCT+ moves the firewall rule to the new location and removes its rules for old locations. Where the ASCT+ app
+  itself lives doesn't matter.
 - Some internet providers use CGNAT, which blocks port forwarding. Ask your provider for a public IP, or
   rent a server/VPS instead.
 
@@ -615,7 +623,9 @@ says what to do. Or open its **Log** tab. Common causes:
 - After an ARK update: run the Updater with **Validate game files**.
 
 **Players can't see or join the server.** Check the game port is forwarded as **UDP** to the right PC,
-the firewall rule exists, the server says *Online*, and the client game is on the same version. In the
+the server says *Online*, and the client game is on the same version. In Windows Defender Firewall → Advanced
+settings → Inbound Rules there should be an enabled **ARK SA - server name (ASCT+)** rule and no red (block) rule for
+that server's `ArkAscendedServer.exe`; restarting the server from ASCT+ fixes both. In the
 browser, players need *Unofficial* and *Show player servers*.
 
 **ASCT+ shows no players (or "Can't read the player list") while people are on the server.** Another program on
