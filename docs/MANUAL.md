@@ -192,6 +192,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 | **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
 | **Rates** | XP, taming, harvesting, resource respawn, difficulty, day/night, hunger and thirst |
 | **Breeding** | Mating interval and speed, egg hatching, baby growth, imprinting |
+| **Dragontopia** | Only shown when the server's map is Dragontopia: how often the Elemental Island shuts down (1 = every 3 in-game days, 0.5 = every 6) and how long each shutdown lasts. 0 for *how often* keeps it always shut down (safe); 0 for *how long* keeps it always charged (dangerous) |
 
 - **Search** box at the top: type part of a setting's name (for example *taming*, *xp* or *password*) to show only
   matching settings.

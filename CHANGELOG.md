@@ -3,6 +3,13 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [Unreleased]
+
+### Added
+- **Dragontopia settings in Game Settings**: how often the Elemental Island shuts down and how long each shutdown lasts
+  (`ElementalIslandShutdownFrequencyMultiplier` and `ElementalIslandShutdownDurationMultiplier`, new in ARK v103.5).
+  The group only shows on servers whose map is Dragontopia.
+
 ## [0.9.6] - 2026-12-21
 
 ### Fixed

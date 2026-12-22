@@ -174,6 +174,25 @@ namespace ARKServerCreationTool
             }),
         };
 
+        /// <summary>Settings that only do something on one map. Shown only on servers running that map.</summary>
+        private static readonly (string map, string title, SettingDef[] settings)[] MapGroups =
+        {
+            ("Dragontopia_WP", "Dragontopia", new[]
+            {
+                GUS("ElementalIslandShutdownFrequencyMultiplier", "Elemental Island: how often it shuts down", 0, 5, "1",
+                    "Higher = shuts down more often. 1 = every 3 in-game days, 0.5 = every 6 days, 2 = every day and a half. 0 = always shut down (safe)."),
+                GUS("ElementalIslandShutdownDurationMultiplier", "Elemental Island: how long shutdowns last", 0, 10, "1",
+                    "Higher = each shutdown (the safe time) lasts longer. 2 = twice as long. 0 = never shuts down, always charged and dangerous."),
+            }),
+        };
+
+        private static IEnumerable<(string title, SettingDef[] settings)> GroupsFor(string? map) =>
+            MapGroups.Where(g => string.Equals(g.map, map?.Trim(), StringComparison.OrdinalIgnoreCase))
+                     .Select(g => (g.title, g.settings))
+                     .Concat(Groups);
+
+        private string? builtForMap;   // the map this page was built for, to rebuild when it changes in Configure
+
         private readonly int serverID;
         private readonly List<SettingRow> rows = new List<SettingRow>();
         private IniFile gus = null!;
@@ -210,6 +229,7 @@ namespace ARKServerCreationTool
                 if (HasUnsavedChanges) banner_changed.Visibility = Visibility.Visible;
                 else LoadAndBuild();
             }
+            else if (builtForMap != Server.Map && !HasUnsavedChanges) LoadAndBuild();   // map-only settings come and go with the map
         }
 
         private async void btn_copyFrom_Click(object sender, RoutedEventArgs e)
@@ -368,7 +388,8 @@ namespace ARKServerCreationTool
             cards.Clear();
             panel_settings.Children.Clear();
 
-            foreach (var (title, settings) in Groups)
+            builtForMap = Server.Map;
+            foreach (var (title, settings) in GroupsFor(builtForMap))
             {
                 var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 12) };
                 var stack = new StackPanel();
