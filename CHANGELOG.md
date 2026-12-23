@@ -24,6 +24,7 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
   servers. They save as you change them.
 - **Status colours follow your theme**: online, up to date and the memory bar use your accent colour instead of green. Yellow now
   means a server crashed, something went wrong or an update is available, also in the tray icon and the phone app.
+- **GitHub Actions workflows removed**: releases are built and uploaded by hand.
 - **Drop-downs, sliders and the help topics** use the app's colours, so they're no longer white in dark mode.
 - **Manual and Need help?** rewritten for the new layout, with new pictures and a list of where everything moved.
 - **Game Settings uses the whole page**: only a slim bar with search, **Files** and **Save** stays at the top, and everything

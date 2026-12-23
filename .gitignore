@@ -390,5 +390,3 @@ ASCT-test-build/
 build-test-log.txt
 TEST-NOTES.txt
 
-# Written by .github/release-info.sh
-release-notes.md

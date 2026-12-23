@@ -88,7 +88,6 @@ Install the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), then
 | `BUILD.bat` | Builds into `ASCT-build\` |
 | `INSTALL.bat` | Copies that build into an existing ASCT+ folder you choose (keeps settings, servers and logs; makes a backup first) |
 | `MAKE-RELEASE.bat` | Builds and zips `ASCTPlus.zip` for a GitHub release (maintainers) |
-| **Actions → Release → Run workflow** (on GitHub) | Builds and publishes a release without a PC (maintainers) |
 
 Or open `ARK Server Creation Tool.sln` in Visual Studio 2022.
 
