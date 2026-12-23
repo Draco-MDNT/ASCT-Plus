@@ -405,6 +405,22 @@
   .editor textarea { flex: 1; width: 100%; resize: none; border: 0; border-radius: var(--radius-sm); background: var(--card); color: var(--text);
     padding: 12px; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
   .editor .note { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
+  .gs-tools { margin-bottom: 10px; }
+  .gs-tools input { width: 100%; }
+  .gs-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .gs-row { padding: 12px 0; border-top: 1px solid var(--line); }
+  .card-title + .gs-row { border-top: 0; padding-top: 0; }
+  .gs-line { display: flex; align-items: center; gap: 12px; }
+  .gs-line > span:first-child { flex: 1; min-width: 0; font-size: 15px; }
+  .gs-row.changed .gs-line > span:first-child::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: middle; }
+  .gs-row small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 5px; }
+  .gs-row .wide { width: 100%; margin-top: 8px; border-radius: 12px; }
+  .gs-row .seg { margin-top: 8px; }
+  .gs-num { display: flex; align-items: center; gap: 6px; flex: none; }
+  .gs-num button { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card-2); font-size: 20px; line-height: 1; }
+  .gs-num button:active { background: var(--card-3); }
+  .gs-num input { width: 82px; text-align: center; border-radius: 12px; padding: 8px 6px; }
+  .gs-num input.bad { border-color: var(--red); }
   .preview { display: flex; align-items: center; gap: 12px; background: var(--card-2); border-radius: 18px; padding: 12px 14px; margin-top: 14px; }
   .preview .bars { display: flex; align-items: flex-end; gap: 3px; height: 34px; flex: 1; }
   .preview .bars i { flex: 1; border-radius: 3px; background: var(--accent-bar); transition: background-color .3s; }
@@ -609,11 +625,13 @@
 
     <div class="card">
       <div class="card-title"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg></span>Game settings</div>
+      <button class="btn" id="gsOpen" style="width:100%;margin-bottom:8px">Change game settings</button>
+      <p class="muted" style="font-size:12px;margin:0 0 14px">PvP or PvE, rates, breeding, taming, building and more, the same as on the PC.</p>
       <div class="two-btn">
         <button class="btn ghost" data-ini="gus">GameUserSettings.ini</button>
         <button class="btn ghost" data-ini="game">Game.ini</button>
       </div>
-      <p class="muted" style="font-size:12px;margin:10px 0 0">Passwords stay hidden and unchanged. A copy of the old file is kept on the PC.</p>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">These open the whole file, for settings that aren't in the list. Passwords stay hidden and unchanged. A copy of the old file is kept on the PC.</p>
     </div>
 
     <div class="card">
@@ -677,6 +695,17 @@
   </header>
   <div class="note" id="editorNote"></div>
   <textarea id="editorText" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+</div>
+
+<div class="editor" id="gs" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+  <header>
+    <button class="btn ghost small" id="gsCancel">Close</button>
+    <b id="gsTitle">Game settings</b>
+    <button class="btn small" id="gsSave" disabled>Save</button>
+  </header>
+  <div class="note" id="gsNote"></div>
+  <div class="gs-tools"><input type="search" id="gsSearch" placeholder="Search, e.g. taming or PvP" autocomplete="off" autocapitalize="off" aria-label="Search settings"></div>
+  <div class="gs-list" id="gsList"></div>
 </div>
 
 <div id="toast"></div>
@@ -812,6 +841,7 @@
     state.currentId = newId;
     const detail = newId !== null;
     if ($('editor').classList.contains('open')) closeEditor();
+    if ($('gs').classList.contains('open')) closeGs();
 
     $('listHeader').classList.toggle('hidden', detail);
     $('detailHeader').classList.toggle('hidden', !detail);
@@ -841,6 +871,9 @@
     }
   }
   window.addEventListener('hashchange', () => {
+    if (gs && Object.keys(gsChanges()).length && !location.hash.startsWith('#server-' + gs.id)) {
+      if (!confirm('You have unsaved game settings. Leave without saving?')) { history.forward(); return; }
+    }
     if (state.modsDirty && !location.hash.startsWith('#server-' + state.currentId)) {
       if (!confirm('You have unsaved mod changes. Leave without saving?')) { history.forward(); return; }
     }
@@ -1399,7 +1432,132 @@
     finally { bs.forEach(b => { b.disabled = false; b.textContent = 'Save changes'; }); }
   }
 
-  // ---------- Game settings editor ----------
+  // ---------- Game settings (the same list as on the PC) ----------
+  let gs = null;   // { id, running, defs: { key: {def, value} } }
+  const gsNumber = t => { const v = String(t).trim().replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(v) ? Number(v) : NaN; };
+  const gsFormat = n => String(Math.round(n * 1e6) / 1e6);
+  const gsStep = d => { const r = d.max - d.min; return r >= 1000 ? 100 : r > 20 ? 1 : r > 5 ? 0.5 : 0.1; };
+  function gsChanges() {
+    const out = {};
+    if (!gs) return out;
+    for (const [key, x] of Object.entries(gs.defs)) {
+      const same = x.def.kind === 'number' ? gsNumber(x.value) === gsNumber(x.def.value) : x.value.trim() === x.def.value.trim();
+      if (!same) out[key] = x.def.kind === 'number' ? x.value.trim().replace(',', '.') : x.value;
+    }
+    return out;
+  }
+  function gsRow(d) {
+    const label = `<span>${esc(d.label)}</span>`;
+    const help = `<small>${esc(d.help)}${d.kind === 'number' ? ` Normal: ${esc(d.normal)}.` : ''}</small>`;
+    let body;
+    if (d.kind === 'toggle') body = `<div class="gs-line">${label}<label class="switch"><input type="checkbox" ${d.value === 'True' ? 'checked' : ''} aria-label="${esc(d.label)}"><span></span></label></div>${help}`;
+    else if (d.kind === 'choice') body = `<div class="gs-line">${label}</div><div class="seg">${[['False', d.off], ['True', d.on]].map(([v, t]) => `<button type="button" data-v="${v}" class="${d.value === v ? 'on' : ''}">${esc(t.split(' - ')[0])}</button>`).join('')}</div>${help}`;
+    else if (d.kind === 'number') body = `<div class="gs-line">${label}<div class="gs-num"><button type="button" data-step="-1" aria-label="Less">−</button><input type="text" inputmode="decimal" value="${esc(d.value)}" autocomplete="off" aria-label="${esc(d.label)}"><button type="button" data-step="1" aria-label="More">+</button></div></div>${help}`;
+    else body = `<div class="gs-line">${label}</div><input class="wide" type="${d.kind === 'password' ? 'password' : 'text'}" value="${esc(d.value)}" placeholder="${d.kind === 'password' ? (d.isSet ? 'Set. Leave blank to keep it' : 'No password') : ''}" autocomplete="${d.kind === 'password' ? 'new-password' : 'off'}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(d.label)}">${d.kind === 'password' ? `<small>${d.key === 'ServerPassword' ? 'Players need this to join.' : 'For admin commands in game.'} Type a new one to change it${d.key === 'ServerPassword' ? '. To remove it, use ASCT+ on the PC' : ''}.</small>` : help}`;
+    return `<div class="gs-row" data-key="${esc(d.key)}">${body}</div>`;
+  }
+  function gsUpdate(row) {
+    const changes = gsChanges();
+    if (row) row.classList.toggle('changed', row.dataset.key in changes);
+    const n = Object.keys(changes).length;
+    $('gsSave').disabled = n === 0;
+    $('gsSave').textContent = n ? `Save (${n})` : 'Save';
+  }
+  function gsFilter() {
+    const words = $('gsSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let any = false;
+    $('gsList').querySelectorAll('.card').forEach(card => {
+      const title = card.dataset.title.toLowerCase();
+      let shown = 0;
+      card.querySelectorAll('.gs-row').forEach(row => {
+        const d = gs.defs[row.dataset.key].def, hay = `${title} ${d.label} ${d.key} ${d.help}`.toLowerCase();
+        const ok = words.every(w => hay.includes(w));
+        row.classList.toggle('hidden', !ok); if (ok) shown++;
+      });
+      card.classList.toggle('hidden', !shown); any = any || shown > 0;
+    });
+    $('gsNone').classList.toggle('hidden', any);
+  }
+  $('gsOpen').addEventListener('click', async () => {
+    const s = current();
+    if (!s) return;
+    const b = $('gsOpen');
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      const r = await api(`/api/servers/${s.id}/gamesettings`);
+      if (s.id !== state.currentId) return;
+      gs = { id: s.id, name: s.name, running: r.running, defs: {} };
+      r.groups.forEach(g => g.settings.forEach(d => gs.defs[d.key] = { def: d, value: d.value }));
+      $('gsTitle').textContent = s.name;
+      $('gsNote').textContent = r.running
+        ? 'The server is running: saving will save the world, then restart it with the new settings.'
+        : 'Used the next time the server starts.';
+      $('gsList').innerHTML = r.groups.map(g => `<div class="card" data-title="${esc(g.title)}"><div class="card-title">${esc(g.title)}</div>${g.settings.map(gsRow).join('')}</div>`).join('') +
+        '<p class="muted hidden" id="gsNone" style="text-align:center;padding:20px">Nothing matches. Settings that aren\'t here can be changed in the .ini files.</p>';
+      $('gsSearch').value = '';
+      gsUpdate();
+      $('gs').classList.add('open');
+      $('gsList').scrollTop = 0;
+    } catch (e) { toast(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'Change game settings'; }
+  });
+  function closeGs() { $('gs').classList.remove('open'); gs = null; }
+  $('gsCancel').addEventListener('click', () => {
+    if (Object.keys(gsChanges()).length && !confirm('Discard your changes?')) return;
+    closeGs();
+  });
+  $('gsSearch').addEventListener('input', () => { if (gs) gsFilter(); });
+  $('gsList').addEventListener('input', e => {
+    const row = e.target.closest('.gs-row');
+    if (!row || !gs) return;
+    const x = gs.defs[row.dataset.key];
+    x.value = e.target.type === 'checkbox' ? (e.target.checked ? 'True' : 'False') : e.target.value;
+    if (x.def.kind === 'number') e.target.classList.toggle('bad', Number.isNaN(gsNumber(x.value)));
+    gsUpdate(row);
+  });
+  $('gsList').addEventListener('click', e => {
+    const b = e.target.closest('button'), row = e.target.closest('.gs-row');
+    if (!b || !row || !gs) return;
+    const x = gs.defs[row.dataset.key];
+    if (b.dataset.v) {
+      x.value = b.dataset.v;
+      setSeg(b.parentElement, 'v', b.dataset.v);
+    } else if (b.dataset.step) {
+      // To the next whole step, so 0.1 goes to 1 and not 1.1
+      const step = gsStep(x.def), up = b.dataset.step === '1';
+      let n = gsNumber(x.value);
+      if (Number.isNaN(n)) n = gsNumber(x.def.value);
+      const steps = n / step;
+      n = (up ? Math.floor(steps + 1e-6) + 1 : Math.ceil(steps - 1e-6) - 1) * step;
+      const now = gsNumber(x.value);   // may already be past the usual range: the buttons don't pull it back
+      x.value = gsFormat(Math.min(Math.max(x.def.max, now || 0), Math.max(x.def.min, n)));
+      const input = row.querySelector('input');
+      input.value = x.value; input.classList.remove('bad');
+    }
+    gsUpdate(row);
+  });
+  $('gsSave').addEventListener('click', async () => {
+    if (!gs) return;
+    const values = gsChanges(), id = gs.id, name = gs.name;
+    const bad = Object.keys(values).find(k => gs.defs[k].def.kind === 'number' && Number.isNaN(gsNumber(gs.defs[k].value)));
+    if (bad) { toast(`${gs.defs[bad].def.label} needs to be a number.`, true); return; }
+    const ask = () => confirm(`Restart ${name} with the new settings?\n\nIt saves the world, shuts down, changes the settings and starts again. Players are disconnected for a few minutes.`);
+    if (gs.running && !ask()) return;
+    const b = $('gsSave');
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      let r = await api(`/api/servers/${id}/gamesettings`, { values, restart: gs.running });
+      if (r.needsRestart) {   // it was started after this screen opened
+        if (!ask()) return;
+        r = await api(`/api/servers/${id}/gamesettings`, { values, restart: true });
+      }
+      toast(r.message, r.ok === false);
+      if (r.ok !== false) { closeGs(); loadServers(); }
+    } catch (e) { toast(e.message, true); }
+    finally { gsUpdate(); }
+  });
+
+  // ---------- .ini file editor ----------
   let editing = null;
   document.querySelectorAll('[data-ini]').forEach(b => b.addEventListener('click', async () => {
     const s = current();

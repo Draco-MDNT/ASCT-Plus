@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using static ARKServerCreationTool.GameSettingsCatalog;
 
 namespace ARKServerCreationTool
 {
@@ -15,22 +15,6 @@ namespace ARKServerCreationTool
     /// </summary>
     public partial class GameSettingsView : UserControl
     {
-        private enum SettingKind { Number, Toggle, Text }
-        private enum IniTarget { GameUserSettings, GameIni, Launch }  // Launch = a start-up option kept in ASCT+, not in an .ini
-
-        private sealed class SettingDef
-        {
-            public IniTarget File;
-            public string Section = "";
-            public string Key = "";
-            public string Label = "";
-            public SettingKind Kind;
-            public double Min, Max;
-            public string Default = "";
-            public string Help = "";
-            public string? OffText, OnText;     // a toggle with these is shown as a list of two named choices
-        }
-
         private sealed class SettingRow
         {
             public SettingDef Def = null!;
@@ -53,149 +37,6 @@ namespace ARKServerCreationTool
         private bool FilesChangedOnDisk => Stamp(Server.GUSConfigPath) != gusStamp || Stamp(GameIniPath) != gameStamp;
 
         private bool HasUnsavedChanges => rows.Any(r => r.Dirty);
-
-        private const string ServerSettings = "ServerSettings";
-        private const string GameMode = "/script/shootergame.shootergamemode";
-
-        private static SettingDef Num(IniTarget file, string section, string key, string label, double min, double max, string def, string help) =>
-            new SettingDef { File = file, Section = section, Key = key, Label = label, Kind = SettingKind.Number, Min = min, Max = max, Default = def, Help = help };
-
-        private static SettingDef Bool(string key, string label, bool def, string help) =>
-            new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
-
-        /// <summary>A True/False setting shown as two named choices, for when a checkbox isn't clear.</summary>
-        private static SettingDef Choice(string key, string label, string offText, string onText, bool def, string help) =>
-            new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help, OffText = offText, OnText = onText };
-
-        private static SettingDef GBool(string key, string label, bool def, string help) =>
-            new SettingDef { File = IniTarget.GameIni, Section = GameMode, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
-
-        private static SettingDef Launch(string key, string label, string help) =>
-            new SettingDef { File = IniTarget.Launch, Key = key, Label = label, Kind = SettingKind.Toggle, Default = "False", Help = help };
-
-        private static SettingDef GUS(string key, string label, double min, double max, string def, string help) =>
-            Num(IniTarget.GameUserSettings, ServerSettings, key, label, min, max, def, help);
-
-        private static SettingDef GNum(string key, string label, double min, double max, string def, string help) =>
-            Num(IniTarget.GameIni, GameMode, key, label, min, max, def, help);
-
-        private string? ReadValue(SettingDef d, IniFile g, IniFile game) => d.File switch
-        {
-            IniTarget.GameIni => game.Get(d.Section, d.Key),
-            IniTarget.Launch => d.Key == "EnableIdlePlayerKick" ? (Server.EnableIdlePlayerKick ? "True" : "False") : null,
-            _ => g.Get(d.Section, d.Key)
-        };
-
-        private static SettingDef Text(string section, string key, string label, string help) =>
-            new SettingDef { File = IniTarget.GameUserSettings, Section = section, Key = key, Label = label, Kind = SettingKind.Text, Help = help };
-
-        private static readonly (string title, SettingDef[] settings)[] Groups =
-        {
-            ("Server", new[]
-            {
-                Text("SessionSettings", "SessionName", "Server name", "The name shown in the server list."),
-                Choice("ServerPVE", "Game mode (PvP or PvE)", "PvP - players can fight each other", "PvE - players can't damage each other", false,
-                    "PvP: players can damage and raid each other. PvE: they can't. Settings marked (PvE) on this page only matter in PvE."),
-                Text(ServerSettings, "ServerPassword", "Join password", "Players need this to join. Leave blank for no password."),
-                Text(ServerSettings, "ServerAdminPassword", "Admin password", "Lets you use admin commands in game: open the console and type enablecheats <password>. ASCT+ also uses it to show players and run commands."),
-                Bool("AdminLogging", "Log admin commands to chat", false, "Everyone sees in chat when an admin uses a command."),
-                Text("MessageOfTheDay", "Message", "Message of the day", "Shown to players when they join."),
-                Num(IniTarget.GameUserSettings, "MessageOfTheDay", "Duration", "Message of the day duration (seconds)", 5, 120, "20", "How long the message of the day stays on screen."),
-                Bool("AllowThirdPersonPlayer", "Allow third-person view", true, "Lets players switch to third person."),
-                Bool("ServerCrosshair", "Show crosshair", true, "Shows the aiming crosshair."),
-                Bool("ShowMapPlayerLocation", "Show your own location on the map", true, "Players can see where they are on the map."),
-                Bool("AllowFlyerCarryPvE", "Flyers can pick up dinos (PvE)", false, "Lets flying dinos carry other creatures on PvE servers."),
-                Bool("alwaysNotifyPlayerJoined", "Announce when players join", false, "Shows a message when someone joins."),
-                Bool("alwaysNotifyPlayerLeft", "Announce when players leave", false, "Shows a message when someone leaves."),
-            }),
-            ("Rates", new[]
-            {
-                Num(IniTarget.GameUserSettings, ServerSettings, "XPMultiplier", "XP", 0.1, 20, "1", "How fast players and dinos gain experience. 2 = double XP."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "TamingSpeedMultiplier", "Taming speed", 0.1, 50, "1", "How fast dinos tame. 3 = three times faster."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "HarvestAmountMultiplier", "Harvest amount", 0.1, 20, "1", "How many resources you get per hit."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "ResourcesRespawnPeriodMultiplier", "Resource respawn time", 0.1, 5, "1", "Lower = trees, rocks and bushes grow back faster."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "OverrideOfficialDifficulty", "Difficulty (max wild level ÷ 30)", 1, 10, "5", "5 = wild dinos up to level 150. 10 = up to level 300."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "DayCycleSpeedScale", "Day/night cycle speed", 0.1, 5, "1", "Higher = days and nights pass faster."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "NightTimeSpeedScale", "Night speed", 0.1, 5, "1", "Higher = nights pass faster than days."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterFoodDrainMultiplier", "Player hunger", 0.1, 5, "1", "Lower = players get hungry more slowly."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "PlayerCharacterWaterDrainMultiplier", "Player thirst", 0.1, 5, "1", "Lower = players get thirsty more slowly."),
-                Num(IniTarget.GameUserSettings, ServerSettings, "DinoCharacterFoodDrainMultiplier", "Dino hunger", 0.1, 5, "1", "Lower = tamed dinos get hungry more slowly."),
-            }),
-            ("Building", new[]
-            {
-                Bool("DisableStructureDecayPvE", "Structures don't decay (PvE)", false, "Buildings are never auto-destroyed when their owners stop playing."),
-                Bool("AllowCaveBuildingPvE", "Allow building in caves (PvE)", false, "Lets players build inside caves on PvE servers."),
-                Bool("PvEAllowStructuresAtSupplyDrops", "Allow building near supply drops (PvE)", false, "Lets players build next to supply drop locations."),
-                GUS("TheMaxStructuresInRange", "Max structures in an area", 1000, 50000, "10500", "How many structures can be placed close together."),
-                GUS("StructureResistanceMultiplier", "Structure damage taken", 0.1, 5, "1", "Lower = buildings take less damage. 0.5 = half damage."),
-            }),
-            ("Dinos & taming", new[]
-            {
-                GUS("MaxTamedDinos", "Max tamed dinos on the server", 100, 20000, "5000", "The most tamed dinos the whole server can have."),
-                GNum("MaxPersonalTamedDinos", "Max tamed dinos per tribe (0 = no limit)", 0, 2000, "0", "The most tamed dinos one tribe can have. 0 means no limit."),
-                Bool("DisableDinoDecayPvE", "Tamed dinos don't decay (PvE)", false, "Tamed dinos are never auto-claimable when their owners stop playing."),
-                GBool("bAllowAnyoneBabyImprintCuddle", "Anyone can imprint babies", false, "Any tribe member can cuddle a baby, not just the one who raised it."),
-                GUS("DinoDamageMultiplier", "Dino damage dealt", 0.1, 10, "1", "Higher = dinos hit harder."),
-                GBool("bAllowSpeedLeveling", "Allow speed leveling (ground dinos)", false, "Lets players put points into movement speed for dinos."),
-                GBool("bAllowFlyerSpeedLeveling", "Allow speed leveling (flyers)", false, "Lets players put points into movement speed for flying dinos."),
-                Bool("AllowFlyingStaminaRecovery", "Flyers get stamina back while flying", false, "Flying dinos regain stamina while a player is riding them in the air."),
-            }),
-            ("Players", new[]
-            {
-                GUS("PlayerDamageMultiplier", "Player damage dealt", 0.1, 10, "1", "Higher = players hit harder."),
-                GUS("PlayerCharacterStaminaDrainMultiplier", "Player stamina drain", 0.1, 5, "1", "Lower = players get tired more slowly."),
-                Launch("EnableIdlePlayerKick", "Kick idle players", "Kicks players who don't move for the time below. Applies the next time the server starts."),
-                GUS("KickIdlePlayersPeriod", "Idle time before kick (seconds)", 300, 86400, "3600", "3600 = one hour. Only used when Kick idle players is on."),
-                GBool("bDisableFriendlyFire", "Turn off friendly fire", false, "Tribe members can't hurt each other."),
-                Bool("ShowFloatingDamageText", "Show damage numbers", false, "Shows floating numbers for the damage you deal."),
-                Bool("AllowHitMarkers", "Show hit markers", true, "Shows a marker when your shots hit."),
-            }),
-            ("Items & world", new[]
-            {
-                GUS("ItemStackSizeMultiplier", "Item stack size", 1, 100, "1", "How many of an item fit in one stack. 10 = ten times as many."),
-                GNum("GlobalSpoilingTimeMultiplier", "Spoil time", 0.1, 20, "1", "Higher = food and other items take longer to spoil."),
-                GNum("CropGrowthSpeedMultiplier", "Crop growth speed", 0.1, 20, "1", "Higher = crops grow faster."),
-                GNum("FuelConsumptionIntervalMultiplier", "Fuel lasts", 0.1, 20, "1", "Higher = fuel lasts longer in generators, campfires and forges."),
-                GNum("SupplyCrateLootQualityMultiplier", "Supply crate loot quality", 1, 5, "1", "Higher = better items in supply drops."),
-                GUS("AutoSavePeriodMinutes", "Auto-save every (minutes)", 5, 60, "15", "How often the server saves the world on its own."),
-                Bool("DisableWeatherFog", "Turn off fog", false, "Removes fog from the weather."),
-            }),
-            ("Cluster transfers", new[]
-            {
-                Bool("PreventUploadSurvivors", "Block uploading survivors", false, "Players can't upload their character to move to another server."),
-                Bool("PreventDownloadSurvivors", "Block downloading survivors", false, "Players can't bring a character in from another server."),
-                Bool("PreventUploadDinos", "Block uploading dinos", false, "Players can't upload dinos."),
-                Bool("PreventDownloadDinos", "Block downloading dinos", false, "Players can't bring dinos in from another server."),
-                Bool("PreventUploadItems", "Block uploading items", false, "Players can't upload items."),
-                Bool("PreventDownloadItems", "Block downloading items", false, "Players can't bring items in from another server."),
-            }),
-            ("Breeding", new[]
-            {
-                Num(IniTarget.GameIni, GameMode, "MatingIntervalMultiplier", "Time between matings", 0.01, 5, "1", "Lower = dinos can mate again sooner. 0.1 = ten times sooner."),
-                Num(IniTarget.GameIni, GameMode, "MatingSpeedMultiplier", "Mating speed", 0.1, 10, "1", "Higher = mating finishes faster."),
-                Num(IniTarget.GameIni, GameMode, "EggHatchSpeedMultiplier", "Egg hatch speed", 0.1, 100, "1", "Higher = eggs hatch faster (and gestation finishes faster)."),
-                Num(IniTarget.GameIni, GameMode, "BabyMatureSpeedMultiplier", "Baby grow-up speed", 0.1, 100, "1", "Higher = babies grow up faster."),
-                Num(IniTarget.GameIni, GameMode, "BabyCuddleIntervalMultiplier", "Time between imprint cuddles", 0.01, 5, "1", "Lower = babies want cuddles more often."),
-                Num(IniTarget.GameIni, GameMode, "BabyImprintAmountMultiplier", "Imprint per cuddle", 0.1, 10, "1", "Higher = each cuddle gives more imprint."),
-            }),
-        };
-
-        /// <summary>Settings that only do something on one map. Shown only on servers running that map.</summary>
-        private static readonly (string map, string title, SettingDef[] settings)[] MapGroups =
-        {
-            ("Dragontopia_WP", "Dragontopia", new[]
-            {
-                GUS("ElementalIslandShutdownFrequencyMultiplier", "Elemental Island: how often it shuts down", 0, 5, "1",
-                    "Higher = shuts down more often. 1 = every 3 in-game days, 0.5 = every 6 days, 2 = every day and a half. 0 = always shut down (safe)."),
-                GUS("ElementalIslandShutdownDurationMultiplier", "Elemental Island: how long shutdowns last", 0, 10, "1",
-                    "Higher = each shutdown (the safe time) lasts longer. 2 = twice as long. 0 = never shuts down, always charged and dangerous."),
-            }),
-        };
-
-        private static IEnumerable<(string title, SettingDef[] settings)> GroupsFor(string? map) =>
-            MapGroups.Where(g => string.Equals(g.map, map?.Trim(), StringComparison.OrdinalIgnoreCase))
-                     .Select(g => (g.title, g.settings))
-                     .Concat(Groups);
 
         private string? builtForMap;   // the map this page was built for, to rebuild when it changes in Configure
 
@@ -384,10 +225,10 @@ namespace ARKServerCreationTool
             gus = IniFile.Load(Server.GUSConfigPath);
             gameIni = IniFile.Load(GameIniPath);
 
-            static string Describe(string path) => File.Exists(path)
+            static string DescribeFile(string path) => File.Exists(path)
                 ? $"{path}   (last saved {File.GetLastWriteTime(path):MMM d, h:mm tt})"
                 : $"{path}   (doesn't exist yet - ARK's defaults shown)";
-            lbl_files.Text = "Reading:\n" + Describe(Server.GUSConfigPath) + "\n" + Describe(GameIniPath);
+            lbl_files.Text = "Reading:\n" + DescribeFile(Server.GUSConfigPath) + "\n" + DescribeFile(GameIniPath);
             banner_changed.Visibility = Visibility.Collapsed;
 
             rows.Clear();
@@ -421,7 +262,7 @@ namespace ARKServerCreationTool
 
         private FrameworkElement BuildRow(SettingDef def)
         {
-            string? original = ReadValue(def, gus, gameIni);
+            string? original = ReadValue(Server, def, gus, gameIni);
             string current = original ?? def.Default;
             // The password ASCT+ puts on the start-up line wins over the .ini, so show that one
             if (def.Key == "ServerAdminPassword" && !string.IsNullOrWhiteSpace(Server.AdminPassword)) current = Server.AdminPassword.Trim();
@@ -531,16 +372,6 @@ namespace ARKServerCreationTool
             return grid;
         }
 
-        private static double? ParseNumber(string? text)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return null;
-            if (double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) return v;
-            if (double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.CurrentCulture, out v)) return v;
-            return null;
-        }
-
-        private static string FormatNumber(double value) => value.ToString("0.######", CultureInfo.InvariantCulture);
-
         private List<string> InvalidNumbers() =>
             rows.Where(r => r.Dirty && r.Def.Kind == SettingKind.Number && ParseNumber(r.GetValue()) == null)
                 .Select(r => r.Def.Label).ToList();
@@ -556,27 +387,10 @@ namespace ARKServerCreationTool
 
             foreach (SettingRow row in rows.Where(r => r.Dirty))
             {
-                string? inFile = ReadValue(row.Def, currentGus, currentGame);
+                string? inFile = ReadValue(Server, row.Def, currentGus, currentGame);
                 string value = row.GetValue();
 
-                if (row.Def.Kind == SettingKind.Number)
-                {
-                    double number = ParseNumber(value)!.Value;
-                    double? fileNumber = ParseNumber(inFile);
-                    if (fileNumber.HasValue && Math.Abs(fileNumber.Value - number) < 0.0000001) continue;
-                    changes.Add((row, FormatNumber(number)));
-                }
-                else if (row.Def.Kind == SettingKind.Toggle)
-                {
-                    if (inFile != null && bool.TryParse(inFile, out bool fileBool) && fileBool == (value == "True")) continue;
-                    changes.Add((row, value));
-                }
-                else
-                {
-                    if (inFile == value) continue;
-                    if (inFile == null && value.Length == 0) continue;
-                    changes.Add((row, value));
-                }
+                if (ValueToWrite(row.Def, inFile, value) is string write) changes.Add((row, write));
             }
 
             return changes;
@@ -639,24 +453,7 @@ namespace ARKServerCreationTool
                 var changes = GetChanges(gus, gameIni);
 
                 bool configChanged = false;
-                foreach (var (row, value) in changes)
-                {
-                    if (row.Def.File == IniTarget.Launch)
-                    {
-                        if (row.Def.Key == "EnableIdlePlayerKick") Server.EnableIdlePlayerKick = value == "True";
-                        configChanged = true;
-                        continue;
-                    }
-                    IniFile file = row.Def.File == IniTarget.GameIni ? gameIni : gus;
-                    file.Set(row.Def.Section, row.Def.Key, value);
-
-                    // ASCT+ also puts the admin password on the start-up line, which wins over the .ini, so keep them the same
-                    if (row.Def.Key == "ServerAdminPassword" && Server.AdminPassword != value)
-                    {
-                        Server.AdminPassword = value;
-                        configChanged = true;
-                    }
-                }
+                foreach (var (row, value) in changes) configChanged |= Write(Server, row.Def, value, gus, gameIni);
                 if (configChanged) ASCTGlobalConfig.Instance.Save();
 
                 if (changes.Any(c => c.row.Def.File == IniTarget.GameUserSettings)) gus.Save();
@@ -666,14 +463,12 @@ namespace ARKServerCreationTool
                 IniFile checkGus = IniFile.Load(Server.GUSConfigPath);
                 IniFile checkGame = IniFile.Load(GameIniPath);
                 List<string> notSaved = changes
-                    .Where(c => c.row.Def.File != IniTarget.Launch && ReadValue(c.row.Def, checkGus, checkGame) != c.value)
+                    .Where(c => c.row.Def.File != IniTarget.Launch && ReadValue(Server, c.row.Def, checkGus, checkGame) != c.value)
                     .Select(c => c.row.Def.Label).ToList();
 
                 if (changes.Count > 0)
                 {
-                    ActivityLog.Write(Server.Name, "Game settings changed: " + string.Join(", ", changes.Select(c => c.row.Def.Key.Contains("Password", StringComparison.OrdinalIgnoreCase)
-                        ? $"{c.row.Def.Key} (changed)"   // never write passwords into the activity log (the phone app shows it)
-                        : $"{c.row.Def.Key}={c.value}")));
+                    ActivityLog.Write(Server.Name, "Game settings changed: " + Describe(changes.Select(c => (c.row.Def, c.value))));
                 }
 
                 if (wasRunning) pm.Start();

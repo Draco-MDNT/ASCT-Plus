@@ -3,12 +3,17 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [Unreleased]
+## [0.9.7] - 2026-12-22
 
 ### Added
 - **Dragontopia settings in Game Settings**: how often the Elemental Island shuts down and how long each shutdown lasts
   (`ElementalIslandShutdownFrequencyMultiplier` and `ElementalIslandShutdownDurationMultiplier`, new in ARK v103.5).
   The group only shows on servers whose map is Dragontopia.
+- **Game Settings in the phone app**: the same list as on the PC (PvP or PvE, rates, breeding, taming, building...)
+  with switches, plus and minus buttons and a search box, instead of editing the .ini files by hand. If the server is running, it
+  asks first, then saves the world, stops, changes the settings and starts again. Passwords are never sent to the phone.
+- **GitHub Actions**: every change is test-built on GitHub, and *Actions > Release > Run workflow* builds and publishes a
+  release with the right file name.
 
 ### Changed
 - **Game mode (PvP or PvE)** is now a clear choice near the top of Game Settings instead of a "PvE" checkbox further

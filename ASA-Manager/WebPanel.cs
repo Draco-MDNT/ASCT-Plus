@@ -873,6 +873,7 @@ namespace ARKServerCreationTool
                 }
 
                 if (action == "settings" && request.Method == "GET") return Ok(await OnUi(() => GetSettings(server)));
+                if (action == "gamesettings" && request.Method == "GET") return Ok(await OnUi(() => PhoneGameSettings.Get(server)));
                 if (action == "ini" && request.Method == "GET") return ReadIni(server, ParseQuery(request.Query).GetValueOrDefault("file", "gus"));
                 if (action == "backups" && request.Method == "GET") return Ok(GetBackupList(server));
                 if (action == "log" && request.Method == "GET") return Ok(GetLogTail(server));
@@ -884,6 +885,13 @@ namespace ARKServerCreationTool
                 {
                     JsonElement? body = request.Json();
                     return await OnUi(() => SaveSettings(server, body));
+                }
+
+                if (action == "gamesettings")
+                {
+                    JsonElement? body = request.Json();
+                    var (ok, needsRestart, message) = await OnUi(() => PhoneGameSettings.Save(server, body));
+                    return Json(200, new { ok, needsRestart, message });
                 }
 
                 if (action == "ini")

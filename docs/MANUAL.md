@@ -501,6 +501,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 
 <p>
 <img src="images/mobile-restart-settings.png" width="230" alt="Restart settings">
+<img src="images/mobile-game-settings.png" width="230" alt="Game settings">
 <img src="images/mobile-ini-editor.png" width="230" alt="ini editor">
 <img src="images/mobile-backups-log.png" width="230" alt="Backups and log">
 </p>
@@ -508,8 +509,12 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 - **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
   start with ASCT+, turn off BattlEye, turn off wild baby dinos, player slots, then **Save changes** (at the top or
   bottom of the card).
-- **Game settings**: edit `GameUserSettings.ini` and `Game.ini`. Passwords show as `********` and are
-  never changed or sent to the phone. A copy of the previous file is kept on the PC.
+- **Game settings → Change game settings**: the same settings as on the PC ([section 7.3](#73-game-settings)), with a
+  search box. A dot marks what you've changed and **Save** shows how many. If the server is running, it asks first,
+  then saves the world, stops, changes the settings and starts again. Passwords are never sent to the phone: leave the
+  box blank to keep the one that's set, or type a new one.
+- **GameUserSettings.ini / Game.ini**: edit the whole file, for settings that aren't in the list. Passwords show as
+  `********` and stay as they are. A copy of the previous file is kept on the PC.
 - **Backups**: see recent backups and **Back up now**. Restoring is done on the PC on purpose,
   so you can check nobody is playing first.
 - **Server log**: the last lines of the server log.
