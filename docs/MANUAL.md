@@ -184,7 +184,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 
 | Group | Settings |
 |---|---|
-| **Server** | Name players see, join password, **admin password**, log admin commands to chat, message of the day, PvE, third person, crosshair, map position, join/leave messages |
+| **Server** | Name players see, **game mode (PvP or PvE)**, join password, **admin password**, log admin commands to chat, message of the day, third person, crosshair, map position, join/leave messages |
 | **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
 | **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), anyone can imprint, dino damage, speed leveling (ground and flyers), flyer stamina recovery |
 | **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |

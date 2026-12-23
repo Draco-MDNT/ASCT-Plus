@@ -28,6 +28,7 @@ namespace ARKServerCreationTool
             public double Min, Max;
             public string Default = "";
             public string Help = "";
+            public string? OffText, OnText;     // a toggle with these is shown as a list of two named choices
         }
 
         private sealed class SettingRow
@@ -62,6 +63,10 @@ namespace ARKServerCreationTool
         private static SettingDef Bool(string key, string label, bool def, string help) =>
             new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
 
+        /// <summary>A True/False setting shown as two named choices, for when a checkbox isn't clear.</summary>
+        private static SettingDef Choice(string key, string label, string offText, string onText, bool def, string help) =>
+            new SettingDef { File = IniTarget.GameUserSettings, Section = ServerSettings, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help, OffText = offText, OnText = onText };
+
         private static SettingDef GBool(string key, string label, bool def, string help) =>
             new SettingDef { File = IniTarget.GameIni, Section = GameMode, Key = key, Label = label, Kind = SettingKind.Toggle, Default = def ? "True" : "False", Help = help };
 
@@ -89,12 +94,13 @@ namespace ARKServerCreationTool
             ("Server", new[]
             {
                 Text("SessionSettings", "SessionName", "Server name", "The name shown in the server list."),
+                Choice("ServerPVE", "Game mode (PvP or PvE)", "PvP - players can fight each other", "PvE - players can't damage each other", false,
+                    "PvP: players can damage and raid each other. PvE: they can't. Settings marked (PvE) on this page only matter in PvE."),
                 Text(ServerSettings, "ServerPassword", "Join password", "Players need this to join. Leave blank for no password."),
                 Text(ServerSettings, "ServerAdminPassword", "Admin password", "Lets you use admin commands in game: open the console and type enablecheats <password>. ASCT+ also uses it to show players and run commands."),
                 Bool("AdminLogging", "Log admin commands to chat", false, "Everyone sees in chat when an admin uses a command."),
                 Text("MessageOfTheDay", "Message", "Message of the day", "Shown to players when they join."),
                 Num(IniTarget.GameUserSettings, "MessageOfTheDay", "Duration", "Message of the day duration (seconds)", 5, 120, "20", "How long the message of the day stays on screen."),
-                Bool("ServerPVE", "PvE (players can't damage each other)", false, "Turns off player-vs-player damage."),
                 Bool("AllowThirdPersonPlayer", "Allow third-person view", true, "Lets players switch to third person."),
                 Bool("ServerCrosshair", "Show crosshair", true, "Shows the aiming crosshair."),
                 Bool("ShowMapPlayerLocation", "Show your own location on the map", true, "Players can see where they are on the map."),
@@ -428,7 +434,7 @@ namespace ARKServerCreationTool
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
 
-            if (def.Kind == SettingKind.Toggle)
+            if (def.Kind == SettingKind.Toggle && def.OnText == null)
             {
                 var check = new CheckBox { Content = def.Label, IsChecked = bool.TryParse(current, out bool b) && b, Margin = new Thickness(0, 4, 0, 4) };
                 Grid.SetColumnSpan(check, 3);
@@ -442,6 +448,29 @@ namespace ARKServerCreationTool
 
             var label = new TextBlock { Text = def.Label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 10, 0) };
             grid.Children.Add(label);
+
+            if (def.Kind == SettingKind.Toggle)   // two named choices
+            {
+                var combo = new ComboBox { Height = 32, VerticalContentAlignment = VerticalAlignment.Center };
+                combo.Items.Add(def.OffText);
+                combo.Items.Add(def.OnText);
+                combo.SelectedIndex = bool.TryParse(current, out bool on) && on ? 1 : 0;
+                combo.SelectionChanged += (s, e) => { if (!building) row.Dirty = true; };
+                // Scrolling the page with the mouse over the closed list must not change the setting
+                combo.PreviewMouseWheel += (s, e) =>
+                {
+                    if (combo.IsDropDownOpen) return;
+                    e.Handled = true;
+                    panel_settings.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
+                };
+                Grid.SetColumn(combo, 1);
+                Grid.SetColumnSpan(combo, 2);
+                grid.Children.Add(combo);
+
+                row.GetValue = () => combo.SelectedIndex == 1 ? "True" : "False";
+                row.SetValue = v => combo.SelectedIndex = bool.TryParse(v, out bool vb) && vb ? 1 : 0;
+                return grid;
+            }
 
             if (def.Kind == SettingKind.Text)
             {

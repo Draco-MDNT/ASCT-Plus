@@ -10,6 +10,10 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
   (`ElementalIslandShutdownFrequencyMultiplier` and `ElementalIslandShutdownDurationMultiplier`, new in ARK v103.5).
   The group only shows on servers whose map is Dragontopia.
 
+### Changed
+- **Game mode (PvP or PvE)** is now a clear choice near the top of Game Settings instead of a "PvE" checkbox further
+  down. Same setting (`ServerPVE`), so servers keep the mode they had.
+
 ## [0.9.6] - 2026-12-21
 
 ### Fixed
