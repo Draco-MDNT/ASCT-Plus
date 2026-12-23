@@ -17,7 +17,7 @@
         <CheckBox x:Name="chk_autoFirewallRules" Content="Automatically create firewall rules" HorizontalAlignment="Left" Margin="126,172,0,0" VerticalAlignment="Top"/>
         <Label Content="Default Port" HorizontalAlignment="Left" Margin="43,110,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="txt_defaultPort" Margin="126,110,0,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Left" Width="112"/>
-        <Button x:Name="btn_transfer" Content="Copy servers from the original ASCT…" Margin="0,110,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="250" Click="btn_transfer_Click"
+        <Button x:Name="btn_transfer" Content="Copy from the original ASCT… (beta testing)" Margin="0,110,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="290" Click="btn_transfer_Click"
                 ToolTip="Copies worlds, characters, mods and settings into ASCT+. The original isn't changed."/>
         <Label Content="Port Increment" HorizontalAlignment="Left" Margin="32,141,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="txt_portIncrement" Margin="126,141,0,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Left" Width="112"/>

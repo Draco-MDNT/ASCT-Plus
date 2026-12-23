@@ -75,14 +75,17 @@ Two things are worth knowing from the start:
 **Building it yourself** instead: install the .NET 9 SDK, download the source, run `BUILD.bat`.
 The app appears in the `ASCT-build` folder.
 
-### Moving from the original ASCT
+### Moving from the original ASCT (beta testing)
+
+> This is new and still being tested. Keep the original until you've joined the copy and checked your base, dinos and items.
+> Please report problems on the ASCT+ Discord.
 
 ASCT+ can copy your servers over: worlds, characters, dinos, mods, `.ini` settings, clusters and each server's options.
 It only **reads** the original and works on its own copy, so the original keeps working if you ever want to go back.
 
 1. In the original ASCT, **stop the servers** you want to copy.
 2. In ASCT+, click **Copy my servers from the original ASCT…** (shown while you have no servers), or
-   **Settings → Copy servers from the original ASCT…**.
+   **Settings → Copy from the original ASCT… (beta testing)**.
 3. ASCT+ looks for the original by itself. If it can't find it, click **Choose folder…** and pick the folder that has the
    original `ARK Server Creation Tool.exe` in it.
 4. Tick the servers you want, check **Copy to**, and click **Copy servers**. It needs as much free space as the servers

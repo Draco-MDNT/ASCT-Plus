@@ -47,7 +47,7 @@ namespace ARKServerCreationTool
 
         private TransferWindow()
         {
-            Title = "ASCT+ - Copy servers from the original ASCT";
+            Title = "ASCT+ - Copy servers from the original ASCT (beta testing)";
             Width = 700;
             SizeToContent = SizeToContent.Height;
             MaxHeight = SystemParameters.WorkArea.Height - 20;
@@ -59,8 +59,8 @@ namespace ARKServerCreationTool
             PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
 
             var root = new StackPanel { Margin = new Thickness(24, 18, 24, 20) };
-            root.Children.Add(new TextBlock { Text = "Copy servers from the original ASCT", FontSize = 22, FontWeight = FontWeights.SemiBold });
-            root.Children.Add(Hint("ASCT+ makes its own copy of your worlds, characters, mods and settings. The original is only read, never changed, so you can always go back to it."));
+            root.Children.Add(new TextBlock { Text = "Copy servers from the original ASCT (beta testing)", FontSize = 22, FontWeight = FontWeights.SemiBold });
+            root.Children.Add(Hint("ASCT+ makes its own copy of your worlds, characters, mods and settings. The original is only read, never changed, so you can always go back to it. This is new and still being tested, so keep the original until you've checked your world in ASCT+."));
 
             var found = Card();
             var foundRow = new DockPanel();

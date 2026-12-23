@@ -6,7 +6,7 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 ## [Unreleased]
 
 ### Added
-- **Copy servers from the original ASCT**: finds the original on your PC and copies the servers you tick into ASCT+, with
+- **Copy servers from the original ASCT (beta testing)**: finds the original on your PC and copies the servers you tick into ASCT+, with
   their worlds, characters, mods, settings and clusters. The original is only read, never changed. It's on the empty
   dashboard and in Settings. The manual also has the steps for doing it by hand.
 - **Mods load before the world goes in** when copying a server: ASCT+ runs the copy on an empty world until its mods are loaded,
