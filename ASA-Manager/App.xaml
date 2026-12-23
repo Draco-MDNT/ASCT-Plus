@@ -33,6 +33,7 @@
         <SolidColorBrush x:Key="Surface2Brush" Color="#EFECE7"/>
         <SolidColorBrush x:Key="BarBrush" Color="#E2DCD2"/>
         <SolidColorBrush x:Key="TrackOffBrush" Color="#CFCBC4"/>
+        <SolidColorBrush x:Key="AttentionBrush" Color="#E3B100"/>
         <SolidColorBrush x:Key="SuccessSoftBrush" Color="#DFF0DD"/>
         <SolidColorBrush x:Key="WarningSoftBrush" Color="#F7E6C4"/>
         <SolidColorBrush x:Key="DangerSoftBrush" Color="#F8DEDB"/>
@@ -813,10 +814,20 @@
             <Setter Property="Fill" Value="{DynamicResource SubtleTextBrush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding StatusKind}" Value="Online">
-                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding StatusKind}" Value="Starting">
-                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+                <!-- Crashed, or an update is available: yellow, whatever it's doing -->
+                <DataTrigger Binding="{Binding Attention}" Value="Crashed">
+                    <Setter Property="Fill" Value="{DynamicResource AttentionBrush}"/>
+                    <Setter Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Attention}" Value="Update">
+                    <Setter Property="Fill" Value="{DynamicResource AttentionBrush}"/>
+                    <Setter Property="Opacity" Value="1"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>

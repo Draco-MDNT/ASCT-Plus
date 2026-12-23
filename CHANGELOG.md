@@ -22,6 +22,8 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 - **Configure is now called Setup**: one page instead of tabs. **Live rates** and the **admin password** are in Game Settings.
 - **Backup settings are on the Backups page**: timed backups for that server, and how many to keep and the second copy for all
   servers. They save as you change them.
+- **Status colours follow your theme**: online, up to date and the memory bar use your accent colour instead of green. Yellow now
+  means a server crashed, something went wrong or an update is available, also in the tray icon and the phone app.
 - **Drop-downs and sliders** use the app's colours, so they're no longer white in dark mode.
 - **Game Settings uses the whole page**: only a slim bar with search, **Files** and **Save** stays at the top, and everything
   else scrolls, with a list of groups on the left. BattlEye and wild baby dinos moved into a Start-up options group. Copy from, Reload, Open folder and the

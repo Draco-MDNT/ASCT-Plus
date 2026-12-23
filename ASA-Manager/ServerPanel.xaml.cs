@@ -519,12 +519,15 @@ namespace ARKServerCreationTool
 
             // Status pill
             string statusKind = server.StatusKind;
-            string dotKey = statusKind == "Online" ? "SuccessBrush" : statusKind == "Starting" ? "WarningBrush" : "MutedTextBrush";
-            string pillKey = statusKind == "Online" ? "SuccessSoftBrush" : statusKind == "Starting" ? "WarningSoftBrush" : "Surface2Brush";
+            string attention = server.Attention;   // crashed or an update is available: yellow
+            bool on = statusKind is "Online" or "Starting";
+            string dotKey = attention.Length > 0 ? "WarningBrush" : on ? "SuccessBrush" : "MutedTextBrush";
+            string pillKey = attention.Length > 0 ? "WarningSoftBrush" : on ? "SuccessSoftBrush" : "Surface2Brush";
             dot_status.SetResourceReference(Shape_FillProperty, dotKey);
             lbl_pillText.SetResourceReference(TextBlock.ForegroundProperty, dotKey);
             pill_status.SetResourceReference(Border.BackgroundProperty, pillKey);
-            lbl_pillText.Text = statusKind == "Online" ? "Online" : statusKind == "Starting" ? "Starting" : isRunning ? "Running" : "Stopped";
+            lbl_pillText.Text = statusKind == "Online" ? "Online" : statusKind == "Starting" ? "Starting" : isRunning ? "Running" : attention == "Crashed" ? "Crashed" : "Stopped";
+            if (attention == "Update") lbl_pillText.Text += " · update available";
 
             // Memory card
             double ram = ServerMonitor.GetMemoryGb(targetServerID);

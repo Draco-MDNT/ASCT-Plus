@@ -187,6 +187,15 @@ namespace ARKServerCreationTool
         [JsonIgnore] public bool IsRunning => ProcessManager.IsRunning;
         [JsonIgnore] public string IsRunningToString => ProcessManager.StatusText;
         [JsonIgnore] public string StatusKind => ProcessManager.StatusKind; // "Online", "Starting" or "Stopped"
+        /// <summary>Why this server needs a look: "Crashed", "Update", or "" when all is well. Shown in yellow.</summary>
+        [JsonIgnore] public string Attention
+        {
+            get
+            {
+                if (!IsRunning && CrashDiagnosisService.GetLatest(ID) is { CrashTime: not null } crash && crash.Cause is not ("no-crash" or "online" or "stuck-loading")) return "Crashed";
+                return UpdateStatusText == "Update available" ? "Update" : "";
+            }
+        }
         [JsonIgnore] public string StatsText => ServerMonitor.GetStatsText(ID);
         [JsonIgnore] public string PlayersText => ServerMonitor.GetPlayersText(ID);
 

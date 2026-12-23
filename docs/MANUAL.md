@@ -185,7 +185,8 @@ Click **Save** when you're done.
 ![Server menu](images/desktop-server-menu.png)
 
 The **sidebar** lists Dashboard, Activity, Updater, Settings and **Need help?**, then all servers with a status dot and
-player count. At the bottom you'll see **Join the ASCT+ Discord**, whether your **ARK servers** are
+player count. The dot is your **accent colour** when the server is on (dimmer while it starts), grey when it's off, and
+**yellow** when it crashed or needs an ARK update. At the bottom you'll see **Join the ASCT+ Discord**, whether your **ARK servers** are
 up to date, and your ASCT+ version with its update button.
 
 **Need help?** (or **F1**) opens a help page inside ASCT+. Type what you're stuck on (for example *no players*,

@@ -64,11 +64,9 @@
     --muted-2: #A9A6A0;
     --sand: #DCC8A7;
     --bronze: #AC936C;
-    --amber: #EBAA3F;
-    --amber-soft: #F7E6C4;
+    --amber: #A87A00;
+    --amber-soft: #FBEFB8;
     --bar: #E7DDCB;
-    --green: #3E9A55;
-    --green-soft: #DFF0DD;
     --red: #D24B45;
     --red-soft: #F8DEDB;
     --primary: #0C0C0C;
@@ -89,11 +87,9 @@
     --muted-2: #6E6A63;
     --sand: #6B5D47;
     --bronze: #C7AC80;
-    --amber: #F0B653;
-    --amber-soft: rgba(240, 182, 83, .16);
+    --amber: #FFD23F;
+    --amber-soft: rgba(255, 210, 63, .15);
     --bar: #36322C;
-    --green: #6CC07A;
-    --green-soft: rgba(108, 192, 122, .14);
     --red: #F06B64;
     --red-soft: rgba(240, 107, 100, .15);
     --primary: #F3F0EB;
@@ -140,7 +136,7 @@
   .round:active { transform: scale(.95); }
   .round svg { width: 20px; height: 20px; }
   .live { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); flex: none; }
-  .live.ok { background: var(--green); }
+  .live.ok { background: var(--accent); }
   .live.bad { background: var(--red); }
   .back { display: flex; align-items: center; gap: 4px; background: none; border: 0; padding: 6px 2px; font-size: 16px; font-weight: 500; color: var(--text); flex: none; }
   .back svg { width: 22px; height: 22px; }
@@ -164,7 +160,7 @@
   .big span { color: var(--muted); font-size: 15px; }
   .big.small b { font-size: 28px; letter-spacing: -.8px; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .sub .good { color: var(--green); font-weight: 600; }
+  .sub .good { color: var(--accent-text); font-weight: 600; }
   .sub .warn { color: var(--amber); font-weight: 600; }
   .sub .bad { color: var(--red); font-weight: 600; }
 
@@ -192,8 +188,9 @@
   /* status pill */
   .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12px; font-weight: 600; background: var(--card-2); color: var(--muted); white-space: nowrap; }
   .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .pill.Online { background: var(--green-soft); color: var(--green); }
-  .pill.Starting { background: var(--amber-soft); color: var(--amber); }
+  /* All good = the chosen accent colour; yellow = crashed or an update is available */
+  .pill.Online, .pill.Starting { background: var(--accent-soft); color: var(--accent-text); }
+  .pill.attention { background: var(--amber-soft); color: var(--amber); }
   .pill.Starting::before { animation: blink 1.2s infinite; }
   @keyframes blink { 50% { opacity: .25; } }
 
@@ -233,7 +230,7 @@
   .diag ol li { margin-bottom: 6px; }
   .diag .lbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
   .diag .ev { background: var(--card-2); border-radius: var(--radius-sm); padding: 10px 12px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
-  .meta .crash { color: var(--red); font-weight: 600; }
+  .meta .crash { color: var(--amber); font-weight: 600; }
 
   .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .ctl { border: 0; background: var(--card-2); border-radius: var(--radius); padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -312,7 +309,7 @@
   .event { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
   .event:first-child { border-top: 0; padding-top: 0; }
   .event .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); margin-top: 6px; flex: none; }
-  .event .dot.Error { background: var(--red); } .event .dot.Warning { background: var(--amber); } .event .dot.Good { background: var(--green); }
+  .event .dot.Error { background: var(--red); } .event .dot.Warning { background: var(--amber); } .event .dot.Good { background: var(--accent); }
   .event .t { font-size: 12px; color: var(--muted); }
   .event .m { font-size: 14px; overflow-wrap: anywhere; }
 
@@ -961,6 +958,9 @@
     try { state.overviewHistory = await api(`/api/history?server=all&range=${state.range}`); renderOverviewChart(); } catch (e) { }
   }
 
+  // Crashed (and still off), or an ARK update is available: shown in yellow
+  const attention = s => (s.crash && s.kind === 'Stopped') || s.update === 'Update available';
+
   function playersText(s) {
     if (s.kind !== 'Online') return '–';
     return s.players >= 0 ? `${s.players}<small style="display:inline;font-size:13px;color:var(--muted);font-weight:500">/${s.slots}</small>` : '…';
@@ -979,7 +979,7 @@
     animateNumber($('sumOnline'), online.length);
     $('sumTotal').textContent = `of ${sv.length} online`;
     const starting = sv.filter(s => s.kind === 'Starting').length;
-    $('serverTicks').innerHTML = sv.map(s => `<i style="height:${s.kind === 'Online' ? 14 : 6}px;opacity:1;width:${Math.max(4, Math.floor(100 / Math.max(sv.length, 1)) - 4)}%;border-radius:3px;background:${s.kind === 'Online' ? 'var(--green)' : s.kind === 'Starting' ? 'var(--amber)' : 'var(--card-3)'}"></i>`).join('');
+    $('serverTicks').innerHTML = sv.map(s => `<i style="height:${s.kind === 'Online' ? 14 : 6}px;opacity:1;width:${Math.max(4, Math.floor(100 / Math.max(sv.length, 1)) - 4)}%;border-radius:3px;background:${attention(s) ? 'var(--amber)' : s.kind === 'Online' ? 'var(--accent)' : s.kind === 'Starting' ? 'var(--accent-bar)' : 'var(--card-3)'}"></i>`).join('');
     const restarting = sv.filter(s => s.restarting).length;
     $('serverSub').innerHTML = restarting ? `<span class="warn">${restarting} restarting</span>` : starting ? `<span class="warn">${starting} starting</span>` : `${sv.length - online.length} stopped`;
 
@@ -1002,7 +1002,7 @@
         <div class="server" data-id="${s.id}">
           <div class="info">
             <div class="name">${esc(s.name)}</div>
-            <div class="meta"><span class="pill ${esc(s.kind)}">${esc(s.kind)}</span><span class="txt">${meta}</span></div>
+            <div class="meta"><span class="pill ${esc(s.kind)}${attention(s) ? ' attention' : ''}">${esc(s.kind)}</span><span class="txt">${meta}</span></div>
           </div>
           <div class="count num"><b>${playersText(s)}</b><small>players</small></div>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
@@ -1045,7 +1045,7 @@
     $('detailTitle').textContent = s.name;
     $('dName').textContent = s.name;
     $('dMap').textContent = `${s.map.replace(/_WP$/, '')} · port ${s.port}`;
-    $('dPill').className = 'pill ' + s.kind;
+    $('dPill').className = 'pill ' + s.kind + (attention(s) ? ' attention' : '');
     $('dPill').textContent = s.status || s.kind;
 
     renderBigNumber();

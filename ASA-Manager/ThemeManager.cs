@@ -28,8 +28,7 @@ namespace ARKServerCreationTool
             ["AccentHoverBrush"] = "#1D4ED8",
             ["AccentPressedBrush"] = "#1E40AF",
             ["AccentSoftBrush"] = "#DBEAFE",
-            ["SuccessBrush"] = "#2F7D45",
-            ["WarningBrush"] = "#B26B0A",
+            ["WarningBrush"] = "#8F6A00",
             ["DangerBrush"] = "#C9302C",
             ["DangerHoverBrush"] = "#A92622",
             ["SubtleTextBrush"] = "#A3A09A",
@@ -43,8 +42,7 @@ namespace ARKServerCreationTool
             ["Surface2Brush"] = "#EFECE7",
             ["BarBrush"] = "#E2DCD2",
             ["TrackOffBrush"] = "#CFCBC4",
-            ["SuccessSoftBrush"] = "#DFF0DD",
-            ["WarningSoftBrush"] = "#F7E6C4",
+            ["WarningSoftBrush"] = "#FBEFB8",
             ["DangerSoftBrush"] = "#F8DEDB",
             ["DangerTextBrush"] = "#A82124",
             ["MenuBrush"] = "#FFFFFF",
@@ -66,8 +64,7 @@ namespace ARKServerCreationTool
             ["AccentHoverBrush"] = "#2563EB",
             ["AccentPressedBrush"] = "#1D4ED8",
             ["AccentSoftBrush"] = "#1E3A5F",
-            ["SuccessBrush"] = "#6CC07A",
-            ["WarningBrush"] = "#F0B653",
+            ["WarningBrush"] = "#FFD23F",
             ["DangerBrush"] = "#E5534B",
             ["DangerHoverBrush"] = "#C9302C",
             ["SubtleTextBrush"] = "#8F8B84",
@@ -81,8 +78,7 @@ namespace ARKServerCreationTool
             ["Surface2Brush"] = "#262421",
             ["BarBrush"] = "#34302B",
             ["TrackOffBrush"] = "#3E3B37",
-            ["SuccessSoftBrush"] = "#22301F",
-            ["WarningSoftBrush"] = "#3A2F1B",
+            ["WarningSoftBrush"] = "#38311A",
             ["DangerSoftBrush"] = "#3A2220",
             ["DangerTextBrush"] = "#FF8D88",
             ["MenuBrush"] = "#24221F",
@@ -127,6 +123,12 @@ namespace ARKServerCreationTool
             {
                 colors["AccentTextBrush"] = colors["AccentBrush"];
             }
+
+            // "All good" uses the chosen theme colour; yellow (Warning) is kept for crashes, problems and updates
+            colors["SuccessBrush"] = colors["AccentTextBrush"];
+            colors["SuccessSoftBrush"] = colors["AccentSoftBrush"];
+            // Dots are small, so their yellow can be brighter than the yellow used for text on a light background
+            colors["AttentionBrush"] = dark ? colors["WarningBrush"] : "#E3B100";
 
             foreach (var pair in colors)
             {

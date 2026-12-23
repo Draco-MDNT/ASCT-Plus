@@ -37,6 +37,7 @@ namespace ARKServerCreationTool
 
         public string Name { get => Get(); private set => Set(value); }
         public string StatusKind { get => Get(); private set => Set(value); }
+        public string Attention { get => Get(); private set => Set(value); }   // "Crashed", "Update" or "": a yellow dot
         public string IsRunningToString { get => Get(); private set => Set(value); }
         public string PlayersText { get => Get(); private set => Set(value); }
         public string SidebarText { get => Get(); private set => Set(value); }
@@ -72,6 +73,7 @@ namespace ARKServerCreationTool
             StatsOrStoppedText = Server.StatsOrStoppedText;
             VersionText = Server.VersionText;
             UpdateStatusText = Server.UpdateStatusText;
+            Attention = Server.Attention;
             NextRestartText = Server.NextRestartText;
 
             // "ASA Server 2 The Island" -> number "2" and "The Island" for the sidebar

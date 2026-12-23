@@ -201,7 +201,7 @@ namespace ARKServerCreationTool
                     lbl_pcTotal.Text = $"of {mem.TotalGb:0} GB";
                     double trackWidth = grid_pcTrack.ActualWidth;
                     if (trackWidth > 0) Motion.WidthTo(pc_fill, trackWidth * Math.Clamp(pct, 0, 1));
-                    pc_fill.SetResourceReference(Border.BackgroundProperty, pct >= 0.85 ? "DangerBrush" : pct >= 0.65 ? "WarningBrush" : "SuccessBrush");
+                    pc_fill.SetResourceReference(Border.BackgroundProperty, pct >= 0.85 ? "AttentionBrush" : "AccentBrush");
 
                     ASCTServerConfig? biggest = servers.Where(s => s.IsRunning).OrderByDescending(s => ServerMonitor.GetMemoryGb(s.ID)).FirstOrDefault();
                     string bigText = biggest != null && ServerMonitor.GetMemoryGb(biggest.ID) > 0.1

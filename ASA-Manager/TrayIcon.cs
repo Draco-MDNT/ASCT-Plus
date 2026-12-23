@@ -79,7 +79,7 @@ namespace ARKServerCreationTool
                     string players = server.PlayersText;
                     string label = $"{server.Name} — {server.IsRunningToString}{(players != "—" ? $" ({players})" : "")}";
 
-                    var item = new Forms.ToolStripMenuItem(label) { Image = StatusDot(server.StatusKind, 12) };
+                    var item = new Forms.ToolStripMenuItem(label) { Image = StatusDot(server.Attention.Length > 0 ? "Attention" : server.StatusKind, 12) };
                     bool running = server.IsRunning;
                     bool busy = ScheduledRestartManager.IsRestartInProgress(id) || server.ProcessManager.IsLocked;
 
@@ -122,13 +122,15 @@ namespace ARKServerCreationTool
             int starting = servers.Count(s => s.StatusKind == "Starting");
             int stopped = servers.Count - online - starting;
 
-            string status = starting > 0 ? "Starting" : online > 0 ? "Online" : "Stopped";
+            bool attention = servers.Any(s => s.Attention.Length > 0);
+            string status = attention ? "Attention" : starting > 0 ? "Starting" : online > 0 ? "Online" : "Stopped";
 
             string tooltip = $"ASCT · {online} online" + (starting > 0 ? $" · {starting} starting" : "") + (stopped > 0 ? $" · {stopped} stopped" : "");
             icon.Text = tooltip.Length > 63 ? tooltip.Substring(0, 63) : tooltip;
 
-            if (status == currentStatus) return;
-            currentStatus = status;
+            string look = status + ASCTGlobalConfig.Instance.AccentColor;   // redraw when the theme colour changes too
+            if (look == currentStatus) return;
+            currentStatus = look;
 
             try
             {
@@ -159,12 +161,16 @@ namespace ARKServerCreationTool
             }
         }
 
+        private static Color Accent() => ColorTranslator.FromHtml(
+            ThemeManager.Accents.TryGetValue(ASCTGlobalConfig.Instance?.AccentColor ?? "Blue", out string[]? a) ? a[0] : ThemeManager.Accents["Blue"][0]);
+
         private static Bitmap StatusDot(string status, int size)
         {
             Color color = status switch
             {
-                "Online" => Color.FromArgb(34, 197, 94),
-                "Starting" => Color.FromArgb(245, 158, 11),
+                "Attention" => Color.FromArgb(255, 210, 63),   // crashed, or an update is available
+                "Online" => Accent(),
+                "Starting" => Color.FromArgb(150, Accent()),
                 _ => Color.FromArgb(148, 163, 184)
             };
 
