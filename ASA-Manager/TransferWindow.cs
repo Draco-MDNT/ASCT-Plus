@@ -25,6 +25,7 @@ namespace ARKServerCreationTool
         private readonly Button btnBrowse = new Button { Content = "Browse…", Width = 96, Height = 34, Margin = new Thickness(8, 0, 0, 0) };
         private readonly TextBlock lblSpace = Hint("");
         private readonly CheckBox chkMods = new CheckBox { IsChecked = true, Margin = new Thickness(0, 14, 0, 0), VerticalContentAlignment = VerticalAlignment.Center };
+        private readonly UIElement listCard;
         private string? stage;   // what's happening after the copying (loading mods), shown instead of the copy progress
         private readonly ProgressBar bar = new ProgressBar { Height = 10, Maximum = 1, Margin = new Thickness(0, 14, 0, 0), Visibility = Visibility.Collapsed };
         private readonly TextBlock lblStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
@@ -73,7 +74,9 @@ namespace ARKServerCreationTool
 
             var list = Card();
             list.Children.Add(new ScrollViewer { Content = pnlServers, MaxHeight = 280, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            root.Children.Add((UIElement)list.Parent);
+            listCard = (UIElement)list.Parent;
+            listCard.Visibility = Visibility.Collapsed;   // nothing to list until an ASCT with servers is found
+            root.Children.Add(listCard);
 
             var to = Card();
             to.Children.Add(new TextBlock { Text = "Copy to", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
@@ -198,6 +201,7 @@ namespace ARKServerCreationTool
             lblFolder.Text = $"{loaded.Folder} · {loaded.Servers.Count} server{(loaded.Servers.Count == 1 ? "" : "s")}";
             lblStatus.Text = "";
             pnlServers.Children.Clear();
+            listCard.Visibility = loaded.Servers.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             boxes.Clear();
             sizes.Clear();
 

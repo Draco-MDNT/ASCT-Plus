@@ -12,9 +12,19 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 - **Mods load before the world goes in** when copying a server: ASCT+ runs the copy on an empty world until its mods are loaded,
   waits 4 more minutes, stops it, then puts the real world in, so ARK can't delete modded items and structures.
 
+- **Players per hour**: point at a bar in the dashboard chart to see how many different players were on during that hour.
+
 ### Changed
+- **New dashboard**: alerts for crashes and updates at the top, four numbers, a card for each running server and a short list
+  of the ones that are off. Each card shows that server's own player limit.
+- **New server page**: Overview is now the chart, who's playing, status and actions. There's one console, one message box and
+  one player list with kick and ban, all in Players & Console.
+- **Configure is now called Setup**: one page instead of tabs. **Live rates** and the **admin password** are in Game Settings.
+- **Backup settings are on the Backups page**: timed backups for that server, and how many to keep and the second copy for all
+  servers. They save as you change them.
+- **Drop-downs and sliders** use the app's colours, so they're no longer white in dark mode.
 - **Game Settings uses the whole page**: only a slim bar with search, **Files** and **Save** stays at the top, and everything
-  else scrolls. BattlEye and wild baby dinos moved into a Start-up options group. Copy from, Reload, Open folder and the
+  else scrolls, with a list of groups on the left. BattlEye and wild baby dinos moved into a Start-up options group. Copy from, Reload, Open folder and the
   two Notepad buttons are in the **Files** menu, and the file paths are at the bottom of the page.
 - **ARK version numbers are gone**: ASCT+ now only says whether your servers are up to date or need an update. The number came
   from each server's last log, so it was often an old one.

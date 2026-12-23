@@ -36,14 +36,6 @@ namespace ARKServerCreationTool
             public string Initial => Name.Length > 0 ? Name.Substring(0, 1).ToUpperInvariant() : "?";
         }
 
-        /// <summary>A mod row on the Overview's mods card.</summary>
-        public class ModMini
-        {
-            public int Position { get; set; }
-            public string Name { get; set; } = string.Empty;
-            public string Id { get; set; } = string.Empty;
-        }
-
         /// <summary>A backup row on the Backups tab.</summary>
         public class BackupRow
         {
@@ -129,11 +121,17 @@ namespace ARKServerCreationTool
                 case "backups": tabs_server.SelectedItem = tab_backups; break;
                 case "overview": tabs_server.SelectedItem = tab_overview; break;
                 case "configure": tabs_server.SelectedItem = tab_config; break;
+                case "setup": tabs_server.SelectedItem = tab_config; break;
                 default:
-                    // "configure:Live Rates" opens Configure on one of its own tabs
+                    // "configure:Restarts" opens Setup at one of its sections
                     if (tab != null && tab.Equals("configure:Mods", StringComparison.OrdinalIgnoreCase))
                     {
                         tabs_server.SelectedItem = tab_mods; // mods have their own tab on the server page
+                    }
+                    else if (tab != null && tab.Equals("configure:Live Rates", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tabs_server.SelectedItem = tab_settings; // live rates are part of Game Settings
+                        (host_settings.Content as GameSettingsView)?.ShowSection("Live rates");
                     }
                     else if (tab != null && tab.StartsWith("configure:", StringComparison.OrdinalIgnoreCase))
                     {
@@ -144,26 +142,29 @@ namespace ARKServerCreationTool
             }
         }
 
-        // ---------------- Configure tab ----------------
+        // ---------------- Setup tab ----------------
 
         private ServerConfigurationWindow? configView;
 
-        /// <summary>Builds the Configure tab from the current saved settings (so it never shows stale values).</summary>
+        /// <summary>Builds the Setup tab from the current saved settings (so it never shows stale values).</summary>
         private void BuildConfigTab()
         {
+            double scrolledTo = configView?.EmbeddedScroll?.VerticalOffset ?? 0;
             configView = new ServerConfigurationWindow(targetServerID, embedded: true);
             configView.EmbeddedSaved = () =>
             {
                 UpdateStatus();
                 UpdateGameControls();
                 RefreshModsMini();
-                BuildConfigTab(); // show what was just saved
+                BuildConfigTab(); // show what was just saved, at the same place
             };
 
             // Use the window's content as the tab's content (the window itself is never shown)
             var root = (UIElement)configView.Content;
             configView.Content = null;
             host_config.Content = root;
+            if (scrolledTo > 0 && configView.EmbeddedScroll is ScrollViewer scroll)
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => scroll.ScrollToVerticalOffset(scrolledTo)));
         }
 
         // Log, Game Settings and Mods are only created the first time their tab is opened
@@ -204,8 +205,6 @@ namespace ARKServerCreationTool
                 RefreshModsMini();
             }
         }
-
-        private void btn_mods_Click(object sender, RoutedEventArgs e) => ShowTab("mods");
 
         private void btn_fullConsole_Click(object sender, RoutedEventArgs e) => ShowTab("players");
 
@@ -256,13 +255,13 @@ namespace ARKServerCreationTool
                 {
                     int now = Math.Max(0, ServerMonitor.GetPlayerCount(targetServerID));
                     int peak = points.Count > 0 ? points.Max(p => p.Players) : 0;
-                    chart_server.SetData(points.Select(p => (double)p.Players).ToList(), Math.Max(1, Math.Max((int)targetServer.Slots, peak)));
+                    chart_server.SetData(points.Select(p => (double)p.Players).ToList(), Math.Max(1, Math.Max(targetServer.MaxPlayers, peak)));
                     lbl_chartBig.Text = running ? now.ToString() : "0";
-                    lbl_chartUnit.Text = running ? $"of {targetServer.Slots} players" : "server is off";
+                    lbl_chartUnit.Text = running ? $"of {targetServer.MaxPlayers} players" : "server is off";
                     if (peak > 0)
                     {
                         WebPanel.ChartPoint top = points.Last(p => p.Players == peak);
-                        int fullMinutes = points.Count(p => p.Players >= targetServer.Slots) * (range == "1h" ? 60 : range == "6h" ? 360 : 1440) / Math.Max(1, points.Count);
+                        int fullMinutes = points.Count(p => p.Players >= targetServer.MaxPlayers) * (range == "1h" ? 60 : range == "6h" ? 360 : 1440) / Math.Max(1, points.Count);
                         lbl_chartNote.Text = $"Peak {peak} at {top.Label}" + (fullMinutes > 0 ? $" · full for {fullMinutes} min" : string.Empty);
                     }
                     else
@@ -311,11 +310,11 @@ namespace ARKServerCreationTool
         private void ShowPlayers(List<PlayerEntry> players, string? problem)
         {
             ic_players.ItemsSource = players;
-            ic_playersMini.ItemsSource = players.Take(6).ToList();
+            ic_playersMini.ItemsSource = players.Take(12).ToList();
 
-            string count = problem == null ? $"{players.Count} of {targetServer.Slots} online" : "—";
+            string count = problem == null ? $"{players.Count} of {targetServer.MaxPlayers} online" : "—";
             lbl_playerCount.Text = count;
-            lbl_playersMini.Text = problem == null ? $"{players.Count} of {targetServer.Slots}" : "—";
+            lbl_playersMini.Text = problem == null ? $"{players.Count} of {targetServer.MaxPlayers}" : "—";
 
             string empty = problem ?? "Nobody is on right now.";
             lbl_noPlayers.Text = empty;
@@ -348,21 +347,15 @@ namespace ARKServerCreationTool
 
         private void AppendConsole(string text)
         {
-            foreach (TextBox box in new[] { txt_consoleOutput, txt_miniConsole })
-            {
-                box.AppendText(text + Environment.NewLine);
+            TextBox box = txt_consoleOutput;
+            box.AppendText(text + Environment.NewLine);
 
-                // Keep the console from growing forever
-                if (box.Text.Length > 20000)
-                {
-                    box.Text = box.Text.Substring(box.Text.Length - 15000);
-                }
-
-                box.ScrollToEnd();
-            }
+            // Keep the console from growing forever
+            if (box.Text.Length > 20000) box.Text = box.Text.Substring(box.Text.Length - 15000);
+            box.ScrollToEnd();
         }
 
-        /// <summary>Runs an admin command and shows the reply in both consoles.</summary>
+        /// <summary>Runs an admin command and shows the reply in the console.</summary>
         private async Task RunConsoleCommandAsync(string command)
         {
             command = command.Trim();
@@ -448,21 +441,6 @@ namespace ARKServerCreationTool
             }
         }
 
-        private async void txt_miniInput_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                e.Handled = true;
-                string text = txt_miniInput.Text;
-                txt_miniInput.Clear();
-                await RunConsoleCommandAsync(text);
-            }
-            else
-            {
-                HistoryKeys(txt_miniInput, e);
-            }
-        }
-
         private async void txt_messageInput_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter) return;
@@ -477,27 +455,6 @@ namespace ARKServerCreationTool
             string text = txt_consoleInput.Text;
             txt_consoleInput.Clear();
             await RunConsoleCommandAsync(text);
-        }
-
-        private async void btn_sendMessage_Click(object sender, RoutedEventArgs e)
-        {
-            string text = txt_consoleInput.Text;
-            txt_consoleInput.Clear();
-            await SendMessageAsync(text);
-        }
-
-        private async void btn_miniCommand_Click(object sender, RoutedEventArgs e)
-        {
-            string text = txt_miniInput.Text;
-            txt_miniInput.Clear();
-            await RunConsoleCommandAsync(text);
-        }
-
-        private async void btn_miniMessage_Click(object sender, RoutedEventArgs e)
-        {
-            string text = txt_miniInput.Text;
-            txt_miniInput.Clear();
-            await SendMessageAsync(text);
         }
 
         private async void btn_messagePlayers_Click(object sender, RoutedEventArgs e)
@@ -539,14 +496,7 @@ namespace ARKServerCreationTool
                 ASCTServerConfig server = targetServer;
                 List<ulong> all = server.modIDs.ToList();
                 int on = all.Count(id => !server.disabledModIDs.Contains(id));
-                lbl_modsMini.Text = all.Count == 0 ? "None" : $"{on} on · {all.Count - on} off";
-
-                ic_modsMini.ItemsSource = all
-                    .Select((id, i) => (id, pos: i + 1))
-                    .Where(x => !server.disabledModIDs.Contains(x.id))
-                    .Take(5)
-                    .Select(x => new ModMini { Position = x.pos, Id = x.id.ToString(), Name = config.GetModDisplayName(x.id) ?? $"Mod {x.id}" })
-                    .ToList();
+                lbl_modsMini.Text = all.Count == 0 ? "None" : all.Count == on ? $"{on} on" : $"{on} on, {all.Count - on} off";
             }
             catch (Exception)
             {
@@ -563,9 +513,6 @@ namespace ARKServerCreationTool
 
             btn_saveWorld.IsEnabled = isRunning && !isSaving && !restartInProgress;
             btn_sendCommand.IsEnabled = isRunning;
-            btn_sendMessage.IsEnabled = isRunning;
-            btn_miniCommand.IsEnabled = isRunning;
-            btn_miniMessage.IsEnabled = isRunning;
             btn_messagePlayers.IsEnabled = isRunning;
             btn_backupNow.IsEnabled = !isBackingUp && !restartInProgress;
             btn_restoreBackup.IsEnabled = !isBackingUp && !restartInProgress;
@@ -578,13 +525,11 @@ namespace ARKServerCreationTool
             lbl_pillText.SetResourceReference(TextBlock.ForegroundProperty, dotKey);
             pill_status.SetResourceReference(Border.BackgroundProperty, pillKey);
             lbl_pillText.Text = statusKind == "Online" ? "Online" : statusKind == "Starting" ? "Starting" : isRunning ? "Running" : "Stopped";
-            lbl_serverStatus.Content = server.IsRunningToString;
 
             // Memory card
             double ram = ServerMonitor.GetMemoryGb(targetServerID);
             double pcTotal = WebPanel.GetPcMemoryGb()?.TotalGb ?? 0;
-            lbl_ram.Text = isRunning && ram > 0 ? ram.ToString("0.0") : "0";
-            lbl_ramSub.Text = isRunning && pcTotal > 0 ? $"GB · {ram / pcTotal * 100:0}% of the PC" : isRunning ? "GB" : "GB · server is off";
+            lbl_ram.Text = !isRunning ? "Server is off" : ram <= 0 ? "Measuring…" : pcTotal > 0 ? $"{ram:0.0} GB of {pcTotal:0}" : $"{ram:0.0} GB";
             double track = grid_ramTrack.ActualWidth;
             if (track > 0) Motion.WidthTo(ram_fill, pcTotal > 0 ? track * Math.Clamp(ram / pcTotal, 0, 1) : 0);
 
@@ -594,7 +539,7 @@ namespace ARKServerCreationTool
 
             string updateStatus = server.UpdateStatusText;
             lbl_version.Text = updateStatus;
-            lbl_version.SetResourceReference(TextBlock.ForegroundProperty, updateStatus == "Update available" ? "WarningBrush" : "TextBrush");
+            lbl_version.SetResourceReference(TextBlock.ForegroundProperty, updateStatus == "Update available" ? "WarningBrush" : updateStatus == "Up to date" ? "SuccessBrush" : "TextBrush");
             if (DateTime.Now - backupsCheckedAt > TimeSpan.FromSeconds(60))
             {
                 backupsCheckedAt = DateTime.Now;
@@ -603,7 +548,7 @@ namespace ARKServerCreationTool
                 lbl_backupStatus.ToolTip = server.LastBackupText;
             }
 
-            btn_restartNow.Content = restartInProgress ? "✕  Cancel restart" : "⟳  Restart now";
+            btn_restartNow.Content = restartInProgress ? "Cancel restart" : "Restart";
             btn_restartNow.IsEnabled = restartInProgress || isRunning;
 
             DateTime? next = ScheduledRestartManager.GetNextScheduledRestart(server);
@@ -614,7 +559,7 @@ namespace ARKServerCreationTool
             else
             {
                 TimeSpan until = next.Value - DateTime.Now;
-                lbl_restartSchedule.Text = $"{next.Value:h:mm tt} · in {(int)until.TotalHours}h {until.Minutes}m";
+                lbl_restartSchedule.Text = $"{next.Value:h:mm tt}, in {(int)until.TotalHours}h {until.Minutes}m";
             }
 
             string restartStatus = ScheduledRestartManager.GetStatus(targetServerID);
@@ -630,7 +575,7 @@ namespace ARKServerCreationTool
 
         private void UpdateCrashCard(ASCTServerConfig server, bool isRunning, string statusKind)
         {
-            if (btn_whyCrash.IsEnabled) btn_whyCrash.Content = isRunning && statusKind == "Starting" ? "🩺  Why isn't it starting?" : "🩺  Why did it crash?";
+            if (btn_whyCrash.IsEnabled) btn_whyCrash.Content = isRunning && statusKind == "Starting" ? "Why isn't it starting?" : "Why did it crash?";
 
             CrashDiagnosis? d = CrashDiagnosisService.GetLatest(targetServerID);
             bool recent = d?.CrashTime is DateTime when && DateTime.Now - when < TimeSpan.FromHours(2);
@@ -662,7 +607,7 @@ namespace ARKServerCreationTool
 
             object label = btn_whyCrash.Content;
             btn_whyCrash.IsEnabled = false;
-            btn_whyCrash.Content = "🩺  Reading the logs…";
+            btn_whyCrash.Content = "Reading the logs…";
             try
             {
                 CrashDiagnosis fresh = await CrashDiagnosisService.DiagnoseAsync(server);
@@ -683,12 +628,6 @@ namespace ARKServerCreationTool
                 btn_whyCrash.IsEnabled = true;
                 btn_whyCrash.Content = label;
             }
-        }
-
-        private void btn_backupSettings_Click(object sender, RoutedEventArgs e)
-        {
-            BackupSettingsWindow.ShowSettings();
-            RefreshBackups();
         }
 
         private void btn_crashDismiss_Click(object sender, RoutedEventArgs e)
@@ -721,7 +660,7 @@ namespace ARKServerCreationTool
             lbl_serverCluster.Content = NoAccessKey(string.Join(" · ", parts));
 
             var cluster = config.Servers.Where(s => s.ClusterKey == server.ClusterKey).ToList();
-            lbl_clusterStatus.Content = NoAccessKey(isServerClustered ? $"{server.ClusterKey} · {cluster.Count(s => s.IsRunning)} of {cluster.Count} on" : "Not clustered");
+            lbl_clusterStatus.Text = isServerClustered ? $"{server.ClusterKey}, {cluster.Count(s => s.IsRunning)} of {cluster.Count} on" : "Not clustered";
 
             UpdateStartStopButtons();
         }
@@ -732,8 +671,8 @@ namespace ARKServerCreationTool
             bool actOnCluster = chk_entireCluster.IsChecked == true && server.ClusterKey != string.Empty;
             bool isRunning = server.IsRunning;
 
-            btn_start.Content = actOnCluster ? "▶  Start cluster" : "▶  Start";
-            btn_stop.Content = actOnCluster ? "■  Stop cluster" : "■  Stop";
+            btn_start.Content = actOnCluster ? "Start cluster" : "Start";
+            btn_stop.Content = actOnCluster ? "Stop cluster" : "Stop";
 
             bool canStart, canStop;
             if (actOnCluster)
@@ -757,6 +696,9 @@ namespace ARKServerCreationTool
 
         // ---------------- Backups ----------------
 
+        private TimedBackupCard? timedCard;
+        private BackupStorageCard? storageCard;
+
         private void RefreshBackups()
         {
             try
@@ -771,17 +713,18 @@ namespace ARKServerCreationTool
                 }).ToList();
                 lbl_noBackups.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-                long total = files.Sum(f => f.Length);
-                bool gb = total >= 1024L * 1024 * 1024;
-                lbl_backupSize.Text = gb ? (total / 1024d / 1024 / 1024).ToString("0.00") : (total / 1024d / 1024).ToString("0");
-                lbl_backupSizeSub.Text = $"{(gb ? "GB" : "MB")} for {files.Count} backup{(files.Count == 1 ? "" : "s")}";
-                lbl_backupKeep.Text = $"Newest {Math.Max(1, config.BackupsToKeep)}" + (config.BackupDailyDays > 0 ? $" + 1 a day for {config.BackupDailyDays} days" : "");
-                lbl_backupTimed.Text = TimedBackupManager.GetStatusText(targetServer);
-                string? second = BackupManager.GetSecondCopyFolder(targetServer);
-                lbl_backupSecond.Text = second ?? "Off";
-                lbl_backupSecond.ToolTip = second;
-                double free = BackupManager.GetFreeSpaceGb(targetServer.GameDirectory);
-                lbl_backupFree.Text = free < 0 ? "–" : $"{free:0} GB" + (free < config.BackupMinFreeGb ? " (low)" : "");
+                if (timedCard == null)
+                {
+                    timedCard = new TimedBackupCard(targetServerID) { Margin = new Thickness(0, 0, 0, 16) };
+                    storageCard = new BackupStorageCard(targetServerID);
+                    panel_backupCards.Children.Add(timedCard);
+                    panel_backupCards.Children.Add(storageCard);
+                }
+                else if (!panel_backupCards.IsKeyboardFocusWithin)   // don't undo what someone is typing
+                {
+                    timedCard.LoadValues();
+                    storageCard!.LoadValues();
+                }
             }
             catch (Exception)
             {

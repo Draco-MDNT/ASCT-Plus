@@ -7,7 +7,7 @@ using System.Windows.Threading;
 namespace ARKServerCreationTool
 {
     /// <summary>
-    /// Backs servers up while they run, on the schedule set in Configure → Restarts &amp; Updates (presets or a custom
+    /// Backs servers up while they run, on the schedule set on the Backups page (presets or a custom
     /// interval, optionally only between two times). The world is saved over RCON first, then zipped; players don't
     /// have to leave. Skipped when nobody has played since the last backup, when the save hasn't changed, during a
     /// restart or update, or when the drive is nearly full.

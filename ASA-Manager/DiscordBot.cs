@@ -310,7 +310,7 @@ namespace ARKServerCreationTool
                     List<string> players = await pm.GetPlayersAsync();
                     return players.Count == 0
                         ? $"Nobody is on **{server.Name}** right now."
-                        : $"**{players.Count}/{server.Slots}** online on **{server.Name}**:\n" + string.Join("\n", players.Select(p => $"• {p}"));
+                        : $"**{players.Count}/{server.MaxPlayers}** online on **{server.Name}**:\n" + string.Join("\n", players.Select(p => $"• {p}"));
                 }
 
                 case "start":
@@ -401,7 +401,7 @@ namespace ARKServerCreationTool
                     try
                     {
                         List<string> players = await server.ProcessManager.GetPlayersAsync();
-                        text.AppendLine($"   Players: {players.Count}/{server.Slots}{(players.Count > 0 ? " — " + string.Join(", ", players) : string.Empty)}");
+                        text.AppendLine($"   Players: {players.Count}/{server.MaxPlayers}{(players.Count > 0 ? " — " + string.Join(", ", players) : string.Empty)}");
                     }
                     catch (Exception)
                     {

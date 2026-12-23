@@ -39,6 +39,7 @@ namespace ARKServerCreationTool
             public DateTime? RestartAt;
             public int MissedChecks; // how many checks in a row the process wasn't found
             public int PlayerCount = -1;
+            public readonly HashSet<string> SeenPlayers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // since the last history sample
             public string? PlayerError;      // why the last player check failed (null = it worked)
             public int PlayerFailures;
             public bool PlayerErrorLogged;
@@ -55,7 +56,7 @@ namespace ARKServerCreationTool
         {
             ASCTServerConfig? server = ASCTGlobalConfig.Instance.Servers.FirstOrDefault(s => s.ID == serverID);
             if (server == null || !states.TryGetValue(serverID, out State? state) || !state.WasRunning || !server.ProcessManager.OnlineDetected) return "—";
-            return state.PlayerCount >= 0 ? $"{state.PlayerCount}/{server.Slots}" : "…";
+            return state.PlayerCount >= 0 ? $"{state.PlayerCount}/{server.MaxPlayers}" : "…";
         }
 
         /// <summary>Why the player count is unknown (null if it's fine).</summary>
@@ -81,12 +82,23 @@ namespace ARKServerCreationTool
         public static int GetPlayerCount(int serverID) =>
             states.TryGetValue(serverID, out State? state) && state.WasRunning ? state.PlayerCount : -1;
 
+        /// <summary>Everyone seen on the server since this was last asked (their IDs), for the players-per-hour chart. UI thread only.</summary>
+        public static string[] TakeSeenPlayers(int serverID)
+        {
+            if (!states.TryGetValue(serverID, out State? state)) return Array.Empty<string>();
+            string[] seen = state.SeenPlayers.ToArray();
+            state.SeenPlayers.Clear();
+            return seen;
+        }
+
         private static async Task RefreshPlayerCountAsync(ASCTServerConfig server, State state)
         {
             state.PlayerCheckRunning = true;
             try
             {
-                state.PlayerCount = (await server.ProcessManager.GetPlayersAsync()).Count;
+                List<(string Name, string Id)> players = await server.ProcessManager.GetPlayerEntriesAsync();
+                state.PlayerCount = players.Count;
+                foreach (var (name, id) in players) state.SeenPlayers.Add(id.Length > 0 ? id : "name:" + name);
                 state.PlayerError = null;
                 state.PlayerFailures = 0;
             }

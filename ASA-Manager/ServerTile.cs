@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -50,6 +51,15 @@ namespace ARKServerCreationTool
         public string PlayersSub { get => Get(); private set => Set(value); }
         public string PlayersShort { get => Get(); private set => Set(value); }
         public string CardSubText { get => Get(); private set => Set(value); }
+        public string RamText { get => Get(); private set => Set(value); }
+        public string BackupText { get => Get(); private set => Set(value); }
+        public string OffText { get => Get(); private set => Set(value); }
+        public string Crashed { get => Get(); private set => Set(value); }     // "1" = it's off because it crashed
+        public string IsOn { get => Get(); private set => Set(value); }        // "1" = on or starting: a card; otherwise a line under Off
+
+        // These read files, and tiles update every few seconds
+        private DateTime filesCheckedAt = DateTime.MinValue;
+        private DateTime? lastRan;
 
         public void Update()
         {
@@ -73,11 +83,41 @@ namespace ARKServerCreationTool
             bool online = Server.StatusKind == "Online";
             bool starting = Server.StatusKind == "Starting";
             PlayersBig = online && players >= 0 ? players.ToString() : online ? "…" : "0";
-            PlayersSub = online ? $"of {Server.Slots} players" : starting ? "starting up" : "server is off";
-            PlayersShort = online && players >= 0 ? $"{players}/{Server.Slots}" : starting ? "…" : string.Empty;
+            PlayersSub = online ? $"of {Server.MaxPlayers} players" : starting ? "starting up" : "server is off";
+            PlayersShort = online && players >= 0 ? $"{players}/{Server.MaxPlayers}" : starting ? "…" : string.Empty;
 
             string uptime = ServerMonitor.GetUptimeText(Server.ID);
-            CardSubText = $"Port {Server.GamePort} · " + (online && uptime.Length > 0 ? $"up {uptime}" : starting ? "loading the world" : Server.IsRunning ? "running" : "stopped");
+            CardSubText = $"port {Server.GamePort}, " + (online && uptime.Length > 0 ? $"up {uptime}" : starting ? "loading the world" : Server.IsRunning ? "running" : "stopped");
+
+            bool on = Server.IsRunning;
+            double ram = ServerMonitor.GetMemoryGb(Server.ID);
+            RamText = on && ram > 0 ? $"{ram:0.0} GB" : "—";
+            if (DateTime.Now - filesCheckedAt > TimeSpan.FromSeconds(30) || (IsOn == "1") != on)
+            {
+                filesCheckedAt = DateTime.Now;
+                try
+                {
+                    DateTime? backup = BackupManager.GetLastBackupTime(Server);
+                    BackupText = backup.HasValue ? ServerPanel.DescribeWhen(backup.Value).Replace("Today, ", "") : "None yet";
+                    var log = new System.IO.FileInfo(System.IO.Path.Combine(Server.GameDirectory, "ShooterGame", "Saved", "Logs", "ShooterGame.log"));
+                    lastRan = log.Exists ? log.LastWriteTime : null;
+                }
+                catch (Exception) { }
+            }
+            CrashDiagnosis? crash = on ? null : CrashDiagnosisService.GetLatest(Server.ID);
+            bool crashed = crash?.CrashTime != null && crash.Cause is not ("no-crash" or "online" or "stuck-loading");
+            Crashed = crashed ? "1" : "0";
+            OffText = crashed ? $"Crashed {Ago(crash!.CrashTime!.Value)}"
+                : lastRan.HasValue ? $"Last on {ServerPanel.DescribeWhen(lastRan.Value).Replace("Today, ", "today at ").Replace("Yesterday, ", "yesterday at ")}"
+                : System.IO.File.Exists(Server.EXEPath) ? "Hasn't been started yet" : "Not installed yet";
+            IsOn = on ? "1" : "0";
+        }
+
+        public static string Ago(DateTime time)
+        {
+            TimeSpan ago = DateTime.Now - time;
+            return ago.TotalMinutes < 1.5 ? "just now" : ago.TotalMinutes < 60 ? $"{ago.TotalMinutes:0} minutes ago"
+                : ago.TotalHours < 24 ? $"{(int)ago.TotalHours} hour{((int)ago.TotalHours == 1 ? "" : "s")} ago" : time.ToString("MMM d");
         }
 
         /// <summary>Makes the collection match the configured servers (same order), updating existing tiles in place.</summary>

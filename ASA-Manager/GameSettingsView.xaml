@@ -34,7 +34,9 @@
             <Button x:Name="btn_save" Grid.Column="2" Content="Save" Style="{StaticResource AccentButton}" Height="38" Width="120" Margin="8,0,0,0" Click="btn_save_Click"/>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <DockPanel Grid.Row="1">
+        <ContentControl x:Name="host_nav" DockPanel.Dock="Left" Focusable="False"/>
+        <ScrollViewer x:Name="scroll_page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,8">
                 <Border x:Name="banner_changed" Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
                     <Grid>
@@ -76,5 +78,6 @@
                 <TextBlock x:Name="lbl_files" Text="" Style="{StaticResource MutedText}" FontSize="11" Margin="4,0,0,8" TextWrapping="Wrap"/>
             </StackPanel>
         </ScrollViewer>
+        </DockPanel>
     </Grid>
 </UserControl>

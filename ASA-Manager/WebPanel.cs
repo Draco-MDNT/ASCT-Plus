@@ -179,6 +179,14 @@ namespace ARKServerCreationTool
             return points;
         }
 
+        /// <summary>Different players on all servers together, for each of the last 24 clock hours (the last one is this hour).</summary>
+        public static List<PlayerHours.Hour> GetPlayersPerHour()
+        {
+            List<PlayerHours.Seen> samples;
+            lock (historyLock) samples = history.Values.SelectMany(l => l).Select(s => new PlayerHours.Seen { Time = s.Time, Players = s.Players, Ids = s.Seen }).ToList();
+            return PlayerHours.Count(samples, DateTime.Now);
+        }
+
         /// <summary>The whole PC's memory in GB (used, total), or null.</summary>
         public static (double UsedGb, double TotalGb)? GetPcMemoryGb()
         {
@@ -970,6 +978,7 @@ namespace ARKServerCreationTool
             public int Players;     // -1 = unknown
             public double RamGb;
             public double Cpu;      // percent of the whole PC
+            public string[] Seen = Array.Empty<string>();   // IDs of everyone on since the last sample
         }
 
         private sealed class PcSample
@@ -990,15 +999,15 @@ namespace ARKServerCreationTool
             try
             {
                 DateTime now = DateTime.Now;
-                List<(int Id, bool Running, int Players, (DateTime startTime, TimeSpan cpuTime, long memoryBytes)? Stats)> rows =
+                List<(int Id, bool Running, int Players, string[] Seen, (DateTime startTime, TimeSpan cpuTime, long memoryBytes)? Stats)> rows =
                     await OnUi(() => ASCTGlobalConfig.Instance.Servers.Select(s =>
-                        (s.ID, s.IsRunning, ServerMonitor.GetPlayerCount(s.ID), s.IsRunning ? s.ProcessManager.GetProcessStats() : null)).ToList());
+                        (s.ID, s.IsRunning, ServerMonitor.GetPlayerCount(s.ID), ServerMonitor.TakeSeenPlayers(s.ID), s.IsRunning ? s.ProcessManager.GetProcessStats() : null)).ToList());
 
                 lock (historyLock)
                 {
                     foreach (var row in rows)
                     {
-                        var sample = new Sample { Time = now, Running = row.Running, Players = row.Running ? row.Players : 0 };
+                        var sample = new Sample { Time = now, Running = row.Running, Players = row.Running ? row.Players : 0, Seen = row.Seen };
 
                         if (row.Stats is { } stats)
                         {
@@ -1224,7 +1233,7 @@ namespace ARKServerCreationTool
                     kind = server.StatusKind,          // Online / Starting / Stopped
                     status = server.IsRunningToString,
                     players = ServerMonitor.GetPlayerCount(server.ID),
-                    slots = server.Slots,
+                    slots = server.MaxPlayers,
                     stats = server.StatsText,
                     version = Safe(() => server.VersionText),
                     update = Safe(() => server.UpdateStatusText),

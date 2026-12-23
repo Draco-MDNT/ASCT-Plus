@@ -13,7 +13,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="12,24,32,20">
+    <Grid Margin="12,40,32,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -39,9 +39,9 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="btn_saveWorld" Content="Save world" Style="{StaticResource CardButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_saveWorld_Click" ToolTip="Tells the server to save the world right now (Ctrl+S)"/>
-                <Button x:Name="btn_restartNow" Content="⟳  Restart now" Style="{StaticResource CardButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_restartNow_Click" ToolTip="Warns players, saves, shuts down cleanly, checks for updates and starts again (Ctrl+R)"/>
-                <Button x:Name="btn_start" Content="▶  Start" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_start_Click"/>
-                <Button x:Name="btn_stop" Content="■  Stop" Style="{StaticResource CardButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_stop_Click" ToolTip="Saves the world, then stops the server"/>
+                <Button x:Name="btn_restartNow" Content="Restart" Style="{StaticResource CardButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_restartNow_Click" ToolTip="Warns players, saves, shuts down cleanly, checks for updates and starts again (Ctrl+R)"/>
+                <Button x:Name="btn_start" Content="Start" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_start_Click"/>
+                <Button x:Name="btn_stop" Content="Stop" Style="{StaticResource CardButton}" Height="44" Padding="18,0" Margin="0,0,8,0" Click="btn_stop_Click" ToolTip="Saves the world, then stops the server"/>
             </StackPanel>
         </Grid>
 
@@ -118,124 +118,80 @@
 
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <Grid Margin="0,0,0,12">
-                                        <TextBlock Text="Console" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
-                                        <Button Content="Open full console" Height="30" Padding="12,0" FontSize="12" HorizontalAlignment="Right" Click="btn_fullConsole_Click"/>
-                                    </Grid>
-                                    <TextBox x:Name="txt_miniConsole" IsReadOnly="True" Height="130" TextWrapping="Wrap" VerticalContentAlignment="Top"
-                                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="13" Padding="14,10"/>
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="txt_miniInput" Tag="Admin command, e.g. SetTimeOfDay 12:00" Height="44" FontFamily="Consolas" FontSize="13" Padding="16,0" PreviewKeyDown="txt_miniInput_PreviewKeyDown"
-                                                 ToolTip="Type an admin command (e.g. ListPlayers, SetTimeOfDay 12:00) or a message"/>
-                                        <Button x:Name="btn_miniMessage" Grid.Column="1" Content="Message players" Height="44" Padding="16,0" Margin="8,0,0,0" Click="btn_miniMessage_Click" ToolTip="Shows the text to everyone in the game"/>
-                                        <Button x:Name="btn_miniCommand" Grid.Column="2" Content="Run command" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="8,0,0,0" Click="btn_miniCommand_Click" ToolTip="Runs the text as an admin console command (Enter)"/>
-                                    </Grid>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <Button DockPanel.Dock="Right" Content="Players &amp; Console" Height="30" Padding="13,0" FontSize="12" Click="btn_fullConsole_Click" ToolTip="Kick, ban, message players and run commands"/>
+                                        <TextBlock x:Name="lbl_playersMini" DockPanel.Dock="Right" Text="—" Style="{StaticResource MutedText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <TextBlock Text="Playing now" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <ItemsControl x:Name="ic_playersMini">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><local:AutoGrid MinItemWidth="200" ColumnGap="12" RowGap="12" MaxColumns="4"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="17" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
+                                                        <TextBlock Text="{Binding Initial}" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="lbl_noPlayersMini" Text="Nobody is on right now." Style="{StaticResource MutedText}" FontSize="13" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
 
-                        <!-- Right: players, memory/details, mods -->
+                        <!-- Right: status and actions -->
                         <StackPanel Grid.Column="2">
                             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                                 <StackPanel>
-                                    <Grid Margin="0,0,0,10">
-                                        <TextBlock Text="Players online" Style="{StaticResource CardLabel}"/>
-                                        <TextBlock x:Name="lbl_playersMini" Text="—" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                    <DockPanel Margin="0,0,0,14">
+                                        <TextBlock x:Name="lbl_stats" DockPanel.Dock="Right" Text="" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Status" FontSize="16" FontWeight="Bold"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,11">
+                                        <TextBlock x:Name="lbl_ram" DockPanel.Dock="Right" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Memory" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <Grid x:Name="grid_ramTrack" Height="8" Margin="0,-4,0,13">
+                                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="4"/>
+                                        <Border x:Name="ram_fill" Background="{DynamicResource AccentBrush}" CornerRadius="4" HorizontalAlignment="Left" Width="0"/>
                                     </Grid>
-                                    <ItemsControl x:Name="ic_playersMini">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,0,0,10">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
-                                                        <TextBlock Text="{Binding Initial}" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
-                                                        <TextBlock Text="{Binding ShortId}" Style="{StaticResource MutedText}" FontFamily="Consolas"/>
-                                                    </StackPanel>
-                                                    <Button Grid.Column="2" Content="Kick" Style="{StaticResource DangerSoftButton}" Height="30" Padding="13,0" FontSize="12" Click="btn_kick_Click" Tag="{Binding}"/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <TextBlock x:Name="lbl_noPlayersMini" Text="Nobody is on right now." Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,0,4" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                                <StackPanel>
-                                    <TextBlock Text="Memory" Style="{StaticResource CardLabel}"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                        <TextBlock x:Name="lbl_ram" Text="0" Style="{StaticResource BigNumber}" FontSize="34"/>
-                                        <TextBlock x:Name="lbl_ramSub" Text="GB" Style="{StaticResource MutedText}" FontSize="14" VerticalAlignment="Bottom" Margin="6,0,0,7"/>
-                                    </StackPanel>
-                                    <Grid x:Name="grid_ramTrack" Height="10" Margin="0,8,0,12">
-                                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="5"/>
-                                        <Border x:Name="ram_fill" Background="{DynamicResource AccentBrush}" CornerRadius="5" HorizontalAlignment="Left" Width="0"/>
-                                    </Grid>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Grid.Row="0" Text="Running" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="lbl_stats" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Row="1" Text="ARK update" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lbl_version" Text="—" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Row="2" Text="Daily restart" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="lbl_restartSchedule" Text="Off" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Row="3" Text="Cluster" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                        <Label Grid.Row="3" Grid.Column="1" x:Name="lbl_clusterStatus" Content="Not clustered" Padding="0" FontSize="13" FontWeight="Medium" HorizontalAlignment="Right"/>
-                                        <TextBlock Grid.Row="4" Text="Last backup" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
-                                        <TextBlock Grid.Row="4" Grid.Column="1" x:Name="lbl_backupStatus" Text="No backups yet" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                    </Grid>
-                                    <Label x:Name="lbl_serverStatus" Content="" Visibility="Collapsed"/>
-                                    <TextBlock x:Name="lbl_controlStatus" Text="" Style="{StaticResource MutedText}" Margin="0,10,0,0" TextWrapping="Wrap"/>
-                                    <CheckBox x:Name="chk_entireCluster" Style="{StaticResource Switch}" Margin="0,12,0,0" Click="chk_entireCluster_Click"
-                                              ToolTip="When on, Start and Stop act on every server in this cluster">
-                                        <TextBlock Text="Start and stop the whole cluster" FontSize="13" TextWrapping="Wrap"/>
-                                    </CheckBox>
-                                    <Button x:Name="btn_updateThis" Content="⬇  Update this server" Height="40" Margin="0,12,0,0" Click="btn_updateThis_Click" ToolTip="Saves, backs up and updates this server, then starts it again if it was running"/>
-                                    <Button x:Name="btn_whyCrash" Content="🩺  Why did it crash?" Height="40" Margin="0,8,0,0" Click="btn_whyCrash_Click" ToolTip="Reads the server's log and ARK's crash report and explains in plain English why it crashed or won't start, and what to do"/>
+                                    <DockPanel Margin="0,0,0,11">
+                                        <TextBlock x:Name="lbl_version" DockPanel.Dock="Right" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="ARK update" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,11">
+                                        <TextBlock x:Name="lbl_restartSchedule" DockPanel.Dock="Right" Text="Off" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Daily restart" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,11">
+                                        <TextBlock x:Name="lbl_backupStatus" DockPanel.Dock="Right" Text="None yet" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Last backup" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,11">
+                                        <TextBlock x:Name="lbl_modsMini" DockPanel.Dock="Right" Text="None" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Mods" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,0">
+                                        <TextBlock x:Name="lbl_clusterStatus" DockPanel.Dock="Right" Text="Not clustered" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Cluster" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="lbl_controlStatus" Text="" Style="{StaticResource MutedText}" Margin="0,12,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <Grid Margin="0,0,0,10">
-                                        <TextBlock Text="Mods" Style="{StaticResource CardLabel}"/>
-                                        <TextBlock x:Name="lbl_modsMini" Text="" Style="{StaticResource MutedText}" FontSize="13" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                    <ItemsControl x:Name="ic_modsMini">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,0,0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="22"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Position}" Style="{StaticResource MutedText}" FontSize="13"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Grid.Column="2" Text="{Binding Id}" Style="{StaticResource MutedText}" FontFamily="Consolas" Margin="8,0,0,0"/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <Button x:Name="btn_mods" Content="🧩  Manage mods" Height="40" Margin="0,6,0,0" Click="btn_mods_Click" ToolTip="Add, remove, reorder, turn on/off and copy mods"/>
+                                    <TextBlock Text="Actions" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
+                                    <Button x:Name="btn_updateThis" Content="Update this server" Height="40" Click="btn_updateThis_Click" ToolTip="Saves, backs up and updates this server, then starts it again if it was running"/>
+                                    <Button x:Name="btn_whyCrash" Content="Why did it crash?" Height="40" Margin="0,8,0,0" Click="btn_whyCrash_Click" ToolTip="Reads the server's log and ARK's crash report and explains in plain English why it crashed or won't start, and what to do"/>
+                                    <CheckBox x:Name="chk_entireCluster" Style="{StaticResource Switch}" Margin="0,14,0,0" Click="chk_entireCluster_Click"
+                                              ToolTip="When on, Start and Stop act on every server in this cluster">
+                                        <TextBlock Text="Start and stop the whole cluster" FontSize="13" TextWrapping="Wrap"/>
+                                    </CheckBox>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -264,7 +220,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="txt_messageInput" Tag="Message everyone in the game…" Height="44" Padding="16,0" PreviewKeyDown="txt_messageInput_PreviewKeyDown" ToolTip="A message everyone in the game will see"/>
-                                <Button x:Name="btn_messagePlayers" Grid.Column="1" Content="Message players" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="8,0,0,0" Click="btn_messagePlayers_Click"/>
+                                <Button x:Name="btn_messagePlayers" Grid.Column="1" Content="Send message" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="8,0,0,0" Click="btn_messagePlayers_Click"/>
                             </Grid>
                             <TextBlock x:Name="lbl_noPlayers" DockPanel.Dock="Top" Text="Nobody is on right now." Style="{StaticResource MutedText}" FontSize="14" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -312,10 +268,9 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBox x:Name="txt_consoleInput" Tag="Type a command, then press Enter" Height="44" FontFamily="Consolas" FontSize="13" Padding="16,0" PreviewKeyDown="txt_consoleInput_PreviewKeyDown"
+                                <TextBox x:Name="txt_consoleInput" Tag="Admin command, then Enter" Height="44" FontFamily="Consolas" FontSize="13" Padding="16,0" PreviewKeyDown="txt_consoleInput_PreviewKeyDown"
                                          ToolTip="Type an admin command (e.g. ListPlayers, SetTimeOfDay 12:00, DestroyWildDinos), then press Enter. Up/Down for history."/>
-                                <Button x:Name="btn_sendMessage" Grid.Column="1" Content="Message players" Height="44" Padding="14,0" Margin="8,0,0,0" Click="btn_sendMessage_Click" ToolTip="Shows the text to everyone in the game"/>
-                                <Button x:Name="btn_sendCommand" Grid.Column="2" Content="Run command" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="8,0,0,0" Click="btn_sendCommand_Click" ToolTip="Runs the text as an admin console command (Enter)"/>
+                                <Button x:Name="btn_sendCommand" Grid.Column="1" Content="Run command" Style="{StaticResource AccentButton}" Height="44" Padding="18,0" Margin="8,0,0,0" Click="btn_sendCommand_Click" ToolTip="Runs the text as an admin console command (Enter)"/>
                             </Grid>
                             <TextBox x:Name="txt_consoleOutput" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
                                      VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="13" Padding="14,10"/>
@@ -325,12 +280,6 @@
             </TabItem>
 
             <!-- ======================= GAME SETTINGS ======================= -->
-            <!-- ======================= CONFIGURE ======================= -->
-            <!-- Built fresh each time the tab is opened (see tabs_server_SelectionChanged) -->
-            <TabItem x:Name="tab_config" Header="Configure">
-                <ContentControl x:Name="host_config"/>
-            </TabItem>
-
             <TabItem x:Name="tab_settings" Header="Game Settings">
                 <ContentControl x:Name="host_settings"/>
             </TabItem>
@@ -344,9 +293,9 @@
             <TabItem x:Name="tab_backups" Header="Backups">
                 <Grid Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*" MinWidth="280"/>
+                        <ColumnDefinition Width="372"/>
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" Style="{StaticResource Card}">
@@ -354,11 +303,14 @@
                             <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
                                 <TextBlock Text="Backups" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="btn_openBackups" Content="Open backups" Height="36" Padding="14,0" Margin="0,0,6,0" Click="btn_openBackups_Click" ToolTip="Opens the folder where backups are kept"/>
-                                    <Button x:Name="btn_openSaveFolder" Content="Open save folder" Height="36" Padding="14,0" Margin="0,0,6,0" Click="btn_openSaveFolder_Click" ToolTip="Opens the folder with the server's save files so you can replace them yourself"/>
                                     <Button x:Name="btn_backupNow" Content="Back up now" Style="{StaticResource AccentButton}" Height="36" Padding="16,0" Click="btn_backupNow_Click" ToolTip="Saves the world (if running) and zips the saved game into the backups folder (Ctrl+B)"/>
                                 </StackPanel>
                             </Grid>
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <Button x:Name="btn_restoreBackup" Content="Restore from a file…" Height="34" Padding="14,0" Margin="0,0,6,0" Click="btn_restoreBackup_Click" ToolTip="Pick any backup zip to restore. The current save is backed up first."/>
+                                <Button x:Name="btn_openBackups" Content="Open backups" Height="34" Padding="14,0" Margin="0,0,6,0" Click="btn_openBackups_Click" ToolTip="Opens the folder where backups are kept"/>
+                                <Button x:Name="btn_openSaveFolder" Content="Open save folder" Height="34" Padding="14,0" Margin="0,0,6,0" Click="btn_openSaveFolder_Click" ToolTip="Opens the folder with the server's save files so you can replace them yourself"/>
+                            </WrapPanel>
                             <TextBlock x:Name="lbl_noBackups" DockPanel.Dock="Top" Text="No backups yet. ASCT makes one before every update, or press Back up now." Style="{StaticResource MutedText}" FontSize="14" Margin="0,10,0,0" TextWrapping="Wrap"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="ic_backups">
@@ -390,39 +342,17 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
-                        <StackPanel>
-                            <TextBlock Text="Backup space" Style="{StaticResource CardLabel}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                <TextBlock x:Name="lbl_backupSize" Text="0" Style="{StaticResource BigNumber}" FontSize="34"/>
-                                <TextBlock x:Name="lbl_backupSizeSub" Text="" Style="{StaticResource MutedText}" FontSize="14" VerticalAlignment="Bottom" Margin="6,0,0,7"/>
-                            </StackPanel>
-                            <Grid Margin="0,10,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                <TextBlock Text="Automatic" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                <TextBlock Grid.Column="1" Text="Before every update" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap"/>
-                                <TextBlock Grid.Row="1" Text="Timed" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lbl_backupTimed" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
-                                <TextBlock Grid.Row="2" Text="Keep" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="lbl_backupKeep" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
-                                <TextBlock Grid.Row="3" Text="Second copy" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="lbl_backupSecond" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextWrapping="Wrap" Margin="0,0,0,7"/>
-                                <TextBlock Grid.Row="4" Text="Free space" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,0"/>
-                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="lbl_backupFree" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right"/>
-                            </Grid>
-                            <Button x:Name="btn_backupSettings" Content="Backup settings…" Height="36" Margin="0,12,0,0" Click="btn_backupSettings_Click"
-                                    ToolTip="How many to keep, the free-space limit and the second-copy drive. The timed schedule is in Configure → Restarts &amp; Updates."/>
-                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="12" Padding="12,9" Margin="0,12,0,0">
-                                <TextBlock Text="Stop the server before replacing save files yourself." Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
-                            </Border>
-                            <Button x:Name="btn_restoreBackup" Content="Restore from a file…" Height="40" Margin="0,12,0,0" Click="btn_restoreBackup_Click" ToolTip="Pick any backup zip to restore. The current save is backed up first."/>
-                        </StackPanel>
-                    </Border>
+                    <!-- The schedule (this server) and storage (all servers) cards, see ServerCards.cs -->
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="panel_backupCards"/>
+                    </ScrollViewer>
                 </Grid>
+            </TabItem>
+
+            <!-- ======================= SETUP ======================= -->
+            <!-- Built fresh each time the tab is opened (see tabs_server_SelectionChanged) -->
+            <TabItem x:Name="tab_config" Header="Setup">
+                <ContentControl x:Name="host_config"/>
             </TabItem>
 
             <!-- ======================= LOG ======================= -->

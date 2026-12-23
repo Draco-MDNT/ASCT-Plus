@@ -258,7 +258,7 @@ namespace ARKServerCreationTool
             // A folder Windows can't create (e.g. a "*" from the server name) would make DepotDownloader fail
             if (!Directory.Exists(targetServer.GameDirectory) && PathSafety.CheckFolderPath(targetServer.GameDirectory) is string pathProblem)
             {
-                WriteToUpdateOutput($"ERROR: Can't install this server: {pathProblem} Change the install folder in Configure, then try again.");
+                WriteToUpdateOutput($"ERROR: Can't install this server: {pathProblem} Change the install folder in Setup, then try again.");
                 ActivityLog.Write(targetServer.Name, $"ERROR: Can't install: {pathProblem}");
                 return -1;
             }

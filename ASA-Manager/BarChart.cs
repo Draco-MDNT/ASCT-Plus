@@ -17,9 +17,21 @@ namespace ARKServerCreationTool
         private double[] values = Array.Empty<double>();
         private double max = 1;
         private bool grownOnce;
+        private int? hovered;
+
+        /// <summary>The bar the mouse is on (null = none), so the page can show that bar's numbers.</summary>
+        public event Action<int?>? HoverChanged;
+        public int? Hovered => hovered;
 
         public BarChart()
         {
+            Background = Brushes.Transparent;   // so the gaps and the space above a bar count as that bar too
+            MouseMove += (s, e) =>
+            {
+                double width = ActualWidth;
+                SetHovered(bars.Count == 0 || width <= 0 ? null : Math.Clamp((int)(e.GetPosition(this).X / width * bars.Count), 0, bars.Count - 1));
+            };
+            MouseLeave += (s, e) => SetHovered(null);
             SizeChanged += (s, e) => Layout(animate: !grownOnce); // first real size: grow in
             IsVisibleChanged += (s, e) =>
             {
@@ -61,10 +73,23 @@ namespace ARKServerCreationTool
 
             for (int i = 0; i < bars.Count; i++)
             {
-                bars[i].SetResourceReference(Border.BackgroundProperty, i == bars.Count - 1 ? "AccentBrush" : "BarBrush");
+                Paint(i);
             }
 
             Layout(animate: true);
+        }
+
+        private void Paint(int i) =>
+            bars[i].SetResourceReference(Border.BackgroundProperty, i == hovered ? "TextBrush" : i == bars.Count - 1 ? "AccentBrush" : "BarBrush");
+
+        private void SetHovered(int? index)
+        {
+            if (index == hovered) return;
+            int? before = hovered;
+            hovered = index;
+            if (before is int b && b < bars.Count) Paint(b);
+            if (index is int n && n < bars.Count) Paint(n);
+            HoverChanged?.Invoke(index);
         }
 
         private void Layout(bool animate)

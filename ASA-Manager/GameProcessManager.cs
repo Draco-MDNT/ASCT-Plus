@@ -365,13 +365,13 @@ namespace ARKServerCreationTool
                     $"Nothing is answering on RCON port {server.EffectiveRconPort}.\n\n" +
                     "The server only answers once it has fully started (a few minutes). If it has been running a while, " +
                     "another program may be using this port, or Windows may have reserved it (common with Hyper-V, WSL or Docker). " +
-                    "Pick a different RCON port in Configure → Admin & RCON (for example 32330) and restart the server.");
+                    "Pick a different RCON port in Setup → Admin & RCON (for example 32330) and restart the server.");
             }
             catch (UnauthorizedAccessException)
             {
                 throw new InvalidOperationException(
                     $"Something answered on RCON port {server.EffectiveRconPort} but refused ASCT+'s admin password. " +
-                    "The admin password in Configure → Admin & RCON must match ServerAdminPassword in GameUserSettings.ini " +
+                    "The admin password (Game Settings → Server) must match ServerAdminPassword in GameUserSettings.ini " +
                     "(leave it blank to use the file's), or another program is using that port.");
             }
             catch (TimeoutException)

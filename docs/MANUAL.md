@@ -18,7 +18,7 @@ The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the phon
 6. [The dashboard](#6-the-dashboard)
 7. [A server's page](#7-a-servers-page)
    - [Overview](#71-overview) · [Players & Console](#72-players--console) · [Game Settings](#73-game-settings) · [Mods](#74-mods) · [Backups](#75-backups) · [Log](#76-log)
-8. [Configuring a server](#8-configuring-a-server)
+8. [Setting up a server](#8-setting-up-a-server)
    - [Extra launch arguments](#81-extra-launch-arguments) · [Live rates](#82-live-rates-change-rates-without-a-restart)
 9. [Daily restarts, crash recovery and backups](#9-daily-restarts-crash-recovery-and-backups)
 10. [Updating ARK servers (the Updater)](#10-updating-ark-servers-the-updater)
@@ -102,7 +102,7 @@ Good to know:
 - **Don't run the same server in both tools at once.** They use the same ports.
 - **Ports, RCON and passwords carry over**: game port, RCON port, admin password and join password. If ASCT+ already uses a
   port (or RCON was on 27015, which Steam often takes), the copy gets a free one and ASCT+ tells you the new number.
-- **Start when ASCT+ opens** is turned off for the copies. Turn it on in Configure when you've switched over, and turn it
+- **Start when ASCT+ opens** is turned off for the copies. Turn it on in Setup when you've switched over, and turn it
   off in the original.
 - Playing on the copy doesn't change the original's world, so delete the original only when you're happy with ASCT+.
 
@@ -157,7 +157,7 @@ Click **Save** when you're done.
    - **Server name**: only used inside ASCT+. The name players see is set in Game Settings.
    - **Map**: pick an official map. Use **Check for maps** if a new map came out (see [section 11](#11-new-official-maps)).
    - **Install folder**, **Cluster** (optional), **Game port**. The install folder follows the server name as you
-     type it (until you edit the folder yourself). Folder names can't contain `* ? : | " < >`: Configure warns you
+     type it (until you edit the folder yourself). Folder names can't contain `* ? : | " < >`: ASCT+ warns you
      and won't save one Windows can't create.
 3. Click **Save**. The **Updater** opens with the new server selected.
 4. Click **Update Selected Servers**. The first time, ASCT+ offers to download **DepotDownloader**
@@ -170,11 +170,16 @@ Click **Save** when you're done.
 
 ![Dashboard](images/desktop-dashboard.png)
 
-- **Players online, all servers**: total players now, with a 24-hour chart and the peak.
-- **PC memory**: how much of the PC's memory is in use, and which server uses the most.
-- **Servers**: how many are online, one square per server (green online, amber starting, grey off), and the next daily restart.
-- **Your servers**: one card per server with its status, players, port and **Start/Stop** and **Open** buttons.
-- **Start all / Stop all / Update all servers** at the top right.
+- **Alerts** at the top: a server that crashed or needs an ARK update gets its own line with a button to fix it, and
+  **Dismiss**. When nothing needs you, there's nothing here.
+- **Four numbers**: players online, servers online, PC memory (and which server uses the most) and the next daily restart.
+- **Running**: one card per running server with its players out of that server's own limit, memory, last backup, and
+  **Open** and **Stop**.
+- **Off**: servers that aren't running, in a short list with **Start** and why they're off (for example, crashed).
+- **Players in the last 24 hours**: one bar per hour. Point at a bar to see how many different players were on during that
+  hour. Someone who leaves and comes back, or moves between your servers, counts once. It fills in while ASCT+ is open.
+- **Latest activity**: the newest lines from Activity. **See all** opens the rest.
+- **Start all**, **Stop all**, **Update all** and **Add server** at the top right.
 - The **⋯** button on a card opens every action for that server:
 
 ![Server menu](images/desktop-server-menu.png)
@@ -190,18 +195,17 @@ Discord, and **Open the full manual (PDF)** opens this manual.
 ## 7. A server's page
 
 Click a server in the sidebar or **Open** on its card. The header shows its name, status and map,
-with **Save world**, **Restart now** and **Start/Stop**. Below it are the tabs: **Overview**, **Players & Console**,
-**Configure** (see [section 8](#8-configuring-a-server)), **Game Settings**, **Mods**, **Backups** and **Log**.
+with **Save world**, **Restart** and **Start/Stop**. Below it are the tabs: **Overview**, **Players & Console**,
+**Game Settings**, **Mods**, **Backups**, **Setup** (see [section 8](#8-setting-up-a-server)) and **Log**.
 
 ### 7.1 Overview
 
 ![Server overview](images/desktop-server-overview.png)
 
 - **Chart**: Players, RAM or CPU over the last 1 hour, 6 hours or 24 hours. History is kept while ASCT+ runs.
-- **Console**: run an admin command or send a message without leaving the page.
-- **Players online**: who's on, for how long, with **Kick**.
-- **Memory**: this server's memory, uptime, CPU, whether it needs an ARK update, daily restart, cluster and last backup, plus **Update this server**.
-- **Mods**: the first mods in load order, and a shortcut to the Mods tab.
+- **Playing now**: who's on. **Players & Console** opens the full list, where you can message, kick or ban.
+- **Status**: memory, uptime, CPU, whether it needs an ARK update, daily restart, last backup, mods and cluster.
+- **Actions**: **Update this server**, **Why did it crash?**, and a switch to start and stop the whole cluster together.
 
 The same page in light mode:
 
@@ -222,7 +226,7 @@ The same page in light mode:
   Change the game speed in game instead: open the console (**Tab**), type `enablecheats <admin password>`, then
   `admincheat slomo 1` (1 is normal speed).
 
-RCON must be on for this tab (it is by default). See [section 8](#8-configuring-a-server).
+RCON must be on for this tab (it is by default). See [section 8](#8-setting-up-a-server).
 
 ### 7.3 Game Settings
 
@@ -233,15 +237,18 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 | Group | Settings |
 |---|---|
 | **Server** | Name players see, **game mode (PvP or PvE)**, join password, **admin password**, log admin commands to chat, message of the day, third person, crosshair, map position, join/leave messages |
-| **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
+| **Start-up options** | BattlEye off, wild baby dinos off |
+| **Live rates** | Change rates while the server runs, without a restart (see [section 8.2](#82-live-rates-change-rates-without-a-restart)) |
+| **Rates** | XP, taming, harvesting, resource respawn, difficulty, day/night, hunger and thirst |
+| **Breeding** | Mating interval and speed, egg hatching, baby growth, imprinting |
 | **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), anyone can imprint, dino damage, speed leveling (ground and flyers), flyer stamina recovery |
 | **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |
 | **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, fog off |
+| **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
 | **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
-| **Rates** | XP, taming, harvesting, resource respawn, difficulty, day/night, hunger and thirst |
-| **Breeding** | Mating interval and speed, egg hatching, baby growth, imprinting |
 | **Dragontopia** | Only shown when the server's map is Dragontopia: how often the Elemental Island shuts down (1 = every 3 in-game days, 0.5 = every 6) and how long each shutdown lasts. 0 for *how often* keeps it always shut down (safe); 0 for *how long* keeps it always charged (dangerous) |
 
+- The list on the left jumps to a group, and shows where you are as you scroll.
 - **Search** box at the top: type part of a setting's name (for example *taming*, *xp* or *password*) to show only
   matching settings.
 - **Admin password** (Server group): the `ServerAdminPassword` players use in game to turn on admin commands.
@@ -253,8 +260,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
   server with `-NoWildBabies`). It's saved right away and applies the next time the server starts. Babies already in
   the world aren't removed; to clear them, start once with `-ForceRespawnDinos` (see [section 8.1](#81-extra-launch-arguments)).
 - Hover over a setting to see what it does. Click **Save** to write the files.
-- The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
-  In the **Files** menu, **Open folder** opens their folder, and **Reload from files** picks up changes made outside ASCT+.
+- The **Files** menu opens **GameUserSettings.ini** and **Game.ini** for anything not listed. **Open folder** opens their folder, and **Reload from files** picks up changes made outside ASCT+.
 - **Files → Copy settings from…** copies settings from another server or from `.ini` files on the PC:
 
 ![Copy settings](images/desktop-copy-settings.png)
@@ -296,25 +302,25 @@ leaves them in place.
   somewhere else. The current save is backed up first, so a restore can be undone. If the server is
   running, it saves and shuts down first and is **not** started again automatically.
 - **Open backups** and **Open save folder** open those folders in Explorer.
-- The card on the right shows the **timed backup** schedule, what's kept, the **second copy** folder and free space.
-  **Backup settings…** changes them.
+- On the right: **Timed backups** for this server, and **Storage** (how many to keep, free space, second copy), which is
+  shared by all servers. Changes there are saved as you make them.
 - A backup marked **⚠ Looked wrong when made** had a problem (the save didn't look like a valid ARK save, or it was
   much smaller than the last backup). Check before restoring it. While the newest backup is marked like this, ASCT+
   deletes nothing older.
 
-**Timed backups** (Configure → Restarts & Updates): back a server up while it runs, with no restart. Pick a preset
+**Timed backups** (on the right of the Backups tab): back a server up while it runs, with no restart. Pick a preset
 (every 30 minutes, hour, 2, 3, 6 or 12 hours, once a day) or **Custom…** and type any interval (`45m`, `90`, `1.5h`,
-`4 hours`, `1:30`; 10 minutes or more). Tick **Only between** to limit them to a time range (it can cross midnight,
+`4 hours`, `1:30`; 10 minutes or more). Turn on **Only between two times** to limit them to a time range (it can cross midnight,
 e.g. 18:00 to 02:00). The world is saved first, then zipped while players keep playing. A timed backup is skipped
-when nobody has played since the last backup (untick to back up anyway), when the save hasn't changed, during a
+when nobody has played since the last backup (turn off **Skip if nobody has played** to back up anyway), when the save hasn't changed, during a
 restart or update, or when the drive has less free space than the limit (20 GB by default; you get a warning).
 
-**What's kept** (Settings → Backup settings): the newest **15** backups per server, **plus** the newest of each of
+**What's kept** (**Storage** on the Backups tab, or Settings → Backup settings): the newest **15** backups per server, **plus** the newest of each of
 the last **7 days**, **plus** up to 15 made before updates and restores, counted separately so a run of hourly
 backups can never delete them. Backups before a daily-restart update are also skipped when the save is exactly the
 same as the last backup (a server nobody started), instead of piling up identical copies.
 
-**Second copy**: in Backup settings, tick **Also save a copy of every backup to this folder** and click **Browse…**
+**Second copy**: under **Storage**, turn on **Second copy on another drive** and click **Browse…**
 to pick a folder on another drive (picking a whole drive makes an `ASCT+ Backups` folder on it). Each server gets
 its own subfolder and old copies are removed by the same rules. If the drive isn't connected, ASCT+ warns you and
 keeps backing up to the main drive. **Copy current backups now** copies the ones you already have.
@@ -327,25 +333,25 @@ The live `ShooterGame.log` of the server: errors in red, warnings in amber, star
 **Errors & Warnings** shows only problems, **Auto-scroll** follows new lines, **Clear** empties the view,
 and you can **Open in Notepad** or **Open Log Folder**.
 
-## 8. Configuring a server
+## 8. Setting up a server
 
-A server's own settings are on the **Configure** tab of its page, next to **Overview** and **Players & Console**.
-Right-clicking a server in the sidebar and choosing **Configure Server** opens the same tab. Make your changes and
-click **Save** at the top of the tab.
+How a server is installed, reached and kept running is on the **Setup** tab of its page (it used to be called
+**Configure**).
+Right-clicking a server in the sidebar and choosing **Setup** opens the same tab. It's one page: use the list on the
+left to jump to a section, make your changes and click **Save** at the top.
 
-| Tab | Settings |
+| Section | Settings |
 |---|---|
 | **Basics** | Name (inside ASCT+ only), map, install folder, cluster, active event, start with ASCT+ |
 | **Network & Players** | Game port (UDP), max players, which platforms can join (Steam, MS Store / Game Pass, Xbox, PS5), specific IP address (only for PCs with several network addresses) |
 | **Restarts & Updates** | Daily restart and time, warning minutes, install ARK updates when restarting, restart after a crash |
-| **Live Rates** | Change rates while the server runs (see [section 8.2](#82-live-rates-change-rates-without-a-restart)) |
-| **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
+| **Admin & RCON** | RCON on/off, RCON port (blank = automatic) |
 | **Advanced** | Extra launch arguments (see [section 8.1](#81-extra-launch-arguments)), and the full launch line, which you can write yourself if you know what you're doing |
 
-- **Mods** are on the server page's **Mods** tab, and the **BattlEye** switch is in **Game Settings → Start-up options**,
-  so they aren't repeated here.
+- **Mods** and **Backups** (with timed backups) have their own tabs. The **admin password**, **live rates** and the
+  **BattlEye** switch are in **Game Settings**.
 - The tab always shows what's saved. If you switch to another tab before clicking **Save**, unsaved changes on
-  Configure are dropped.
+  Setup are dropped.
 - **Creating a new server** opens the full configuration window instead (including a Mods tab), because the
   server has no page yet.
 
@@ -354,7 +360,7 @@ The RCON port is only used on the PC itself. **Never port-forward it.**
 ### 8.1 Extra launch arguments
 
 Add your own launch arguments without giving up the ones ASCT+ builds for you (map, port, mods, RCON and the rest).
-Open the server's **Configure → Advanced**.
+Open the server's **Setup → Advanced**.
 
 1. Type an argument in the box under **Extra launch arguments**, for example `-ForceRespawnDinos`, and press
    **Enter** or click **＋ Add**. You can paste several at once, separated by spaces.
@@ -373,16 +379,16 @@ Open the server's **Configure → Advanced**.
 ### 8.2 Live rates (change rates without a restart)
 
 Change taming, harvest, XP, breeding and other rates while the server is running, the way official servers do.
-Open the server's **Configure → Live Rates**.
+Open the server's **Game Settings → Live rates**.
 
-1. Tick **Use live rates for this server** and click **Save**.
+1. Turn on the switch and click **Save live rates**.
 2. Restart the server once. (Turning live rates on or off only takes effect when the server starts.)
-3. From then on, type new values and click **Save**. ASCT+ tells the running server to use them straight away.
+3. From then on, type new values and click **Save live rates**. ASCT+ tells the running server to use them straight away.
 
 - Leave a box blank to use the normal value from **Game Settings**. While a live rate is set, it replaces the same
   setting from Game Settings.
 - Use numbers like `2` or `1.5`.
-- Rates apply immediately when **RCON** is on (Configure → Admin & RCON). Without RCON they apply at the next
+- Rates apply immediately when **RCON** is on (Setup → Admin & RCON). Without RCON they apply at the next
   world save.
 - **To undo a rate while the server is running, type your normal value back in.** Clearing a box only puts it back
   to normal after the next restart.
@@ -398,7 +404,7 @@ Open the server's **Configure → Live Rates**.
 
 ## 9. Daily restarts, crash recovery and backups
 
-**Daily restart** (per server, in Configure → Restarts & Updates):
+**Daily restart** (per server, in Setup → Restarts & Updates):
 
 1. Players get warnings in the in-game chat, starting the chosen number of minutes before (default 10).
 2. The world is saved and the server stops.
@@ -406,18 +412,18 @@ Open the server's **Configure → Live Rates**.
 4. If *Install ARK updates when restarting* is on, any ARK update is downloaded.
 5. The server starts again.
 
-**Timed backups** run while a server is online, on the schedule set in Configure → Restarts & Updates (see
+**Timed backups** run while a server is online, on the schedule set on the Backups tab (see
 [Backups](#75-backups)).
 
 **Crash recovery**: if a server closes without ASCT+ asking it to, ASCT+ starts it again after a short
 delay, up to **3 times in 30 minutes**. After that it leaves it off and reports it in Activity, so a
 broken server doesn't loop forever. Closing a server's console window yourself also counts as a crash. To stop a
-server from starting again by itself, untick **Restart automatically if it crashes** in **Configure → Restarts &
+server from starting again by itself, untick **Restart automatically if it crashes** in **Setup → Restarts &
 Updates** (or under **Restarts** in the phone app), or stop it from ASCT+ instead of closing its window.
 
 **Why did it crash?** Every time a server crashes, ASCT+ reads ARK's log and crash report and works out why, in plain
 English: the reason goes in Activity, a Windows notification and your Discord notify channel, and the server's page
-shows a banner with **What to do**. Click **🩺 Why did it crash?** on the Overview (it says **Why isn't it starting?**
+shows a banner with **What to do**. Click **Why did it crash?** on the Overview (it says **Why isn't it starting?**
 while a server is starting) to check any time. It recognises, among others:
 
 | What it says | What it means |
@@ -452,7 +458,7 @@ All of this needs ASCT+ to be running (open or in the tray) at the time.
 ## 11. New official maps
 
 When Wildcard releases a new official map, it arrives in the game files with an ARK update. In
-**Add server / Configure**, click **Check for maps**: ASCT+ reads the list of files that came with your
+**Add server / Setup**, click **Check for maps**: ASCT+ reads the list of files that came with your
 installed server files and adds any official maps it doesn't know yet to the Map list. It also checks
 quietly every time you open the server setup. You need at least one installed and updated server for this.
 
@@ -467,7 +473,7 @@ updates, and actions from the phone app or Discord. Search it, or show **problem
 ## 13. Clusters
 
 Servers with the same **cluster** ID let players transfer characters, items and dinos between maps.
-Set it in Configure → Basics (**New cluster…** makes a new unique ID). All servers in a cluster share
+Set it in Setup → Basics (**New cluster…** makes a new unique ID). All servers in a cluster share
 the cluster data folder from Settings. Choose a unique ID; don't reuse one from a public guide.
 
 ## 14. Letting players join (ports and firewall)
@@ -481,7 +487,7 @@ the cluster data folder from Settings. Choose a unique ID; don't reuse one from 
   there's an allow rule for that server's `ArkAscendedServer.exe` on **Private, Public and Domain** networks.
 - When a new `ArkAscendedServer.exe` first runs, Windows may show an *Allow access?* pop-up. If it's closed, Windows
   adds **block** rules for it, which beat any allow rule. ASCT+ turns those off (and says so in Activity).
-- **Moving a server to another folder**: stop it, move the folder, change **Install folder** in Configure and save.
+- **Moving a server to another folder**: stop it, move the folder, change **Install folder** in Setup and save.
   ASCT+ moves the firewall rule to the new location and removes its rules for old locations. Where the ASCT+ app
   itself lives doesn't matter.
 - Some internet providers use CGNAT, which blocks port forwarding. Ask your provider for a public IP, or
@@ -638,7 +644,7 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 2. Copy the ASCT+ files over your old ASCT folder (recommended), or unzip ASCT+ into a new folder and copy
    your old `ASCTGlobalConfig.json` into it before the first start. ASCT+ then moves it to `%AppData%\ASCTPlus`.
 3. Open ASCT+. Your servers, ports and settings are picked up. New features (daily restarts, crash
-   recovery, backups) start with safe defaults: check each server's **Configure → Restarts & Updates**.
+   recovery, backups) start with safe defaults: check each server's **Setup → Restarts & Updates**.
 
 ## 20. Keyboard shortcuts
 
@@ -685,7 +691,7 @@ browser, players need *Unofficial* and *Show player servers*.
 **ASCT+ shows no players (or "Can't read the player list") while people are on the server.** Another program on
 the PC is probably using the RCON port. Many programs (Steam-related tools, other game servers) listen on
 `127.0.0.1:27015`, which was ASCT+'s default RCON port before v0.9.2, and Windows then sends ASCT+ to that program
-instead of ARK. Fix: the server's **Configure** tab **→ Admin & RCON → RCON port**, set `32330` (or any free port), save, and restart the
+instead of ARK. Fix: the server's **Setup** tab **→ Admin & RCON → RCON port**, set `32330` (or any free port), save, and restart the
 server. To check, run `netstat -ano | findstr :27015` in Command Prompt: more than one process ID listening means a conflict.
 
 **The server crashed when I ran `slomo`.** ARK: Survival Ascended's server crashes when `slomo` is sent over RCON
@@ -722,7 +728,7 @@ isn't ticked on the Advanced tab, and that you restarted the server after saving
 exactly what the server starts with.
 
 **My server keeps starting again after I close it.** That's crash recovery. Untick **Restart automatically if it
-crashes** in **Configure → Restarts & Updates**, or stop the server from ASCT+ instead of closing its window.
+crashes** in **Setup → Restarts & Updates**, or stop the server from ASCT+ instead of closing its window.
 
 **Daily restart didn't happen.** ASCT+ must be running at that time (open or in the tray), and the PC must be awake.
 
@@ -736,7 +742,7 @@ crashes** in **Configure → Restarts & Updates**, or stop the server from ASCT+
 
 **Is ASCT+ Mobile a store app?** No, it's a web app you add to your home screen. It needs no account and no store.
 
-**Can I host for console players?** Yes. In Configure → Network & Players, keep Xbox and PlayStation ticked
+**Can I host for console players?** Yes. In Setup → Network & Players, keep Xbox and PlayStation ticked
 under "Who can join". With all four platforms ticked everyone can join (ARK's default). Untick a platform to keep
 it out, for example only Xbox and PS5, or PC (Steam) only. ASCT+ then adds `-ServerPlatform=` to the launch line.
 

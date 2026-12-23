@@ -31,7 +31,7 @@ namespace ARKServerCreationTool
 
 
         bool windowReady = false;
-        /// <summary>True when this is shown as the Configure tab on a server's page instead of its own window.
+        /// <summary>True when this is shown as the Setup tab on a server's page instead of its own window.
         /// Mods (the Mods tab) and BattlEye (Game Settings) are managed on their own tabs there, so they're hidden here.</summary>
         public bool Embedded { get; private set; }
 
@@ -76,9 +76,10 @@ namespace ARKServerCreationTool
             chk_noBattleye.IsChecked = targetServer.NoBattleye;
             if (Embedded)
             {
-                tab_configMods.Visibility = Visibility.Collapsed;
                 chk_noBattleye.Visibility = Visibility.Collapsed;
-                lbl_configTitle.Text = "Configure";
+                row_timedBackups.Visibility = Visibility.Collapsed;    // on the Backups page
+                row_adminPassword.Visibility = Visibility.Collapsed;   // in Game Settings
+                BuildEmbeddedPage();
             }
             chk_useMultiHome.IsChecked = targetServer.UseMultihome;
             txt_multiHomeIPaddress.IsEnabled = targetServer.UseMultihome;
@@ -107,9 +108,58 @@ namespace ARKServerCreationTool
             windowReady = true;
         }
 
-        /// <summary>Opens the tab whose header starts with the given text (e.g. "Mods").</summary>
+        private SectionNav? embeddedNav;
+        public ScrollViewer? EmbeddedScroll { get; private set; }
+
+        /// <summary>On the server page, the tabs become one scrolling page with a jump list. Mods and live rates have their own places there.</summary>
+        private void BuildEmbeddedPage()
+        {
+            var page = (Grid)Content;
+            page.Margin = new Thickness(0);
+            lbl_configTitle.Visibility = Visibility.Collapsed;
+            lbl_configNote.Text = "How this server is installed, reached and kept running. Mods, backups and game rules have their own tabs.";
+            lbl_configNote.FontSize = 13;
+
+            var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 8) };
+            var sections = new List<(string, FrameworkElement)>();
+            foreach (TabItem tab in tabs_config.Items.OfType<TabItem>().Where(t => t != tab_configMods && t != tab_configLive).ToList())
+            {
+                string title = tab.Header as string ?? "";
+                var content = (FrameworkElement)tab.Content;
+                tab.Content = null;
+                if (content is ScrollViewer inner)
+                {
+                    content = (FrameworkElement)inner.Content;
+                    inner.Content = null;
+                }
+                content.Margin = new Thickness(0, 0, 0, 12);
+                if (content is Border { Child: StackPanel card })
+                {
+                    card.Children.Insert(0, new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 14) });
+                }
+                stack.Children.Add(content);
+                sections.Add((title, content));
+            }
+
+            EmbeddedScroll = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            embeddedNav = new SectionNav(EmbeddedScroll);
+            embeddedNav.SetSections(sections);
+            var body = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
+            DockPanel.SetDock(embeddedNav, Dock.Left);
+            body.Children.Add(embeddedNav);
+            body.Children.Add(EmbeddedScroll);
+            Grid.SetRow(body, 1);
+            page.Children.Remove(tabs_config);
+            page.Children.Add(body);
+
+            // The page is shown without this window, so controls that look each other up by name need its names
+            if (NameScope.GetNameScope(this) is System.Windows.Markup.INameScope names) NameScope.SetNameScope(page, names);
+        }
+
+        /// <summary>Opens the tab (or section) whose title starts with the given text (e.g. "Mods").</summary>
         public void SelectTab(string header)
         {
+            if (embeddedNav != null) { embeddedNav.GoTo(header); return; }
             foreach (TabItem tab in tabs_config.Items.OfType<TabItem>())
             {
                 if ((tab.Header as string ?? string.Empty).StartsWith(header, StringComparison.OrdinalIgnoreCase))
@@ -691,7 +741,7 @@ namespace ARKServerCreationTool
 
         private void btn_save_Click(object sender, RoutedEventArgs e)
         {
-            string? settingsError = ValidateRestartAndRconSettings() ?? ValidateDynamicRates();
+            string? settingsError = ValidateRestartAndRconSettings() ?? (Embedded ? null : ValidateDynamicRates());
             if (settingsError != null)
             {
                 MessageBox.Show(settingsError, "Check your settings");
@@ -911,7 +961,7 @@ namespace ARKServerCreationTool
             serv.StartAutomatically = chk_automaticStart.IsChecked.Value;
             serv.RconEnabled = chk_rconEnabled.IsChecked.Value;
             serv.RconPort = ushort.TryParse(txt_rconPort.Text.Trim(), out ushort rconPort) ? rconPort : (ushort)0;
-            serv.AdminPassword = txt_adminPassword.Text.Trim();
+            serv.AdminPassword = Embedded ? targetServer.AdminPassword : txt_adminPassword.Text.Trim();
             serv.ScheduledRestartEnabled = chk_dailyRestart.IsChecked.Value;
             serv.ScheduledRestartTime = txt_restartTime.Text.Trim();
             if (ushort.TryParse(txt_restartWarning.Text.Trim(), out ushort warningMinutes))
@@ -920,6 +970,19 @@ namespace ARKServerCreationTool
             }
             serv.UpdateOnScheduledRestart = chk_updateOnRestart.IsChecked.Value;
             serv.AutoRestartOnCrash = chk_autoRestartCrash.IsChecked.Value;
+            if (Embedded)
+            {
+                // Changed on the Backups page and in Game Settings: keep whatever is saved there now
+                serv.TimedBackupMinutes = targetServer.TimedBackupMinutes;
+                serv.TimedBackupWindow = targetServer.TimedBackupWindow;
+                serv.TimedBackupFrom = targetServer.TimedBackupFrom;
+                serv.TimedBackupTo = targetServer.TimedBackupTo;
+                serv.TimedBackupOnlyIfPlayed = targetServer.TimedBackupOnlyIfPlayed;
+                serv.DynamicConfigEnabled = targetServer.DynamicConfigEnabled;
+                serv.DynamicConfigValues = targetServer.DynamicConfigValues;
+            }
+            else
+            {
             serv.TimedBackupMinutes = SelectedTimedBackupMinutes();
             serv.TimedBackupWindow = chk_timedWindow.IsChecked == true;
             if (ASCTServerConfig.TryParseRestartTime(txt_timedFrom.Text.Trim(), out TimeSpan timedFrom)) serv.TimedBackupFrom = timedFrom.ToString(@"hh\:mm");
@@ -932,6 +995,7 @@ namespace ARKServerCreationTool
                 if (DynamicConfigServer.TryNormalize(box.Text, out string normalized) && normalized.Length > 0) liveRates[key] = normalized;
             }
             serv.DynamicConfigValues = liveRates;
+            }
             serv.ExtraLaunchArgs = extraArgRows
                 .Where(r => !string.IsNullOrWhiteSpace(r.Arg))
                 .Select(r => new LaunchArgEntry { Arg = r.Arg.Trim(), Enabled = r.Enabled })
@@ -949,7 +1013,7 @@ namespace ARKServerCreationTool
                 return "The RCON port must be a number between 1 and 65535, or blank to pick one automatically.";
             }
 
-            string password = txt_adminPassword.Text.Trim();
+            string password = Embedded ? "" : txt_adminPassword.Text.Trim();
             if (password.IndexOfAny(new[] { ' ', '?', '"', '=' }) >= 0)
             {
                 return "The admin password can't contain spaces or the characters ? \" =";

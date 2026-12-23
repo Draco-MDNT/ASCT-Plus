@@ -24,7 +24,7 @@
         <Grid Grid.Row="0" Margin="0,0,0,8">
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="lbl_configTitle" Text="Server Configuration" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Changes are saved when you click Save." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                <TextBlock x:Name="lbl_configNote" Text="Changes are saved when you click Save." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
             </StackPanel>
             <Button x:Name="btn_save" Content="Save" Style="{StaticResource AccentButton}" Click="btn_save_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Width="130" Height="36"/>
         </Grid>
@@ -62,9 +62,9 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Map" Style="{StaticResource FormLabel}"/>
                                 <Grid Grid.Column="1">
-                                    <ComboBox x:Name="cmbo_Map" Height="32" Margin="0,0,236,0" VerticalContentAlignment="Center" SelectionChanged="comboSelectionChanged"/>
-                                    <TextBox x:Name="txt_customMap" Height="32" Margin="0,0,236,0" Visibility="Collapsed" TextChanged="TextChanged"/>
-                                    <Button x:Name="btn_findMaps" Content="Check for maps" Width="110" Height="32" HorizontalAlignment="Right" Margin="0,0,118,0" Click="btn_findMaps_Click" ToolTip="Look in the installed game files for official maps (new ones appear after a game update)"/>
+                                    <ComboBox x:Name="cmbo_Map" Height="32" Margin="0,0,256,0" VerticalContentAlignment="Center" SelectionChanged="comboSelectionChanged"/>
+                                    <TextBox x:Name="txt_customMap" Height="32" Margin="0,0,256,0" Visibility="Collapsed" TextChanged="TextChanged"/>
+                                    <Button x:Name="btn_findMaps" Content="Check for maps" Width="130" Height="32" HorizontalAlignment="Right" Margin="0,0,118,0" Click="btn_findMaps_Click" ToolTip="Look in the installed game files for official maps (new ones appear after a game update)"/>
                                     <Button x:Name="btn_newMap" Content="New Map..." Width="110" Height="32" HorizontalAlignment="Right" Click="btn_newMap_Click"/>
                                 </Grid>
                             </Grid>
@@ -307,7 +307,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <Grid Style="{StaticResource Row}">
+                            <Grid x:Name="row_timedBackups" Style="{StaticResource Row}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Timed backups" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,7,12,0"/>
                                 <StackPanel Grid.Column="1">
@@ -325,9 +325,9 @@
                                         <StackPanel Orientation="Horizontal">
                                             <CheckBox x:Name="chk_timedWindow" Content="Only between" VerticalAlignment="Center" Click="chk_timedWindow_Click"
                                                       ToolTip="Only make timed backups in this time range, e.g. while people usually play. Can cross midnight (18:00 to 02:00)."/>
-                                            <TextBox x:Name="txt_timedFrom" Width="70" Height="32" Margin="10,0,0,0" VerticalContentAlignment="Center" ToolTip="Start time, e.g. 08:00 or 6:00 PM"/>
+                                            <TextBox x:Name="txt_timedFrom" Width="80" Height="32" Margin="10,0,0,0" VerticalContentAlignment="Center" ToolTip="Start time, e.g. 08:00 or 6:00 PM"/>
                                             <TextBlock Text="and" VerticalAlignment="Center" Margin="8,0"/>
-                                            <TextBox x:Name="txt_timedTo" Width="70" Height="32" VerticalContentAlignment="Center" ToolTip="End time, e.g. 02:00"/>
+                                            <TextBox x:Name="txt_timedTo" Width="80" Height="32" VerticalContentAlignment="Center" ToolTip="End time, e.g. 02:00"/>
                                         </StackPanel>
                                         <CheckBox x:Name="chk_timedOnlyIfPlayed" Content="Skip when nobody has played since the last backup" Margin="0,8,0,0"
                                                   ToolTip="An empty server's backups are all the same world, they'd just push out the useful ones."/>
@@ -351,7 +351,7 @@
             </TabItem>
 
             <!-- ======================= LIVE RATES ======================= -->
-            <TabItem Header="Live Rates">
+            <TabItem x:Name="tab_configLive" Header="Live Rates">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource Card}" Margin="0,0,4,4">
                         <StackPanel>
@@ -393,7 +393,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <Grid Margin="0">
+                            <Grid x:Name="row_adminPassword" Margin="0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="Admin password" Style="{StaticResource FormLabel}"/>
                                 <StackPanel Grid.Column="1">

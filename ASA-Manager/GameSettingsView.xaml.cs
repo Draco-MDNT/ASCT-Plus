@@ -44,6 +44,16 @@ namespace ARKServerCreationTool
         private string? builtForMap;   // the map this page was built for, to rebuild when it changes in Configure
 
         private readonly int serverID;
+        private readonly LiveRatesCard card_live;
+        private readonly SectionNav nav;
+
+        /// <summary>Scrolls to a section, e.g. "Live rates".</summary>
+        public void ShowSection(string title)
+        {
+            txt_search.Clear();
+            nav.GoTo(title);
+        }
+
         private readonly List<SettingRow> rows = new List<SettingRow>();
         private IniFile gus = null!;
         private IniFile gameIni = null!;
@@ -60,6 +70,9 @@ namespace ARKServerCreationTool
 
             chk_noBattleye.IsChecked = Server.NoBattleye;
             chk_noWildBabies.IsChecked = Server.NoWildBabies;
+            card_live = new LiveRatesCard(serverID);
+            nav = new SectionNav(scroll_page);
+            host_nav.Content = nav;
 
             LoadAndBuild();
         }
@@ -201,7 +214,10 @@ namespace ARKServerCreationTool
             row_wildBabies.Visibility = Shows("wild baby dinos babies") ? Visibility.Visible : Visibility.Collapsed;
             card_startup.Visibility = row_battleye.Visibility == Visibility.Visible || row_wildBabies.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
 
-            lbl_noMatch.Visibility = cards.Count > 0 && card_startup.Visibility != Visibility.Visible && cards.All(c => c.card.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+            card_live.Visibility = words.All(w => card_live.SearchText.Contains(w, StringComparison.OrdinalIgnoreCase)) ? Visibility.Visible : Visibility.Collapsed;
+            nav.UpdateVisible();
+
+            lbl_noMatch.Visibility = cards.Count > 0 && card_live.Visibility != Visibility.Visible && card_startup.Visibility != Visibility.Visible && cards.All(c => c.card.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void chk_noBattleye_Click(object sender, RoutedEventArgs e)
@@ -274,8 +290,16 @@ namespace ARKServerCreationTool
                 card.Child = stack;
                 panel_settings.Children.Add(card);
                 cards.Add((card, title));
-                if (title == "Server") panel_settings.Children.Add(card_startup);
+                if (title == "Server")
+                {
+                    panel_settings.Children.Add(card_startup);
+                    panel_settings.Children.Add(card_live);
+                }
             }
+            var sections = cards.Select(c => (c.title, (FrameworkElement)c.card)).ToList();
+            sections.Insert(1, ("Start-up options", card_startup));
+            sections.Insert(2, ("Live rates", card_live));
+            nav.SetSections(sections);
             ApplySearch();
 
             banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
@@ -295,7 +319,7 @@ namespace ARKServerCreationTool
             var grid = new Grid { Margin = new Thickness(0, 3, 0, 3), ToolTip = def.Help };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(96) });
 
             if (def.Kind == SettingKind.Toggle && def.OnText == null)
             {

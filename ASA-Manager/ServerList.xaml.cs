@@ -48,8 +48,11 @@ namespace ARKServerCreationTool
             CheckCertificates();
 
             lst_servers.ItemsSource = tiles;
-            ic_cards.ItemsSource = tiles;
-            ic_ticks.ItemsSource = tiles;
+            ic_running.ItemsSource = TilesWhere("1");
+            ic_off.ItemsSource = TilesWhere("0");
+            chart_all.HoverChanged += _ => ShowChartNote();
+            CrashDiagnosisService.DiagnosisReady += OnDiagnosis;
+            Closed += (s, e) => CrashDiagnosisService.DiagnosisReady -= OnDiagnosis;
             lst_servers.SizeChanged += (s, e) => UpdatePills(animate: false);
 
             UpdateList();
@@ -65,11 +68,21 @@ namespace ARKServerCreationTool
                 {
                     chartTicks = 0;
                     RefreshDashboardChart();
+                    RefreshLatestActivity();
                 }
             };
             refreshTimer.Start();
 
             RefreshLatestVersion();
+        }
+
+        /// <summary>The tiles that are on ("1") or off ("0"). Moves a server between the two by itself when it starts or stops.</summary>
+        private System.ComponentModel.ICollectionView TilesWhere(string on)
+        {
+            var view = new System.Windows.Data.ListCollectionView(tiles) { Filter = t => ((ServerTile)t).IsOn == on };
+            view.LiveFilteringProperties.Add(nameof(ServerTile.IsOn));
+            view.IsLiveFiltering = true;
+            return view;
         }
 
         private void CheckCertificates()
@@ -153,12 +166,10 @@ namespace ARKServerCreationTool
                 int players = servers.Sum(s => Math.Max(0, ServerMonitor.GetPlayerCount(s.ID)));
                 // Unknown (player list can't be read) shows as "—" rather than a misleading 0
                 bool unknown = servers.Any(s => s.StatusKind == "Online" && ServerMonitor.GetPlayerCount(s.ID) < 0) && players == 0;
-                long slots = servers.Sum(s => (long)s.Slots);
 
                 lbl_allPlayers.Text = unknown ? "—" : players.ToString();
-                lbl_allSlots.Text = $"of {slots} slots";
                 lbl_onCount.Text = online.ToString();
-                lbl_ofCount.Text = $"of {servers.Count} online";
+                lbl_ofCount.Text = $"of {servers.Count}";
 
                 var clusters = servers.Select(s => s.ClusterKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
                 var restartTimes = servers.Where(s => s.ScheduledRestartEnabled).Select(s => s.ScheduledRestartTime).Distinct().ToList();
@@ -173,11 +184,13 @@ namespace ARKServerCreationTool
                 if (next.HasValue)
                 {
                     TimeSpan until = next.Value - DateTime.Now;
-                    lbl_nextRestart.Text = $"{next.Value:h:mm tt} · in {(int)until.TotalHours}h {until.Minutes}m";
+                    lbl_nextRestart.Text = next.Value.ToString("h:mm tt");
+                    lbl_nextRestartIn.Text = $"in {(int)until.TotalHours}h {until.Minutes}m";
                 }
                 else
                 {
                     lbl_nextRestart.Text = "Off";
+                    lbl_nextRestartIn.Text = "Turn it on in a server's Setup";
                 }
 
                 // PC memory
@@ -185,20 +198,19 @@ namespace ARKServerCreationTool
                 {
                     double pct = mem.UsedGb / mem.TotalGb;
                     lbl_pcUsed.Text = mem.UsedGb.ToString("0.0");
-                    lbl_pcTotal.Text = $"of {mem.TotalGb:0.0} GB";
-                    double trackWidth = Math.Max(0, (card_memory.ActualWidth - card_memory.Padding.Left - card_memory.Padding.Right));
+                    lbl_pcTotal.Text = $"of {mem.TotalGb:0} GB";
+                    double trackWidth = grid_pcTrack.ActualWidth;
                     if (trackWidth > 0) Motion.WidthTo(pc_fill, trackWidth * Math.Clamp(pct, 0, 1));
                     pc_fill.SetResourceReference(Border.BackgroundProperty, pct >= 0.85 ? "DangerBrush" : pct >= 0.65 ? "WarningBrush" : "SuccessBrush");
 
                     ASCTServerConfig? biggest = servers.Where(s => s.IsRunning).OrderByDescending(s => ServerMonitor.GetMemoryGb(s.ID)).FirstOrDefault();
                     string bigText = biggest != null && ServerMonitor.GetMemoryGb(biggest.ID) > 0.1
                         ? $" · {ShortName(biggest)} {ServerMonitor.GetMemoryGb(biggest.ID):0.0} GB" : string.Empty;
-                    lbl_pcNote.Text = $"{pct * 100:0}% used{bigText}";
-
                     // Windows usually reports a little less than what's installed; a big gap means RAM isn't being seen
                     bool looksShort = mem.TotalGb > 20 && mem.TotalGb < 60 && Math.Abs(mem.TotalGb - Math.Round(mem.TotalGb / 16) * 16) > 3;
-                    box_pcWarn.Visibility = looksShort ? Visibility.Visible : Visibility.Collapsed;
-                    lbl_pcWarn.Text = $"Windows only sees {mem.TotalGb:0.0} GB. If more is installed, check the RAM sticks.";
+                    lbl_pcNote.Text = $"{pct * 100:0}% used{bigText}";
+                    lbl_pcNote.ToolTip = "Memory used by the whole PC, all servers included." +
+                        (looksShort ? $"\n\nWindows sees {mem.TotalGb:0.0} GB. If more is installed, check the RAM sticks." : "");
                 }
                 else
                 {
@@ -208,8 +220,10 @@ namespace ARKServerCreationTool
                 }
 
                 bool any = servers.Count > 0;
-                grid_topRow.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-                panel_yourServers.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+                panel_dash.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+                panel_running.Visibility = tiles.Any(t => t.IsOn == "1") ? Visibility.Visible : Visibility.Collapsed;
+                panel_off.Visibility = tiles.Any(t => t.IsOn != "1") ? Visibility.Visible : Visibility.Collapsed;
+                RefreshAlerts();
             }
             catch (Exception)
             {
@@ -217,35 +231,127 @@ namespace ARKServerCreationTool
             }
         }
 
-        private static string ShortName(ASCTServerConfig server)
+        private static string ShortName(ASCTServerConfig server) => ShortName(server.Name ?? string.Empty);
+
+        private static string ShortName(string name)
         {
-            var match = System.Text.RegularExpressions.Regex.Match(server.Name ?? string.Empty, @"^\s*(?:ASA\s+)?Server\s+\d+\s+(.+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            return match.Success ? match.Groups[1].Value : server.Name ?? string.Empty;
+            var match = System.Text.RegularExpressions.Regex.Match(name, @"^\s*(?:ASA\s+)?Server\s+\d+\s+(.+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return match.Success ? match.Groups[1].Value : name;
         }
 
+        /// <summary>The line above the chart: the hour the mouse is on, otherwise the busiest one.</summary>
+        private void ShowChartNote()
+        {
+            int? at = chart_all.Hovered;
+            if (at is int i && i < hours.Count)
+            {
+                PlayerHours.Hour hour = hours[i];
+                string when = i == hours.Count - 1 ? "This hour" : hour.Label;
+                lbl_allPeak.Text = $"{when}: " + (!hour.HasData ? "ASCT+ wasn't open" : hour.Players == 0 ? "nobody on" : $"{hour.Players} player{(hour.Players == 1 ? "" : "s")}");
+                lbl_allPeak.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+                return;
+            }
+            PlayerHours.Hour? busiest = hours.Where(h => h.Players > 0).OrderByDescending(h => h.Players).ThenByDescending(h => h.From).FirstOrDefault();
+            lbl_allPeak.Text = busiest != null ? $"Busiest: {busiest.Label}" : hours.Any(h => h.HasData) ? "No players seen yet" : "Fills in while ASCT+ is open";
+            lbl_allPeak.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+        }
+
+        public class LatestRow
+        {
+            public string Message { get; set; } = "";
+            public string When { get; set; } = "";
+        }
+
+        private void RefreshLatestActivity()
+        {
+            try
+            {
+                ic_latest.ItemsSource = ActivityLog.Read(5).Select(e => new LatestRow
+                {
+                    Message = (e.Server.Length > 0 ? ShortName(e.Server) + ": " : "") + System.Text.RegularExpressions.Regex.Replace(e.Message, "^(WARNING|ERROR): ", ""),
+                    When = ServerPanel.DescribeWhen(e.Time)
+                }).ToList();
+            }
+            catch (Exception) { }
+        }
+
+        // ---------------- Things that need you ----------------
+
+        private string alertsShown = "";
+        private string updatesDismissed = "";
+
+        private void OnDiagnosis(int serverID) => Dispatcher.BeginInvoke(new Action(UpdateList));
+
+        private void RefreshAlerts()
+        {
+            // Crashes that haven't sorted themselves out: off, or crashed in the last two hours
+            var crashes = config.Servers.Select(s => (server: s, crash: CrashDiagnosisService.GetLatest(s.ID)))
+                .Where(x => x.crash?.CrashTime != null && x.crash.Cause is not ("no-crash" or "online" or "stuck-loading")
+                            && (!x.server.IsRunning || DateTime.Now - x.crash.CrashTime.Value < TimeSpan.FromHours(2)))
+                .OrderByDescending(x => x.crash!.CrashTime).Take(3).ToList();
+            var behind = config.Servers.Where(s => ServerVersionInfo.IsUpdateAvailable(s) == true && !ServerVersionInfo.IsBeingUpdated(s.ID)).ToList();
+            string updateKey = string.Join(",", behind.Select(s => s.ID)) + "|" + ServerVersionInfo.GetLatestManifestId();
+            if (updateKey == updatesDismissed) behind.Clear();
+
+            // Only rebuilt when something changed, so buttons don't vanish under the mouse
+            string now = string.Join(";", crashes.Select(x => $"{x.server.ID}:{x.crash!.CrashTime:s}:{x.server.StatusKind}:{ServerTile.Ago(x.crash.CrashTime!.Value)}")) + "/" + (behind.Count > 0 ? updateKey : "");
+            if (now == alertsShown) return;
+            alertsShown = now;
+            panel_alerts.Children.Clear();
+
+            foreach (var (server, crash) in crashes)
+            {
+                string state = server.StatusKind == "Online" ? " It's running again." : server.StatusKind == "Starting" ? " It's starting again." : "";
+                panel_alerts.Children.Add(Alert($"{ShortName(server)} crashed {ServerTile.Ago(crash!.CrashTime!.Value)}.", crash.Title.TrimEnd('.') + "." + state, "What to do",
+                    () => CrashDiagnosisWindow.ShowFor(server, crash),
+                    () => { CrashDiagnosisService.Clear(server.ID); UpdateList(); }));
+            }
+            if (behind.Count > 0)
+            {
+                panel_alerts.Children.Add(Alert("ARK has an update.", behind.Count == 1 ? $"{ShortName(behind[0])} needs it." : $"{behind.Count} servers need it.",
+                    behind.Count == 1 ? "Update it" : "Update all",
+                    () => { if (behind.Count == 1) ServerActions.Update(behind[0]); else btn_updateAll_Click(this, new RoutedEventArgs()); },
+                    () => { updatesDismissed = updateKey; RefreshAlerts(); }));
+            }
+        }
+
+        private static Border Alert(string title, string text, string action, Action act, Action dismiss)
+        {
+            var words = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+            var strong = new System.Windows.Documents.Run(title + " ") { FontWeight = FontWeights.SemiBold };
+            strong.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "WarningBrush");
+            words.Inlines.Add(strong);
+            words.Inlines.Add(new System.Windows.Documents.Run(text));
+
+            var doIt = new Button { Content = action, Height = 36, Padding = new Thickness(16, 0, 16, 0), FontWeight = FontWeights.SemiBold, Margin = new Thickness(14, 0, 6, 0) };
+            doIt.SetResourceReference(FrameworkElement.StyleProperty, "AccentButton");
+            doIt.Click += (s, e) => act();
+            var hide = new Button { Content = "Dismiss", Height = 36, Padding = new Thickness(14, 0, 14, 0), FontWeight = FontWeights.SemiBold, Background = System.Windows.Media.Brushes.Transparent };
+            hide.Click += (s, e) => dismiss();
+
+            var row = new DockPanel();
+            DockPanel.SetDock(hide, Dock.Right);
+            DockPanel.SetDock(doIt, Dock.Right);
+            row.Children.Add(hide);
+            row.Children.Add(doIt);
+            row.Children.Add(words);
+            var box = new Border { Child = row, CornerRadius = new CornerRadius(18), Padding = new Thickness(20, 11, 12, 11), Margin = new Thickness(0, 0, 0, 12) };
+            box.SetResourceReference(Border.BackgroundProperty, "WarningSoftBrush");
+            return box;
+        }
+
+        private List<PlayerHours.Hour> hours = new List<PlayerHours.Hour>();
+
+        /// <summary>Different players in each clock hour, all servers together.</summary>
         private void RefreshDashboardChart()
         {
             try
             {
-                List<WebPanel.ChartPoint> points = WebPanel.GetSeries("all", "24h", 24);
-                int peak = points.Count > 0 ? points.Max(p => p.Players) : 0;
-                chart_all.SetData(points.Select(p => (double)p.Players).ToList(), Math.Max(1, peak));
-
-                if (peak > 0)
-                {
-                    WebPanel.ChartPoint top = points.Last(p => p.Players == peak);
-                    lbl_allPeak.Text = $"Peak {peak} at {top.Label}";
-                }
-                else
-                {
-                    lbl_allPeak.Text = points.Any(p => p.HasData) ? "Nobody on in the last 24 hours" : "The chart fills in as ASCT runs";
-                }
-
-                if (points.Count > 0)
-                {
-                    lbl_a0.Text = points[0].Label;
-                    lbl_a2.Text = points[points.Count / 2].Label;
-                }
+                hours = WebPanel.GetPlayersPerHour();
+                chart_all.SetData(hours.Select(h => (double)h.Players).ToList(), Math.Max(1, hours.Max(h => h.Players)));
+                lbl_a0.Text = hours[0].From.ToString("h tt");
+                lbl_a2.Text = hours[hours.Count / 2].From.ToString("h tt");
+                ShowChartNote();
             }
             catch (Exception)
             {
@@ -346,6 +452,7 @@ namespace ARKServerCreationTool
             Title = "ASCT+";
             RefreshDashboardNumbers();
             RefreshDashboardChart();
+            RefreshLatestActivity();
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => UpdatePills(animate: true)));
 
             // Glide the dashboard in, then ripple its server cards
@@ -355,7 +462,7 @@ namespace ARKServerCreationTool
             {
                 dashboardAnimatedOnce = true;
                 Motion.AnimateIn(view_dashboard, fromY: 0, fromX: -18, ms: 380);
-                Motion.Stagger(ic_cards);
+                Motion.Stagger(ic_running);
             }
         }
 

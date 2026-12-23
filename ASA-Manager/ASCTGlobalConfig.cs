@@ -250,6 +250,18 @@ namespace ARKServerCreationTool
 
         public uint Slots { get; set; } = 70;
 
+        /// <summary>The player limit the server really starts with: the slots setting, or what someone's own launch arguments say.</summary>
+        [JsonIgnore]
+        public int MaxPlayers
+        {
+            get
+            {
+                if (!useCustomLaunchArgs) return (int)Slots;
+                var match = System.Text.RegularExpressions.Regex.Match(customLaunchArgs ?? "", @"MaxPlayers=(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                return match.Success && int.TryParse(match.Groups[1].Value, out int max) ? max : (int)Slots;
+            }
+        }
+
         /// <summary>Old on/off crossplay switch (before 0.9.3). Only read from old settings files; never saved.
         /// It never actually turned crossplay off: ARK lets every platform join when -ServerPlatform is left out.</summary>
         public bool AllowCrossplay { get; set; } = false;

@@ -159,9 +159,11 @@ namespace ARKServerCreationTool
         };
 
         internal static IEnumerable<(string title, SettingDef[] settings)> GroupsFor(string? map) =>
-            MapGroups.Where(g => string.Equals(g.map, map?.Trim(), StringComparison.OrdinalIgnoreCase))
-                     .Select(g => (g.title, g.settings))
-                     .Concat(Groups);
+            Order.Select(t => Groups.First(g => g.title == t))
+                 .Concat(MapGroups.Where(g => string.Equals(g.map, map?.Trim(), StringComparison.OrdinalIgnoreCase)).Select(g => (g.title, g.settings)));
+
+        // The order on the page: what people change most first
+        private static readonly string[] Order = { "Server", "Rates", "Breeding", "Dinos & taming", "Players", "Items & world", "Building", "Cluster transfers" };
 
         /// <summary>The value a server has now, or null if the file doesn't set it (ARK then uses the default).</summary>
         internal static string? ReadValue(ASCTServerConfig server, SettingDef d, IniFile g, IniFile game) => d.File switch

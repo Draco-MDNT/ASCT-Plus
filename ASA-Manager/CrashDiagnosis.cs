@@ -464,7 +464,7 @@ namespace ARKServerCreationTool
             d.Evidence.Add(Clean(m.Value));
             d.Steps.Add("Check another ARK server isn't set to the same port (each server needs its own, 10 apart is safest).");
             d.Steps.Add("An old copy of this server may still be running: look for ArkAscendedServer.exe in Task Manager and end it.");
-            d.Steps.Add("Or change this server's port in Configure, then start it again.");
+            d.Steps.Add("Or change this server's port in Setup, then start it again.");
             return d;
         }
 
@@ -479,7 +479,7 @@ namespace ARKServerCreationTool
                 RestartWontHelp = true
             };
             d.Evidence.Add(Clean(m.Value));
-            d.Steps.Add("Check the map name in Configure (it ends in _WP, e.g. TheIsland_WP).");
+            d.Steps.Add("Check the map name in Setup (it ends in _WP, e.g. TheIsland_WP).");
             d.Steps.Add("For a mod map, make sure the map's mod is in the mod list and turned on.");
             d.Steps.Add("If it's an official map, update/validate the server (Update this server) in case files are missing.");
             return d;
