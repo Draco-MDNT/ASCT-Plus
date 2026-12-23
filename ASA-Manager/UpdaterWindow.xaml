@@ -19,7 +19,17 @@
                 <DataGridTextColumn Header="Name" Binding="{Binding serverName}" Width="*" />
                 <DataGridTextColumn Header="Cluster" Binding="{Binding serverCluster}" Width="*" />
                 <DataGridTextColumn Header="Status" Binding="{Binding serverRunning}" Width="*" />
-                <DataGridTextColumn Header="Updates" Binding="{Binding updateStatus, Mode=OneWay}" Width="*" />
+                <DataGridTextColumn Header="Updates" Binding="{Binding updateStatus, Mode=OneWay}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding updateStatus, Mode=OneWay}" Value="Update available">
+                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
             </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="Pick one or more servers to update (Ctrl or Shift + click)" Margin="120,19,0,0" VerticalAlignment="Top" Style="{StaticResource MutedText}" HorizontalAlignment="Left"/>

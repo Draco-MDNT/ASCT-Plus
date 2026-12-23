@@ -3,7 +3,7 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [Unreleased]
+## [0.9.8] - 2026-12-23
 
 ### Added
 - **Copy servers from the original ASCT (beta testing)**: finds the original on your PC and copies the servers you tick into ASCT+, with
@@ -24,7 +24,8 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
   servers. They save as you change them.
 - **Status colours follow your theme**: online, up to date and the memory bar use your accent colour instead of green. Yellow now
   means a server crashed, something went wrong or an update is available, also in the tray icon and the phone app.
-- **Drop-downs and sliders** use the app's colours, so they're no longer white in dark mode.
+- **Drop-downs, sliders and the help topics** use the app's colours, so they're no longer white in dark mode.
+- **Manual and Need help?** rewritten for the new layout, with new pictures and a list of where everything moved.
 - **Game Settings uses the whole page**: only a slim bar with search, **Files** and **Save** stays at the top, and everything
   else scrolls, with a list of groups on the left. BattlEye and wild baby dinos moved into a Start-up options group. Copy from, Reload, Open folder and the
   two Notepad buttons are in the **Files** menu, and the file paths are at the bottom of the page.

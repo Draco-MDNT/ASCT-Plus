@@ -53,6 +53,20 @@ Two things are worth knowing from the start:
 - **Automatic jobs need ASCT+ running.** Daily restarts, crash recovery, the phone app and the
   Discord bot only work while ASCT+ is open or sitting in the system tray.
 
+### What's new in v0.9.8, and where things moved
+
+| Looking for | It's now here |
+|---|---|
+| **Configure** | The **Setup** tab on the server's page, all on one page |
+| **Live rates** | **Game Settings → Live rates** |
+| **Admin password** | **Game Settings → Server** |
+| **Timed backups**, how many to keep, second copy | The server's **Backups** tab |
+| **Kick, ban, console, message players** | The server's **Players & Console** tab |
+| **GameUserSettings.ini, Game.ini, Copy settings, Reload** | **Game Settings → Files** |
+
+Also new: a dashboard with alerts and a players-per-hour chart, copying servers from the original ASCT (beta testing), and
+status colors that follow your theme. **Yellow** means a crash, a problem or an update.
+
 ## 2. Before you start
 
 | You need | Notes |
@@ -94,6 +108,8 @@ It only **reads** the original and works on its own copy, so the original keeps 
    mod's items and structures. So for each copied server with mods, ASCT+ starts it on an empty world, waits until it's fully
    loaded plus 4 minutes, stops it, and only then puts your real world in. Nobody can join while that happens.
 6. When it says it's done, start a copied server and join it to check everything is there.
+
+![Copying servers from the original ASCT](images/desktop-transfer.png)
 
 Good to know:
 
@@ -139,7 +155,7 @@ The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** i
 | **Prompt start all servers in cluster** | When you start one server of a cluster, asks whether to start the rest |
 | **Backups to keep** | How many saved-game backups to keep per server (default 15); older ones are deleted automatically. **Backup settings…** has the rest: one a day kept for 7 days, the free-space limit, and a second copy on another drive |
 | **CurseForge API key** | Optional, free from console.curseforge.com. Lets ASCT+ find mod names for mods your servers haven't downloaded yet |
-| **Dark mode, accent colour, animations** | Light or dark look, the accent colour used for buttons and highlights, and smooth animations on or off |
+| **Dark mode, accent colour, animations** | Light or dark look, the accent colour used for buttons, highlights and "all good" statuses, and smooth animations on or off |
 | **Discord button** | The *Join the ASCT+ Discord* button in the sidebar: **Discord blue**, **Match accent colour** (follows your accent), or **Hidden**. With it hidden, **Need help? → Ask on Discord** still opens the Discord |
 | **Keep ASCT+ running in the tray** | Closing the window keeps ASCT+ running (recommended). See [section 17](#17-the-tray-icon-closing-and-minimizing) |
 | **Windows notifications** | Pop-ups for crashes, restarts, updates and servers coming online |
@@ -192,6 +208,8 @@ up to date, and your ASCT+ version with its update button.
 **Need help?** (or **F1**) opens a help page inside ASCT+. Type what you're stuck on (for example *no players*,
 *mods*, *backup* or *port*) and it shows the matching parts of this manual. **Ask on Discord** opens the ASCT+
 Discord, and **Open the full manual (PDF)** opens this manual.
+
+![Need help](images/desktop-help.png)
 
 ## 7. A server's page
 
@@ -330,7 +348,7 @@ keeps backing up to the main drive. **Copy current backups now** copies the ones
 
 ![Server log](images/desktop-server-log.png)
 
-The live `ShooterGame.log` of the server: errors in red, warnings in amber, start-up in green.
+The live `ShooterGame.log` of the server. Type in the box to show only the lines containing that text.
 **Errors & Warnings** shows only problems, **Auto-scroll** follows new lines, **Clear** empties the view,
 and you can **Open in Notepad** or **Open Log Folder**.
 
@@ -340,6 +358,8 @@ How a server is installed, reached and kept running is on the **Setup** tab of i
 **Configure**).
 Right-clicking a server in the sidebar and choosing **Setup** opens the same tab. It's one page: use the list on the
 left to jump to a section, make your changes and click **Save** at the top.
+
+![Setup](images/desktop-setup.png)
 
 | Section | Settings |
 |---|---|
@@ -381,6 +401,8 @@ Open the server's **Setup → Advanced**.
 
 Change taming, harvest, XP, breeding and other rates while the server is running, the way official servers do.
 Open the server's **Game Settings → Live rates**.
+
+![Live rates](images/desktop-live-rates.png)
 
 1. Turn on the switch and click **Save live rates**.
 2. Restart the server once. (Turning live rates on or off only takes effect when the server starts.)
@@ -451,10 +473,10 @@ All of this needs ASCT+ to be running (open or in the tray) at the time.
 ![Updater](images/desktop-updater.png)
 
 - Each server shows its status, and whether an ARK update is available.
-- Tick servers (or **Select All**) and click **Update Selected Servers**. For each one, ASCT+ saves and stops it if it's running, backs it up,
+- Click a server (hold **Ctrl** or **Shift** for several, or use **Select All**) and click **Update Selected Servers**. For each one, ASCT+ saves and stops it if it's running, backs it up,
   downloads the update, and starts it again if it was running. The status column shows each step live.
 - **Validate game files (slower)** checks every file; use it if a server won't start after an update.
-- **Update all servers** on the dashboard (or **Ctrl+U**) updates every server that needs it, one at a time.
+- **Update all** on the dashboard (or **Ctrl+U**) updates every server that needs it, one at a time.
 
 ## 11. New official maps
 
@@ -468,8 +490,8 @@ quietly every time you open the server setup. You need at least one installed an
 ![Activity](images/desktop-activity.png)
 
 A history of everything that happened to your servers: starts, stops, crashes, restarts, backups,
-updates, and actions from the phone app or Discord. Search it, or show **problems only**.
-**Open log file** opens the full text log.
+updates, and actions from the phone app or Discord. Warnings are yellow and errors are red. Pick one server, search, or
+show **Problems only**. **Open Log File** opens the full text log.
 
 ## 13. Clusters
 
@@ -532,7 +554,7 @@ their menu (**Add page to → Home screen**).
 
 ### Logging in
 
-![Login](images/mobile-login.png)
+<img src="images/mobile-login.png" width="230" alt="Login">
 
 Enter the password from ASCT+ Settings. You stay logged in for 90 days. After 5 wrong passwords,
 logins from that device are blocked for 5 minutes. A loading screen shows while the app connects to
@@ -562,7 +584,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 </p>
 
 - **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
-  start with ASCT+, turn off BattlEye, turn off wild baby dinos, player slots, then **Save changes** (at the top or
+  start with ASCT+, turn off BattlEye, turn off wild baby dinos, player slots, timed backups, then **Save changes** (at the top or
   bottom of the card).
 - **Game settings → Change game settings**: the same settings as on the PC ([section 7.3](#73-game-settings)), with a
   search box. A dot marks what you've changed and **Save** shows how many. If the server is running, it asks first,
@@ -583,7 +605,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
   (backing up, downloading, starting).
 - **Activity**: the same history as on the PC.
 
-**Done on the PC only:** creating or removing servers, the full server configuration, and restoring backups.
+**Done on the PC only:** creating or removing servers, most of the **Setup** tab, live rates, and restoring backups.
 
 ### Changing the password
 
@@ -641,6 +663,12 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 
 ## 19. Moving from the original ASCT
 
+There are two ways:
+
+- **Copy your servers** into ASCT+ and leave the original as it is. See
+  [Moving from the original ASCT (beta testing)](#moving-from-the-original-asct-beta-testing).
+- **Take over the same servers**, without copying anything. ASCT+ then replaces the original:
+
 1. Exit the old ASCT (your servers can keep running).
 2. Copy the ASCT+ files over your old ASCT folder (recommended), or unzip ASCT+ into a new folder and copy
    your old `ASCTGlobalConfig.json` into it before the first start. ASCT+ then moves it to `%AppData%\ASCTPlus`.
@@ -675,7 +703,7 @@ Your settings, servers, saves, backups and logs are kept, and your ARK servers k
 
 **ASCT+ won't open.** Install the .NET 9 *Desktop* Runtime (x64). If it still fails, check Windows Event Viewer → Application.
 
-**A server stops while starting.** Click **🩺 Why did it crash?** on its Overview first: it reads the logs for you and
+**A server stops while starting.** Click **Why did it crash?** on its Overview first: it reads the logs for you and
 says what to do. Or open its **Log** tab. Common causes:
 - *Mod server unreachable* or *mod is already being installed*: a mod download failed or is still
   running. Wait a minute and start again, or temporarily turn off the newest mod.
@@ -722,10 +750,10 @@ Look in **Activity** for a "Live rates" message. If it says the port couldn't be
 port 27080.
 
 **I cleared a live rate but the server still uses it.** A cleared box isn't sent to the server, so the server keeps
-the last value until it restarts. Type your normal value back in and click **Save** to undo it live.
+the last value until it restarts. Type your normal value back in and click **Save live rates** to undo it live.
 
 **An extra launch argument isn't working.** Check it's ticked **On**, that **Write the launch arguments myself**
-isn't ticked on the Advanced tab, and that you restarted the server after saving. The **Launch arguments** box shows
+isn't ticked under **Setup → Advanced**, and that you restarted the server after saving. The **Launch arguments** box shows
 exactly what the server starts with.
 
 **My server keeps starting again after I close it.** That's crash recovery. Untick **Restart automatically if it

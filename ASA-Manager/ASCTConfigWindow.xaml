@@ -73,9 +73,9 @@
         <Label Content="Port" HorizontalAlignment="Left" Margin="88,658,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="txt_webPort" Margin="126,658,0,0" VerticalAlignment="Top" Height="26" Width="70" HorizontalAlignment="Left" VerticalContentAlignment="Center" PreviewTextInput="NumberValidationTextBox"/>
         <Label Content="Password" HorizontalAlignment="Left" Margin="206,658,0,0" VerticalAlignment="Top"/>
-        <TextBox x:Name="txt_webPassword" Margin="272,658,113,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center"
+        <TextBox x:Name="txt_webPassword" Margin="272,658,137,0" VerticalAlignment="Top" Height="26" VerticalContentAlignment="Center"
                  ToolTip="Typed once on your phone to log in. Changing it logs out every phone."/>
-        <Button x:Name="btn_webNewPassword" Content="New password" Margin="0,658,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="98" Click="btn_webNewPassword_Click"/>
+        <Button x:Name="btn_webNewPassword" Content="New password" Margin="0,658,10,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Right" Width="122" Click="btn_webNewPassword_Click"/>
         <CheckBox x:Name="chk_webLocalOnly" Content="Only allow Tailscale and home network (recommended)" Margin="126,692,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
                   ToolTip="Ignores anyone who isn't on your Tailscale or your home Wi-Fi, even if the port is opened on the router."/>
         <TextBlock Text="Open on your phone:" Margin="126,716,10,0" VerticalAlignment="Top" Style="{StaticResource MutedText}"/>

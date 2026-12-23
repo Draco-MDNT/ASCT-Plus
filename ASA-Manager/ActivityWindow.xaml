@@ -47,9 +47,6 @@
                             <DataTrigger Binding="{Binding Kind}" Value="Warning">
                                 <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                             </DataTrigger>
-                            <DataTrigger Binding="{Binding Kind}" Value="Good">
-                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
-                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </DataGrid.RowStyle>
