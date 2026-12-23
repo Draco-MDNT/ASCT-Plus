@@ -1052,8 +1052,7 @@
 
     const rows = [
       s.stats ? ['Running', s.stats.replace(/^Up /, '')] : null,
-      s.version ? ['Version', s.version] : null,
-      s.update ? ['Updates', s.update] : null,
+      s.update ? ['ARK update', s.update] : null,
       s.nextRestart ? ['Daily restart', s.nextRestart] : null,
       s.lastBackup ? ['Last backup', s.lastBackup] : null,
       ['Restart after crash', s.autoRestart ? 'On' : 'Off'],

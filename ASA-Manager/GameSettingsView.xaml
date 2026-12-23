@@ -2,74 +2,79 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              IsVisibleChanged="View_IsVisibleChanged">
-    <Grid Margin="0,0,4,4">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock x:Name="lbl_title" Text="Game Settings" Style="{StaticResource SectionTitle}"/>
-                <TextBlock Text="Common settings from GameUserSettings.ini and Game.ini. Hover over a setting for details." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
-                <TextBlock x:Name="lbl_files" Text="" Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button x:Name="btn_copyFrom" Content="Copy From..." Height="34" Width="110" Margin="0,0,8,0" Click="btn_copyFrom_Click" ToolTip="Copy GameUserSettings.ini / Game.ini from another server or from files on this PC"/>
-                <Button x:Name="btn_openFolder" Content="Open Folder" Height="34" Width="100" Margin="0,0,8,0" Click="btn_openFolder_Click" ToolTip="Opens the folder that holds GameUserSettings.ini and Game.ini"/>
-                <Button x:Name="btn_reset" Content="Reload from Files" Height="34" Width="130" Margin="0,0,8,0" Click="btn_reset_Click" ToolTip="Throws away unsaved changes and reads the .ini files again"/>
-                <Button x:Name="btn_save" Content="Save" Style="{StaticResource AccentButton}" Height="34" Width="110" Click="btn_save_Click"/>
-            </StackPanel>
-        </Grid>
-
-        <StackPanel Grid.Row="1">
-        <Border x:Name="banner_changed" Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
-            <Grid>
-                <TextBlock TextWrapping="Wrap" Margin="0,0,150,0" VerticalAlignment="Center"
-                           Text="The .ini files changed on disk since this page was loaded. Reload to see what's in them now (unsaved changes on this page will be lost)."/>
-                <Button Content="Reload from Files" HorizontalAlignment="Right" Width="140" Height="30" Click="btn_reset_Click"/>
-            </Grid>
-        </Border>
-        <!-- Anti-cheat: a launch option, not an .ini setting, so it saves straight away -->
-        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="14" Padding="14,10" Margin="0,0,0,10">
-            <Grid>
-                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
-                    <TextBlock Text="Turn off BattlEye anti-cheat" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="lbl_battleyeNote" Text="BattlEye protects against cheaters. Turning it off can help if players get kicked by BattlEye or can't join. Applies the next time the server starts."
-                               Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <CheckBox x:Name="chk_noBattleye" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Click="chk_noBattleye_Click" ToolTip="Starts the server with -NoBattlEye"/>
-            </Grid>
-        </Border>
-        <!-- Wild babies: also a launch option, saves straight away -->
-        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="14" Padding="14,10" Margin="0,0,0,10">
-            <Grid>
-                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
-                    <TextBlock Text="Turn off wild baby dinos" FontWeight="SemiBold"/>
-                    <TextBlock Text="Stops baby dinos from spawning in the wild. Babies already in the world stay until they grow up or are killed. Applies the next time the server starts."
-                               Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <CheckBox x:Name="chk_noWildBabies" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Click="chk_noWildBabies_Click" ToolTip="Starts the server with -NoWildBabies"/>
-            </Grid>
-        </Border>
-        <Border x:Name="banner_running" Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
-            <TextBlock TextWrapping="Wrap" Text="The server is running. When you save, it will save the world, shut down, apply the settings and start again (ARK overwrites GameUserSettings.ini when it shuts down, so settings can't be changed while it runs)."/>
-        </Border>
-        </StackPanel>
-
-        <Grid Grid.Row="2" Margin="0,0,8,10">
-            <TextBox x:Name="txt_search" Height="34" Padding="30,0,8,0" VerticalContentAlignment="Center" TextChanged="txt_search_TextChanged"
+        <!-- One slim bar that stays put: search, files, save. Everything else scrolls. -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="txt_search" Height="38" Padding="34,0,12,0" VerticalContentAlignment="Center" TextChanged="txt_search_TextChanged"
                      ToolTip="Type part of a setting's name, e.g. taming, password, xp"/>
-            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Opacity="0.55" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-            <TextBlock x:Name="lbl_searchHint" Text="Search settings (e.g. taming, xp, password)" Style="{StaticResource MutedText}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Opacity="0.55" Margin="14,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock x:Name="lbl_searchHint" Text="Search settings, e.g. taming, xp, password" Style="{StaticResource MutedText}" Margin="37,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <Button x:Name="btn_files" Grid.Column="1" Content="Files  ▾" Height="38" Padding="18,0" Margin="8,0,0,0" Click="btn_files_Click" ToolTip="Copy settings from another server, edit the .ini files, open their folder or read them again">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="menu_files">
+                        <MenuItem Header="Copy settings from…" Click="btn_copyFrom_Click" ToolTip="Copy GameUserSettings.ini / Game.ini from another server or from files on this PC"/>
+                        <MenuItem Header="Reload from files" Click="btn_reset_Click" ToolTip="Throws away unsaved changes and reads the .ini files again"/>
+                        <Separator/>
+                        <MenuItem Header="Edit GameUserSettings.ini in Notepad" Click="menu_editGus_Click"/>
+                        <MenuItem Header="Edit Game.ini in Notepad" Click="menu_editGame_Click"/>
+                        <MenuItem Header="Open folder" Click="btn_openFolder_Click" ToolTip="Opens the folder that holds GameUserSettings.ini and Game.ini"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <Button x:Name="btn_save" Grid.Column="2" Content="Save" Style="{StaticResource AccentButton}" Height="38" Width="120" Margin="8,0,0,0" Click="btn_save_Click"/>
         </Grid>
-        <TextBlock x:Name="lbl_noMatch" Grid.Row="3" Text="No settings match your search." Style="{StaticResource MutedText}" Margin="2,4,0,0" Visibility="Collapsed"/>
-        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="panel_settings" Margin="0,0,8,0"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,8,8">
+                <Border x:Name="banner_changed" Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+                    <Grid>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,150,0" VerticalAlignment="Center"
+                                   Text="The .ini files changed on disk since this page was loaded. Reload to see what's in them now (unsaved changes on this page will be lost)."/>
+                        <Button Content="Reload from files" HorizontalAlignment="Right" Width="140" Height="30" Click="btn_reset_Click"/>
+                    </Grid>
+                </Border>
+                <Border x:Name="banner_running" Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock TextWrapping="Wrap" Text="The server is running. Saving will save the world, shut it down, apply the settings and start it again."
+                               ToolTip="ARK overwrites GameUserSettings.ini when it shuts down, so settings can't be changed while it runs"/>
+                </Border>
+
+                <TextBlock x:Name="lbl_noMatch" Text="No settings match your search." Style="{StaticResource MutedText}" Margin="2,4,0,0" Visibility="Collapsed"/>
+                <StackPanel x:Name="panel_settings"/>
+
+                <!-- Start-up options: not .ini settings, so these save straight away -->
+                <Border x:Name="card_startup" Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Start-up options" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="Saved as soon as you click them. Used the next time the server starts." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0"/>
+                            <Grid x:Name="row_battleye" Margin="0,10,0,0">
+                                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Turn off BattlEye anti-cheat"/>
+                                    <TextBlock Text="BattlEye protects against cheaters. Turning it off can help if players get kicked by BattlEye or can't join." Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="chk_noBattleye" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="chk_noBattleye_Click" ToolTip="Starts the server with -NoBattlEye"/>
+                            </Grid>
+                            <Grid x:Name="row_wildBabies" Margin="0,10,0,0">
+                                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Turn off wild baby dinos"/>
+                                    <TextBlock Text="Stops baby dinos from spawning in the wild. Babies already in the world stay until they grow up or are killed." Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="chk_noWildBabies" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="chk_noWildBabies_Click" ToolTip="Starts the server with -NoWildBabies"/>
+                            </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="lbl_files" Text="" Style="{StaticResource MutedText}" FontSize="11" Margin="4,0,0,8" TextWrapping="Wrap"/>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>

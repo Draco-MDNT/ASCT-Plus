@@ -181,7 +181,10 @@ namespace ARKServerCreationTool
             }
             else if (tabs_server.SelectedItem == tab_settings && host_settings.Content == null)
             {
-                host_settings.Content = new GameSettingsView(targetServerID);
+                host_settings.Content = new GameSettingsView(targetServerID)
+                {
+                    EditInNotepad = file => OpenIni(file, file == "Game.ini" ? Properties.Resources.GameConfigTemplate : Properties.Resources.GUSConfigTemplate)
+                };
             }
             else if (tabs_server.SelectedItem == tab_mods)
             {
@@ -590,9 +593,7 @@ namespace ARKServerCreationTool
             lbl_stats.Text = isRunning ? (uptime.Length > 0 ? uptime : "Starting") + (cpu >= 0 ? $" · CPU {cpu:0}%" : string.Empty) : "Not running";
 
             string updateStatus = server.UpdateStatusText;
-            string? gameVersion = ServerVersionInfo.GetGameVersion(server);
-            lbl_version.Text = (gameVersion != null ? $"v{gameVersion} · " : string.Empty) + updateStatus;
-            lbl_version.ToolTip = $"{server.VersionText} · {updateStatus}";
+            lbl_version.Text = updateStatus;
             lbl_version.SetResourceReference(TextBlock.ForegroundProperty, updateStatus == "Update available" ? "WarningBrush" : "TextBrush");
             if (DateTime.Now - backupsCheckedAt > TimeSpan.FromSeconds(60))
             {
@@ -1055,10 +1056,6 @@ namespace ARKServerCreationTool
                 Process.Start("notepad.exe", $"\"{path}\"");
             }
         }
-
-        private void btn_openGUSConfig_Click(object sender, RoutedEventArgs e) => OpenIni("GameUserSettings.ini", Properties.Resources.GUSConfigTemplate);
-
-        private void btn_openGameINIConfig_Click(object sender, RoutedEventArgs e) => OpenIni("Game.ini", Properties.Resources.GameConfigTemplate);
 
         // ---------------- Start / stop ----------------
 

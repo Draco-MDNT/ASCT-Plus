@@ -384,7 +384,6 @@ namespace ARKServerCreationTool
         public string serverName => targetServer.Name;
         public string serverCluster => targetServer.ClusterKey;
         public string serverRunning => targetServer.IsRunningToString;
-        public string version => targetServer.VersionText;
         public string updateStatus => targetServer.UpdateStatusText;
     }
 }

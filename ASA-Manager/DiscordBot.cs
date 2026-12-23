@@ -409,7 +409,7 @@ namespace ARKServerCreationTool
                     }
                 }
 
-                text.AppendLine($"   Version: {server.VersionText} · {server.UpdateStatusText}");
+                text.AppendLine($"   ARK update: {server.UpdateStatusText}");
 
                 string restartStatus = ScheduledRestartManager.GetStatus(server.ID);
                 if (ScheduledRestartManager.IsRestartInProgress(server.ID) && restartStatus != string.Empty)

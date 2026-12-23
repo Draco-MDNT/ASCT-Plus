@@ -193,7 +193,7 @@
                                         </Grid.RowDefinitions>
                                         <TextBlock Grid.Row="0" Text="Running" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
                                         <TextBlock Grid.Row="0" Grid.Column="1" x:Name="lbl_stats" Text="" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Row="1" Text="Version" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
+                                        <TextBlock Grid.Row="1" Text="ARK update" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="lbl_version" Text="—" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Row="2" Text="Daily restart" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,14,7"/>
                                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="lbl_restartSchedule" Text="Off" FontSize="13" FontWeight="Medium" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
@@ -332,14 +332,7 @@
             </TabItem>
 
             <TabItem x:Name="tab_settings" Header="Game Settings">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
-                        <TextBlock Text="Edit in Notepad:" Style="{StaticResource MutedText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <Button x:Name="btn_openGUSConfig" Content="GameUserSettings.ini" Style="{StaticResource CardButton}" Height="36" Padding="14,0" Margin="0,0,6,0" Click="btn_openGUSConfig_Click" ToolTip="Edit the file directly in Notepad"/>
-                        <Button x:Name="btn_openGameINIConfig" Content="Game.ini" Style="{StaticResource CardButton}" Height="36" Padding="14,0" Click="btn_openGameINIConfig_Click" ToolTip="Edit the file directly in Notepad"/>
-                    </StackPanel>
-                    <ContentControl x:Name="host_settings"/>
-                </DockPanel>
+                <ContentControl x:Name="host_settings"/>
             </TabItem>
 
             <!-- ======================= MODS ======================= -->

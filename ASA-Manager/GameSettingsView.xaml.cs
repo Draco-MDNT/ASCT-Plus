@@ -26,6 +26,9 @@ namespace ARKServerCreationTool
             public Border Card = null!;
         }
 
+        /// <summary>Opens GameUserSettings.ini or Game.ini in Notepad (the server page does it, it knows the templates).</summary>
+        public Action<string>? EditInNotepad { get; set; }
+
         private readonly List<(Border card, string title)> cards = new List<(Border, string)>();
 
         // When the files were last written at load time, to notice files edited, deleted or recreated later
@@ -55,7 +58,6 @@ namespace ARKServerCreationTool
             InitializeComponent();
             this.serverID = serverID;
 
-            lbl_title.Text = "Game Settings";
             chk_noBattleye.IsChecked = Server.NoBattleye;
             chk_noWildBabies.IsChecked = Server.NoWildBabies;
 
@@ -95,13 +97,13 @@ namespace ARKServerCreationTool
                 MessageBox.Show($"{Server.Name} is running. It will save the world, shut down, take the copied settings and start again. Players will be disconnected for a few minutes.\n\nContinue?",
                     "Copy Game Settings", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
-            btn_copyFrom.IsEnabled = false;
+            btn_files.IsEnabled = false;
             btn_save.IsEnabled = false;
             try
             {
                 if (wasRunning)
                 {
-                    btn_copyFrom.Content = "Stopping...";
+                    btn_files.Content = "Stopping…";
                     await pm.BroadcastAsync("Server restarting in a moment to apply new settings. Your progress is being saved.");
                     await System.Threading.Tasks.Task.Delay(3000);
                     await pm.GracefulStopAsync(_ => { });
@@ -138,12 +140,22 @@ namespace ARKServerCreationTool
             }
             finally
             {
-                btn_copyFrom.Content = "Copy From...";
-                btn_copyFrom.IsEnabled = true;
+                btn_files.Content = "Files  ▾";
+                btn_files.IsEnabled = true;
                 btn_save.IsEnabled = true;
                 banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
             }
         }
+
+        private void btn_files_Click(object sender, RoutedEventArgs e)
+        {
+            menu_files.PlacementTarget = btn_files;
+            menu_files.Placement = PlacementMode.Bottom;
+            menu_files.IsOpen = true;
+        }
+
+        private void menu_editGus_Click(object sender, RoutedEventArgs e) => EditInNotepad?.Invoke("GameUserSettings.ini");
+        private void menu_editGame_Click(object sender, RoutedEventArgs e) => EditInNotepad?.Invoke("Game.ini");
 
         private void btn_openFolder_Click(object sender, RoutedEventArgs e)
         {
@@ -181,7 +193,15 @@ namespace ARKServerCreationTool
                 }
                 card.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             }
-            lbl_noMatch.Visibility = cards.Count > 0 && cards.All(c => c.card.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+            // The two start-up switches aren't .ini settings, but searching should find them too
+            const string startup = "Start-up options";
+            bool startupMatch = words.All(w => startup.Contains(w, StringComparison.OrdinalIgnoreCase));
+            bool Shows(string text) => startupMatch || words.All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
+            row_battleye.Visibility = Shows("BattlEye anti-cheat cheaters kicked") ? Visibility.Visible : Visibility.Collapsed;
+            row_wildBabies.Visibility = Shows("wild baby dinos babies") ? Visibility.Visible : Visibility.Collapsed;
+            card_startup.Visibility = row_battleye.Visibility == Visibility.Visible || row_wildBabies.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+
+            lbl_noMatch.Visibility = cards.Count > 0 && card_startup.Visibility != Visibility.Visible && cards.All(c => c.card.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void chk_noBattleye_Click(object sender, RoutedEventArgs e)
@@ -228,12 +248,13 @@ namespace ARKServerCreationTool
             static string DescribeFile(string path) => File.Exists(path)
                 ? $"{path}   (last saved {File.GetLastWriteTime(path):MMM d, h:mm tt})"
                 : $"{path}   (doesn't exist yet - ARK's defaults shown)";
-            lbl_files.Text = "Reading:\n" + DescribeFile(Server.GUSConfigPath) + "\n" + DescribeFile(GameIniPath);
+            lbl_files.Text = "These settings are in:\n" + DescribeFile(Server.GUSConfigPath) + "\n" + DescribeFile(GameIniPath);
             banner_changed.Visibility = Visibility.Collapsed;
 
             rows.Clear();
             cards.Clear();
             panel_settings.Children.Clear();
+            (card_startup.Parent as Panel)?.Children.Remove(card_startup);   // goes back in right after the Server card
 
             builtForMap = Server.Map;
             foreach (var (title, settings) in GroupsFor(builtForMap))
@@ -253,6 +274,7 @@ namespace ARKServerCreationTool
                 card.Child = stack;
                 panel_settings.Children.Add(card);
                 cards.Add((card, title));
+                if (title == "Server") panel_settings.Children.Add(card_startup);
             }
             ApplySearch();
 
@@ -506,7 +528,7 @@ namespace ARKServerCreationTool
 
         private void btn_reset_Click(object sender, RoutedEventArgs e)
         {
-            if (HasUnsavedChanges && sender == btn_reset &&
+            if (HasUnsavedChanges && sender is MenuItem &&
                 MessageBox.Show("Throw away your unsaved changes and read the .ini files again?", "Reload from Files",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 

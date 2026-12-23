@@ -191,7 +191,7 @@ namespace ARKServerCreationTool
         // A process's exe path never changes, so remember it (looking it up on a big ARK server is slow)
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, string> processPathCache = new System.Collections.Concurrent.ConcurrentDictionary<int, string>();
 
-        private static string? GetProcessPath(Process process)
+        internal static string? GetProcessPath(Process process)
         {
             int pid;
             try { pid = process.Id; } catch (Exception) { return null; }

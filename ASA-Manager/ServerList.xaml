@@ -251,11 +251,10 @@
             </Border>
 
             <!-- Version card at the bottom -->
-            <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" CornerRadius="18" Padding="14,10" Margin="0,10,0,0">
+            <Border x:Name="card_arkStatus" DockPanel.Dock="Bottom" Style="{StaticResource Card}" CornerRadius="18" Padding="14,10" Margin="0,10,0,0">
                 <StackPanel>
-                    <TextBlock Text="ARK server version" Style="{StaticResource MutedText}"/>
-                    <TextBlock x:Name="lbl_latestVersion" Text="Checking Steam..." FontSize="15" FontWeight="SemiBold" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="lbl_latestStatus" Text="" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="ARK servers" Style="{StaticResource MutedText}"/>
+                    <TextBlock x:Name="lbl_latestStatus" Text="Checking for updates…" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 
@@ -363,6 +362,8 @@
                     <TextBlock Text="No servers yet" Style="{StaticResource PageTitle}" HorizontalAlignment="Center"/>
                     <TextBlock Text="Add your first ARK server to get started." Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,6,0,14"/>
                     <Button Content="+  Add server" Style="{StaticResource AccentButton}" Height="42" Padding="20,0" HorizontalAlignment="Center" Click="btn_addServer_Click"/>
+                    <TextBlock Text="Coming from the original ASCT?" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,26,0,8"/>
+                    <Button Content="Copy my servers from the original ASCT…" Style="{StaticResource CardButton}" Height="42" Padding="20,0" HorizontalAlignment="Center" Click="btn_transfer_Click"/>
                 </StackPanel>
 
                 <!-- Top row: players chart, PC memory, servers -->

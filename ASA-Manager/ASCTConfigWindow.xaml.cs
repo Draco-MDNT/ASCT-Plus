@@ -208,6 +208,8 @@ namespace ARKServerCreationTool
         }
 
 
+        private void btn_transfer_Click(object sender, RoutedEventArgs e) => TransferWindow.ShowTransfer();
+
         private void btn_backupSettings_Click(object sender, RoutedEventArgs e)
         {
             // Keep the number box in step with the window (both edit BackupsToKeep)

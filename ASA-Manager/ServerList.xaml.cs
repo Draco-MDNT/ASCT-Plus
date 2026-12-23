@@ -254,25 +254,19 @@ namespace ARKServerCreationTool
 
         private void ShowLatestVersion()
         {
-            // The game version players see (e.g. v102.5), taken from a server that's on the newest build
-            string? gameVersion = config.Servers.Where(s => ServerVersionInfo.IsUpdateAvailable(s) != true)
-                                      .Select(ServerVersionInfo.GetGameVersion).FirstOrDefault(v => !string.IsNullOrEmpty(v))
-                                  ?? config.Servers.Select(ServerVersionInfo.GetGameVersion).FirstOrDefault(v => !string.IsNullOrEmpty(v));
-
-            if (gameVersion == null && ServerVersionInfo.GetLatestManifestId() == 0)
+            // Only whether servers are up to date: the version number came from a server's last log, so it was often old
+            card_arkStatus.ToolTip = ServerVersionInfo.GetLatestText();
+            if (config.Servers.Count == 0 || ServerVersionInfo.GetLatestManifestId() == 0)
             {
-                lbl_latestVersion.Text = ServerVersionInfo.LastError != null ? "Couldn't check" : "Checking…";
-                lbl_latestStatus.Text = string.Empty;
-                lbl_latestVersion.ToolTip = ServerVersionInfo.GetLatestText();
+                lbl_latestStatus.Text = config.Servers.Count == 0 ? "No servers yet" : ServerVersionInfo.LastError != null ? "Couldn't check for updates" : "Checking for updates…";
+                lbl_latestStatus.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
                 return;
             }
 
-            lbl_latestVersion.Text = gameVersion != null ? $"v{gameVersion}" : "Version unknown";
-            lbl_latestVersion.ToolTip = ServerVersionInfo.GetLatestText();
             int behind = config.Servers.Count(s => ServerVersionInfo.IsUpdateAvailable(s) == true);
             int updating = config.Servers.Count(s => ServerVersionInfo.IsBeingUpdated(s.ID));
             lbl_latestStatus.Text = updating > 0 ? (updating == 1 ? "Updating 1 server…" : $"Updating {updating} servers…")
-                : behind == 0 ? "All servers up to date" : behind == 1 ? "1 server needs an update" : $"{behind} servers need an update";
+                : behind == 0 ? "Up to date" : behind == 1 ? "1 server needs an update" : $"{behind} servers need an update";
             lbl_latestStatus.SetResourceReference(TextBlock.ForegroundProperty, behind == 0 ? "SuccessBrush" : "WarningBrush");
         }
 
@@ -538,6 +532,12 @@ namespace ARKServerCreationTool
         private void btn_addServer_Click(object sender, RoutedEventArgs e)
         {
             ASCTTools.FindOrCreateServerConfigWindow(null);
+        }
+
+        private void btn_transfer_Click(object sender, RoutedEventArgs e)
+        {
+            TransferWindow.ShowTransfer();
+            UpdateList();
         }
 
         private void btn_activity_Click(object sender, RoutedEventArgs e) => ShowPage("activity");

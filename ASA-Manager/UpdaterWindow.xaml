@@ -19,7 +19,6 @@
                 <DataGridTextColumn Header="Name" Binding="{Binding serverName}" Width="*" />
                 <DataGridTextColumn Header="Cluster" Binding="{Binding serverCluster}" Width="*" />
                 <DataGridTextColumn Header="Status" Binding="{Binding serverRunning}" Width="*" />
-                <DataGridTextColumn Header="Version" Binding="{Binding version, Mode=OneWay}" Width="*" />
                 <DataGridTextColumn Header="Updates" Binding="{Binding updateStatus, Mode=OneWay}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
