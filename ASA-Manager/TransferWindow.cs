@@ -24,6 +24,8 @@ namespace ARKServerCreationTool
         private readonly TextBox txtDestination = new TextBox { Height = 34, VerticalContentAlignment = VerticalAlignment.Center };
         private readonly Button btnBrowse = new Button { Content = "Browse…", Width = 96, Height = 34, Margin = new Thickness(8, 0, 0, 0) };
         private readonly TextBlock lblSpace = Hint("");
+        private readonly CheckBox chkMods = new CheckBox { IsChecked = true, Margin = new Thickness(0, 14, 0, 0), VerticalContentAlignment = VerticalAlignment.Center };
+        private string? stage;   // what's happening after the copying (loading mods), shown instead of the copy progress
         private readonly ProgressBar bar = new ProgressBar { Height = 10, Maximum = 1, Margin = new Thickness(0, 14, 0, 0), Visibility = Visibility.Collapsed };
         private readonly TextBlock lblStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         private readonly Button btnCancel = new Button { Content = "Close", Width = 100, Height = 36 };
@@ -81,6 +83,15 @@ namespace ARKServerCreationTool
             toRow.Children.Add(txtDestination);
             to.Children.Add(toRow);
             to.Children.Add(lblSpace);
+            chkMods.Content = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock { Text = "Load the mods first, then put the world in (recommended)" },
+                    Hint("Keeps modded items and structures safe. Each copied server with mods starts on an empty world, runs 4 minutes after it's fully loaded, stops, and then gets your real world. Nobody can join while that happens.")
+                }
+            };
+            to.Children.Add(chkMods);
             root.Children.Add((UIElement)to.Parent);
 
             root.Children.Add(bar);
@@ -107,7 +118,7 @@ namespace ARKServerCreationTool
             if (copying != null)
             {
                 e.Cancel = true;
-                if (MessageBox.Show("Stop copying? The server being copied right now is removed from ASCT+ again. Your originals aren't affected.", "Copy servers",
+                if (MessageBox.Show("Stop now? A server that's only half copied is removed again. Servers that are already copied keep their world. Your originals aren't affected.", "Copy servers",
                         MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes) copying?.Cancel();
                 return;
             }
@@ -196,7 +207,7 @@ namespace ARKServerCreationTool
                 bool there = Directory.Exists(server.Folder);
                 var size = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Text = already || !there ? "" : "Measuring…", MinWidth = 80, TextAlignment = TextAlignment.Right };
                 string details = already ? "Already in ASCT+" : !there ? $"Its folder is missing: {server.Folder}"
-                    : $"{server.Map} · port {server.GamePort}" + (server.Mods > 0 ? $" · {server.Mods} mod{(server.Mods == 1 ? "" : "s")}" : "") + (server.ClusterKey.Length > 0 ? $" · cluster {server.ClusterKey}" : "") + (server.Installed ? "" : " · game files not downloaded yet");
+                    : $"{server.Map} · port {server.GamePort}" + (server.RconPort != 0 ? $" · RCON {server.RconPort}" : "") + (server.Mods > 0 ? $" · {server.Mods} mod{(server.Mods == 1 ? "" : "s")}" : "") + (server.ClusterKey.Length > 0 ? $" · cluster {server.ClusterKey}" : "") + (server.Installed ? "" : " · game files not downloaded yet");
                 var text = new StackPanel { Children = { new TextBlock { Text = server.Name, FontWeight = FontWeights.SemiBold }, Hint(details) } };
                 var box = new CheckBox { Content = text, IsChecked = !already && there, IsEnabled = !already && there, VerticalContentAlignment = VerticalAlignment.Center };
                 box.Click += (s, e) => UpdateSummary();
@@ -276,13 +287,14 @@ namespace ARKServerCreationTool
             var progress = new AsctTransfer.Progress { TotalBytes = Math.Max(1, plan.Sum(p => sizes.GetValueOrDefault(p.From))) };
             copying = new CancellationTokenSource();
             CancellationToken token = copying.Token;
-            foreach (Control c in new Control[] { btnChoose, cmbFound, txtDestination, btnBrowse, btnCopy }.Concat(boxes.Values)) c.IsEnabled = false;
+            foreach (Control c in new Control[] { btnChoose, cmbFound, txtDestination, btnBrowse, btnCopy, chkMods }.Concat(boxes.Values)) c.IsEnabled = false;
             btnCancel.Content = "Stop";
             bar.Visibility = Visibility.Visible;
             var started = Stopwatch.StartNew();
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
             timer.Tick += (s, e) =>
             {
+                if (stage != null) { bar.IsIndeterminate = true; lblStatus.Text = stage; return; }
                 double part = Math.Min(1, progress.DoneBytes / (double)progress.TotalBytes);
                 bar.Value = part;
                 string left = part > 0.03 && started.Elapsed.TotalSeconds > 5 ? $" · about {TimeLeft(started.Elapsed * ((1 - part) / part))} left" : "";
@@ -291,6 +303,8 @@ namespace ARKServerCreationTool
             timer.Start();
 
             var done = new List<AsctTransfer.Planned>();
+            var modsReady = new List<string>();
+            var warnings = new List<string>();
             string? problem = null;
             try
             {
@@ -311,12 +325,28 @@ namespace ARKServerCreationTool
                     done.Add(planned);
                     ActivityLog.Write(planned.Name, $"Copied from the original ASCT ({planned.From.Folder}) to {planned.TargetFolder}. The original wasn't changed.");
                 }
+
+                // Mods before worlds: ARK deletes a mod's items and structures if it opens the world before the mod is ready
+                if (chkMods.IsChecked == true)
+                {
+                    foreach (AsctTransfer.Planned planned in plan.Where(p => p.From.Installed))
+                    {
+                        ASCTServerConfig? server = config.Servers.FirstOrDefault(s => s.GameDirectory == planned.TargetFolder);
+                        if (server == null || ModWarmup.Mods(server).Count == 0) continue;
+                        string? trouble = IsRunning(planned.From) ? "it's running in the original, which uses the same port"
+                            : await ModWarmup.RunAsync(server, what => stage = $"{planned.Name}: {what}…", token);
+                        if (trouble != null) warnings.Add($"⚠ {planned.Name}: the mods may not be ready ({trouble}). Its world is copied, but sort out the mods before you start it, or modded items could disappear from the copy.");
+                        else modsReady.Add(planned.Name);
+                    }
+                }
             }
             catch (OperationCanceledException) { problem = "Stopped."; }
             catch (Exception ex) { problem = ex.Message; }
             finally
             {
                 timer.Stop();
+                stage = null;
+                bar.IsIndeterminate = false;
                 copying.Dispose();
                 copying = null;
             }
@@ -327,7 +357,7 @@ namespace ARKServerCreationTool
                 CheckBox? box = boxes.FirstOrDefault(b => b.Key.Folder == p.From.Folder).Value;
                 if (box != null) box.IsChecked = false;
             }
-            foreach (Control c in new Control[] { btnChoose, cmbFound, txtDestination, btnBrowse }) c.IsEnabled = true;
+            foreach (Control c in new Control[] { btnChoose, cmbFound, txtDestination, btnBrowse, chkMods }) c.IsEnabled = true;
             btnCancel.Content = "Close";
             bar.Visibility = Visibility.Collapsed;
             UpdateSummary();
@@ -336,9 +366,13 @@ namespace ARKServerCreationTool
             if (done.Count > 0)
             {
                 result.Add($"✓ Copied {string.Join(", ", done.Select(d => d.Name))}. You'll find {(done.Count == 1 ? "it" : "them")} in ASCT+'s server list.");
+                if (modsReady.Count > 0) result.Add($"✓ Mods loaded first on {string.Join(", ", modsReady)}, then your world went in.");
                 foreach (AsctTransfer.Planned moved in done.Where(d => d.GamePort != d.From.GamePort)) result.Add($"{moved.Name} now uses port {moved.GamePort}, because {moved.From.GamePort} was taken. Forward that one on your router.");
+                foreach (AsctTransfer.Planned moved in done.Where(d => d.From.RconPort != 0 && d.RconPort == 0))
+                    result.Add($"{moved.Name}'s RCON port changed from {moved.From.RconPort} to {config.Servers.First(s => s.GameDirectory == moved.TargetFolder).EffectiveRconPort}, because {(moved.From.RconPort == 27015 ? "Steam often uses 27015" : "another server uses it")}. Update any bot or tool that connects to it.");
                 result.Add("Don't run a server in both tools at once: they use the same ports. \"Start when ASCT+ opens\" is off for the copies until you turn it on.");
             }
+            result.AddRange(warnings);
             if (problem != null) result.Add($"⚠ {problem}" + (done.Count < plan.Count ? " Servers that weren't finished were not added. The originals are unchanged." : ""));
             lblStatus.Text = string.Join("\n", result);
         }

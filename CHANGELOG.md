@@ -3,6 +3,22 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [Unreleased]
+
+### Added
+- **Copy servers from the original ASCT**: finds the original on your PC and copies the servers you tick into ASCT+, with
+  their worlds, characters, mods, settings and clusters. The original is only read, never changed. It's on the empty
+  dashboard and in Settings. The manual also has the steps for doing it by hand.
+- **Mods load before the world goes in** when copying a server: ASCT+ runs the copy on an empty world until its mods are loaded,
+  waits 4 more minutes, stops it, then puts the real world in, so ARK can't delete modded items and structures.
+
+### Changed
+- **Game Settings uses the whole page**: only a slim bar with search, **Files** and **Save** stays at the top, and everything
+  else scrolls. BattlEye and wild baby dinos moved into a Start-up options group. Copy from, Reload, Open folder and the
+  two Notepad buttons are in the **Files** menu, and the file paths are at the bottom of the page.
+- **ARK version numbers are gone**: ASCT+ now only says whether your servers are up to date or need an update. The number came
+  from each server's last log, so it was often an old one.
+
 ## [0.9.7] - 2026-12-22
 
 ### Added

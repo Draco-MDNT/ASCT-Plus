@@ -75,6 +75,51 @@ Two things are worth knowing from the start:
 **Building it yourself** instead: install the .NET 9 SDK, download the source, run `BUILD.bat`.
 The app appears in the `ASCT-build` folder.
 
+### Moving from the original ASCT
+
+ASCT+ can copy your servers over: worlds, characters, dinos, mods, `.ini` settings, clusters and each server's options.
+It only **reads** the original and works on its own copy, so the original keeps working if you ever want to go back.
+
+1. In the original ASCT, **stop the servers** you want to copy.
+2. In ASCT+, click **Copy my servers from the original ASCT…** (shown while you have no servers), or
+   **Settings → Copy servers from the original ASCT…**.
+3. ASCT+ looks for the original by itself. If it can't find it, click **Choose folder…** and pick the folder that has the
+   original `ARK Server Creation Tool.exe` in it.
+4. Tick the servers you want, check **Copy to**, and click **Copy servers**. It needs as much free space as the servers
+   use now, because it's a full copy.
+5. Leave **Load the mods first, then put the world in** ticked. If ARK opens a world before a mod is ready, it deletes that
+   mod's items and structures. So for each copied server with mods, ASCT+ starts it on an empty world, waits until it's fully
+   loaded plus 4 minutes, stops it, and only then puts your real world in. Nobody can join while that happens.
+6. When it says it's done, start a copied server and join it to check everything is there.
+
+Good to know:
+
+- If ASCT+ is closed while it's loading mods, your world is put back automatically the next time you start that server
+  from ASCT+.
+- **Don't run the same server in both tools at once.** They use the same ports.
+- **Ports, RCON and passwords carry over**: game port, RCON port, admin password and join password. If ASCT+ already uses a
+  port (or RCON was on 27015, which Steam often takes), the copy gets a free one and ASCT+ tells you the new number.
+- **Start when ASCT+ opens** is turned off for the copies. Turn it on in Configure when you've switched over, and turn it
+  off in the original.
+- Playing on the copy doesn't change the original's world, so delete the original only when you're happy with ASCT+.
+
+**Doing it by hand instead:**
+
+1. Stop the server in the original ASCT and close it.
+2. In File Explorer, copy the server's whole folder (the one with `ShooterGame` in it) to where you want it, for example
+   `C:\ASCTPlus\InstalledServers\The Island`. **Copy, don't move.** Your world is in `ShooterGame\Saved\SavedArks` and your
+   settings are in `ShooterGame\Saved\Config\WindowsServer`.
+3. In ASCT+, click **Add server**. Set **Install folder** to the copied folder, and use the same map, game port, player
+   slots and cluster as before. Save.
+4. Open the server's **Mods** tab and paste your mod IDs from the original, in the same order.
+5. If you use a cluster, also copy the original's `ClusterData` folder and set it in **Settings → Cluster Data Folder**.
+6. If you use mods, load them before your world goes in:
+   1. In the copied server's `ShooterGame\Saved` folder, move `SavedArks` and `SaveGames` (if it's there) somewhere safe,
+      such as your Desktop.
+   2. Start the server. When it says **Online**, let it run another 3 to 4 minutes, then stop it.
+   3. Delete the new `SavedArks` and `SaveGames` it made, and move yours back.
+7. Start the server and join it.
+
 ## 4. First launch and Settings
 
 The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** in the sidebar (or **Ctrl+,**).
@@ -132,8 +177,8 @@ Click **Save** when you're done.
 ![Server menu](images/desktop-server-menu.png)
 
 The **sidebar** lists Dashboard, Activity, Updater, Settings and **Need help?**, then all servers with a status dot and
-player count. At the bottom you'll see **Join the ASCT+ Discord**, the **ARK server version** your servers run and
-whether they're up to date, and your ASCT+ version with its update button.
+player count. At the bottom you'll see **Join the ASCT+ Discord**, whether your **ARK servers** are
+up to date, and your ASCT+ version with its update button.
 
 **Need help?** (or **F1**) opens a help page inside ASCT+. Type what you're stuck on (for example *no players*,
 *mods*, *backup* or *port*) and it shows the matching parts of this manual. **Ask on Discord** opens the ASCT+
@@ -152,7 +197,7 @@ with **Save world**, **Restart now** and **Start/Stop**. Below it are the tabs: 
 - **Chart**: Players, RAM or CPU over the last 1 hour, 6 hours or 24 hours. History is kept while ASCT+ runs.
 - **Console**: run an admin command or send a message without leaving the page.
 - **Players online**: who's on, for how long, with **Kick**.
-- **Memory**: this server's memory, uptime, CPU, version, daily restart, cluster and last backup, plus **Update this server**.
+- **Memory**: this server's memory, uptime, CPU, whether it needs an ARK update, daily restart, cluster and last backup, plus **Update this server**.
 - **Mods**: the first mods in load order, and a shortcut to the Mods tab.
 
 The same page in light mode:
@@ -200,14 +245,14 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
   Open the console and type `enablecheats <password>`. ASCT+ also uses it to show players and run commands, and
   keeps the password on the server's start-up line the same, so changing it here is enough.
 - **Kick idle players** is a start-up option: it applies the next time the server starts.
-- **Turn off BattlEye anti-cheat** (switch at the top): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
-- **Turn off wild baby dinos** (switch at the top): stops baby dinos from spawning in the wild (ASCT+ starts the
+- **Turn off BattlEye anti-cheat** (under Start-up options): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
+- **Turn off wild baby dinos** (under Start-up options): stops baby dinos from spawning in the wild (ASCT+ starts the
   server with `-NoWildBabies`). It's saved right away and applies the next time the server starts. Babies already in
   the world aren't removed; to clear them, start once with `-ForceRespawnDinos` (see [section 8.1](#81-extra-launch-arguments)).
 - Hover over a setting to see what it does. Click **Save** to write the files.
 - The **GameUserSettings.ini** and **Game.ini** buttons open the full files for anything not listed;
-  **Open Folder** opens their folder, and **Reload from Files** picks up changes made outside ASCT+.
-- **Copy From...** copies settings from another server or from `.ini` files on the PC:
+  In the **Files** menu, **Open folder** opens their folder, and **Reload from files** picks up changes made outside ASCT+.
+- **Files → Copy settings from…** copies settings from another server or from `.ini` files on the PC:
 
 ![Copy settings](images/desktop-copy-settings.png)
 
@@ -294,7 +339,7 @@ click **Save** at the top of the tab.
 | **Admin & RCON** | RCON on/off, RCON port (blank = automatic), admin password (blank = use `ServerAdminPassword` from GameUserSettings.ini) |
 | **Advanced** | Extra launch arguments (see [section 8.1](#81-extra-launch-arguments)), and the full launch line, which you can write yourself if you know what you're doing |
 
-- **Mods** are on the server page's **Mods** tab, and the **BattlEye** switch is at the top of **Game Settings**,
+- **Mods** are on the server page's **Mods** tab, and the **BattlEye** switch is in **Game Settings → Start-up options**,
   so they aren't repeated here.
 - The tab always shows what's saved. If you switch to another tab before clicking **Save**, unsaved changes on
   Configure are dropped.
@@ -395,7 +440,7 @@ All of this needs ASCT+ to be running (open or in the tray) at the time.
 
 ![Updater](images/desktop-updater.png)
 
-- Each server shows its status, its **version** (the game version players see, e.g. v102.5) and whether an update is available.
+- Each server shows its status, and whether an ARK update is available.
 - Tick servers (or **Select All**) and click **Update Selected Servers**. For each one, ASCT+ saves and stops it if it's running, backs it up,
   downloads the update, and starts it again if it was running. The status column shows each step live.
 - **Validate game files (slower)** checks every file; use it if a server won't start after an update.
@@ -493,7 +538,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 
 - **Overview**: players online across all servers with a chart, PC memory, servers online,
   **Start all / Stop all / Update all**, and a list of your servers.
-- **Server page**: live players/RAM/CPU chart, **Start, Stop, Restart, Save, Backup, Update**, version and restart info.
+- **Server page**: live players/RAM/CPU chart, **Start, Stop, Restart, Save, Backup, Update**, update status and restart info.
 - **Players**: list, **Kick**, and message everyone in game. **Console** for admin commands.
 - **Mods**: add by ID, switch on/off, reorder, remove, **Show mod names**. As soon as something changes, a
   **Save changes** bar appears at the top of the screen and a **Save mod changes** button shows under **Add**
@@ -675,8 +720,6 @@ exactly what the server starts with.
 
 **My server keeps starting again after I close it.** That's crash recovery. Untick **Restart automatically if it
 crashes** in **Configure → Restarts & Updates**, or stop the server from ASCT+ instead of closing its window.
-
-**Version shows "Version unknown".** The version is read from the server log after the server's first start. Start it once.
 
 **Daily restart didn't happen.** ASCT+ must be running at that time (open or in the tray), and the PC must be awake.
 

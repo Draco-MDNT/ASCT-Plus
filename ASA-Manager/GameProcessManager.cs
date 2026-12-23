@@ -248,6 +248,9 @@ namespace ARKServerCreationTool
                 }
                 else
                 {
+                    // A copied world that's still set aside from loading mods goes back in first
+                    ModWarmup.RestoreIfWaiting(targetServer);
+
                     // RCON needs an admin password to log in with. If none is set anywhere, generate one and remember it.
                     if (!targetServer.useCustomLaunchArgs && targetServer.EnsureAdminPassword())
                     {

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace ARKServerCreationTool
@@ -31,6 +32,8 @@ namespace ARKServerCreationTool
             public string Name = "", Map = "", Folder = "", ClusterKey = "";
             public ushort GamePort;
             public int Mods;
+            public ushort RconPort;                    // 0 = none set
+            public string AdminPassword = "";          // only when it's in launch arguments they wrote themselves
             public bool Installed;                     // the game files are there
             public string ExePath => Path.Combine(Folder, "ShooterGame", "Binaries", "Win64", "ArkAscendedServer.exe");
         }
@@ -41,6 +44,7 @@ namespace ARKServerCreationTool
             public string TargetFolder = "";
             public string Name = "";
             public ushort GamePort;
+            public ushort RconPort;                    // 0 = ASCT+ picks one
         }
 
         public sealed class Progress
@@ -80,9 +84,35 @@ namespace ARKServerCreationTool
                     Mods = (s["modIDs"] as JArray)?.Count ?? 0
                 };
                 server.Installed = File.Exists(server.ExePath);
+                ReadRcon(server);
                 source.Servers.Add(server);
             }
             return source;
+        }
+
+        /// <summary>
+        /// The original has no RCON settings of its own: it's in GameUserSettings.ini, or in launch arguments someone wrote
+        /// themselves. ASCT+ puts the port on the start-up line, so it has to know it or bots and RCON tools would lose it.
+        /// (The admin password in GameUserSettings.ini is copied with the file, and ASCT+ reads it from there.)
+        /// </summary>
+        private static void ReadRcon(SourceServer server)
+        {
+            server.RconPort = (ushort?)server.Json["RconPort"] ?? 0;
+            try
+            {
+                if ((bool?)server.Json["useCustomLaunchArgs"] == true)
+                {
+                    string args = (string?)server.Json["customLaunchArgs"] ?? "";
+                    Match port = Regex.Match(args, @"RCONPort=(\d+)", RegexOptions.IgnoreCase);
+                    if (port.Success && ushort.TryParse(port.Groups[1].Value, out ushort fromArgs)) server.RconPort = fromArgs;
+                    server.AdminPassword = Regex.Match(args, @"ServerAdminPassword=([^?\s""]+)", RegexOptions.IgnoreCase).Groups[1].Value;
+                }
+                if (server.RconPort != 0) return;
+                IniFile gus = IniFile.Load(Path.Combine(server.Folder, "ShooterGame", "Saved", "Config", "WindowsServer", "GameUserSettings.ini"));
+                if (bool.TryParse(gus.Get("ServerSettings", "RCONEnabled"), out bool on) && on &&
+                    ushort.TryParse(gus.Get("ServerSettings", "RCONPort"), out ushort fromIni)) server.RconPort = fromIni;
+            }
+            catch (Exception) { }   // unreadable: ASCT+ picks a port
         }
 
         /// <summary>The original stored some paths relative to its own folder.</summary>
@@ -145,6 +175,8 @@ namespace ARKServerCreationTool
             var folders = new HashSet<string>(config.Servers.Select(s => Key(s.GameDirectory)), StringComparer.OrdinalIgnoreCase);
             var names = new HashSet<string>(config.Servers.Select(s => s.Name), StringComparer.OrdinalIgnoreCase);
             var ports = new HashSet<ushort>(config.Servers.Select(s => s.GamePort));
+            int Rcon(ushort rcon, int game) => rcon != 0 ? rcon : config.StartingRCONPort + Math.Max(0, game - config.StartingGamePort);
+            var rconPorts = new HashSet<int>(config.Servers.Select(s => Rcon(s.RconPort, s.GamePort)));
             var plan = new List<Planned>();
 
             foreach (SourceServer server in servers)
@@ -165,7 +197,11 @@ namespace ARKServerCreationTool
                 while (ports.Contains((ushort)port) && port + step < ushort.MaxValue) port += step;
                 ports.Add((ushort)port);
 
-                plan.Add(new Planned { From = server, TargetFolder = target, Name = name, GamePort = (ushort)port });
+                // Same RCON port as before, unless another server has it. 27015 is often taken by Steam, which breaks the console.
+                ushort rcon = server.RconPort == 27015 || rconPorts.Contains(server.RconPort) ? (ushort)0 : server.RconPort;
+                rconPorts.Add(Rcon(rcon, port));
+
+                plan.Add(new Planned { From = server, TargetFolder = target, Name = name, GamePort = (ushort)port, RconPort = rcon });
             }
             return plan;
         }
@@ -263,6 +299,8 @@ namespace ARKServerCreationTool
             json["Name"] = planned.Name;
             json["GamePort"] = planned.GamePort;
             json["GameDirectory"] = planned.TargetFolder;
+            json["RconPort"] = planned.RconPort;
+            if (planned.From.AdminPassword.Length > 0) json["AdminPassword"] = planned.From.AdminPassword;
             // Both tools starting the same server when the PC boots would fight over the port
             json["StartAutomatically"] = false;
 
@@ -273,6 +311,9 @@ namespace ARKServerCreationTool
                 custom = custom.Replace(planned.From.Folder, planned.TargetFolder, StringComparison.OrdinalIgnoreCase);
                 if (source.ClusterDir.Length > 0) custom = custom.Replace(source.ClusterDir, clusterDir, StringComparison.OrdinalIgnoreCase);
                 if (planned.GamePort != planned.From.GamePort) custom = custom.Replace($"-port={planned.From.GamePort}", $"-port={planned.GamePort}", StringComparison.OrdinalIgnoreCase);
+                // Their own arguments decide the RCON port, so if it couldn't stay the same, change it there too
+                if (planned.RconPort == 0 && planned.From.RconPort != 0)
+                    custom = Regex.Replace(custom, @"RCONPort=\d+", "RCONPort=" + (ASCTGlobalConfig.Instance.StartingRCONPort + Math.Max(0, planned.GamePort - ASCTGlobalConfig.Instance.StartingGamePort)), RegexOptions.IgnoreCase);
                 json["customLaunchArgs"] = custom;
             }
             return json.ToObject<ASCTServerConfig>() ?? throw new InvalidOperationException("The original's settings for this server couldn't be read.");
