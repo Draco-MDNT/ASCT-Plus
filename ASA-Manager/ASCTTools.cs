@@ -46,29 +46,25 @@ namespace ARKServerCreationTool
             Application.Current.Windows.OfType<ServerList>().FirstOrDefault()?.ShowServer(serverID, tab);
         }
 
-        /// <summary>Opens a server's Configure tab (or, for a new server, the configuration window), optionally on one of its tabs (e.g. "Live Rates").</summary>
+        /// <summary>Opens a server's Setup tab (or, for a new server, the New server page), optionally on one of its tabs (e.g. "Live Rates").</summary>
         public static void FindOrCreateServerConfigWindow(int? serverID, string? tab = null)
         {
-            // An existing server is configured on its page's Configure tab; only a new server gets the window
+            // An existing server is configured on its page's Configure tab; only a new server gets the New server page
             if (serverID != null)
             {
                 FindOrCreateServerWindow(serverID.Value, tab == null ? "configure" : "configure:" + tab);
                 return;
             }
 
-            ServerConfigurationWindow? desiredWindow = Application.Current.Windows.OfType<ServerConfigurationWindow>().Where(w => w.targetServerID == serverID).FirstOrDefault();
+            ServerList.OpenPage("newserver");
+        }
 
-            if (desiredWindow != null)
-            {
-                desiredWindow.Activate();
-            }
-            else
-            {
-                desiredWindow = new ServerConfigurationWindow(serverID);
-                desiredWindow.Show();
-            }
-
-            if (tab != null) desiredWindow.SelectTab(tab);
+        /// <summary>Installs a server that was just made: opens the Updater and starts the download (or waits its turn if one is running).</summary>
+        public static void InstallNewServer(int serverID)
+        {
+            bool busy = UpdaterWindow.UpdateRunning;
+            ServerList.OpenPage("updater", new HashSet<int> { serverID }, startUpdate: !busy);
+            if (busy) UpdaterWindow.InstallNext(serverID);
         }
 
         // The Updater is a page inside the main window now

@@ -257,8 +257,6 @@
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="Console" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
                             <WrapPanel DockPanel.Dock="Top" x:Name="wrap_quick" Margin="0,0,0,10">
-                                <Button Content="SaveWorld" Tag="SaveWorld" FontFamily="Consolas" FontSize="12" Height="30" Padding="12,0" Margin="0,0,6,6" Click="btn_quick_Click"/>
-                                <Button Content="ListPlayers" Tag="ListPlayers" FontFamily="Consolas" FontSize="12" Height="30" Padding="12,0" Margin="0,0,6,6" Click="btn_quick_Click"/>
                                 <Button Content="DestroyWildDinos" Tag="DestroyWildDinos" FontFamily="Consolas" FontSize="12" Height="30" Padding="12,0" Margin="0,0,6,6" Click="btn_quick_Click" ToolTip="Removes every wild dino so they respawn fresh"/>
                                 <Button Content="SetTimeOfDay 12:00" Tag="SetTimeOfDay 12:00" FontFamily="Consolas" FontSize="12" Height="30" Padding="12,0" Margin="0,0,6,6" Click="btn_quick_Click"/>
                             </WrapPanel>

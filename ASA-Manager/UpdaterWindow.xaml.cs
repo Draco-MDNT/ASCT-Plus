@@ -159,6 +159,16 @@ namespace ARKServerCreationTool
             }
         }
 
+        /// <summary>New servers made while an update was running; each is installed when that one is done.</summary>
+        private static readonly Queue<int> installNext = new Queue<int>();
+
+        /// <summary>Installs this server as soon as the update that's running has finished. UI thread only.</summary>
+        public static void InstallNext(int serverID)
+        {
+            installNext.Enqueue(serverID);
+            ServerVersionInfo.SetLiveStatus(serverID, "Waiting to install");
+        }
+
         private static Task updateTask = null;
         private static string updateLog = string.Empty;
 
@@ -196,6 +206,14 @@ namespace ARKServerCreationTool
                 Dispatcher.Invoke(() =>
                 {
                     btn_runUpdate.IsEnabled = true;
+
+                    var next = installNext.Where(id => config.Servers.Any(s => s.ID == id)).ToHashSet();
+                    installNext.Clear();
+                    if (next.Count > 0)
+                    {
+                        updateTask = Task.Factory.StartNew(() => { UpdateButtonTask(next); });
+                        btn_runUpdate.IsEnabled = false;
+                    }
                 });
             }
         }

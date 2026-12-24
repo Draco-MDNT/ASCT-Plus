@@ -127,7 +127,6 @@
     backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px);
   }
   .brand { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
-  .brand svg { width: 32px; height: 32px; flex: none; transition: transform .4s cubic-bezier(.2,.9,.2,1.4); } .brand:active svg { transform: rotate(-8deg) scale(.94); }
   .brand h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .round {
     width: 42px; height: 42px; border-radius: 50%; border: 0; flex: none;
@@ -350,7 +349,7 @@
   @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
-  .enter > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  .enter > *, .enter > .cols > * > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
   .enter > *:nth-child(2) { animation-delay: .05s; } .enter > *:nth-child(3) { animation-delay: .1s; }
   .enter > *:nth-child(4) { animation-delay: .15s; } .enter > *:nth-child(5) { animation-delay: .2s; }
   .enter > *:nth-child(6) { animation-delay: .25s; } .enter > *:nth-child(n+7) { animation-delay: .3s; }
@@ -438,6 +437,71 @@
   #splash .btn { margin-top: 4px; }
   @keyframes splashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.92); } }
   @keyframes splashBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+  /* ---------- Desktop layout: side menu and wide pages (phones never see any of this) ---------- */
+  #side, #chartTip, #recentCard { display: none; }
+  @media (min-width: 1000px) {
+    #side { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: 256px; padding: 22px 14px 16px; z-index: 11; overflow-y: auto; }
+    #side .side-brand { display: flex; align-items: center; gap: 10px; padding: 0 12px 18px; font-size: 22px; font-weight: 650; letter-spacing: -.4px; }
+    #side .side-brand .live { margin-left: auto; }
+    #side .live.ok { display: none; } /* only shows when the PC can't be reached */
+    #recentCard { display: block; }
+    #dName { display: none; }
+    .detail-head .map { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 3px; }
+    .kv { margin: 0; }
+    #settingsBox input[type=time], #settingsBox input[type=number] { font-size: 14px; }
+    #setTimedFrom, #setTimedTo { width: 122px !important; padding: 8px 10px; }
+    .side-btn { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; border-radius: 14px; padding: 11px 12px; font-size: 14px; font-weight: 600; text-align: left; color: var(--muted); flex: none; }
+    .side-btn svg { width: 19px; height: 19px; flex: none; }
+    .side-btn:hover { background: var(--card-2); color: var(--text); }
+    .side-btn.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+    .side-btn .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-btn .c { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .side-btn .d { width: 8px; height: 8px; border-radius: 50%; background: var(--muted-2); flex: none; margin: 0 5px 0 6px; }
+    .side-btn .d.Online, .side-btn .d.Starting { background: var(--accent); }
+    .side-btn .d.attention { background: var(--amber); }
+    .side-label { font-size: 12px; font-weight: 600; color: var(--muted); padding: 20px 12px 6px; }
+    .side-foot { margin-top: auto; padding-top: 16px; }
+
+    header#listHeader, header#detailHeader { margin-left: 256px; padding: 26px 32px 14px; }
+    #listHeader .live, #listHeader .round, #detailHeader .round, #backBtn, nav#tabs { display: none; }
+    #title, .head-title { font-size: 28px; font-weight: 650; letter-spacing: -.7px; text-align: left; line-height: 1.25; }
+    main { margin: 0 0 0 256px; max-width: 1560px; padding: 4px 32px 40px; }
+    .card { padding: 20px 22px; margin-bottom: 14px; }
+    .card.tight { padding: 18px 20px; }
+    .cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); gap: 14px; align-items: start; }
+    .cols .row2 { gap: 14px; }
+    .cols .row2 + .card { margin-top: 14px !important; }
+    .chart svg, .chart-empty { height: 220px; }
+    #detailView .chart svg, #detailView .chart-empty { height: 200px; }
+    #overviewChart svg, #overviewChart .chart-empty { height: 312px; }
+    html[data-theme="dark"] { color-scheme: dark; }
+    #rangeSeg { max-width: 260px; }
+    #serverList { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+    #serverList .server { margin: 0; }
+    .server:hover { background: var(--card-2); }
+    .btn:hover:not(:disabled) { filter: brightness(.93); }
+    .btn.ghost:hover:not(:disabled), .ctl:not(.primary):hover:not(:disabled), .chip:hover, .icon-sm:hover:not(:disabled) { background: var(--card-3); filter: none; }
+    input[type=text], input[type=password], input[type=search] { font-size: 14px; }
+    .btn { font-size: 14px; }
+    .console { max-height: 340px; }
+    #logBox { max-height: 520px !important; }
+    #activityView .card { max-width: 980px; }
+    .savebar { left: 256px; right: 0; top: 18px; }
+    #toast { bottom: 28px; left: calc(50% + 128px); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #login .card { max-width: 400px; }
+
+    /* pop-ups sit in the middle of the window instead of sliding up from the bottom */
+    .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 28px; padding: 24px 26px; transform: translate(-50%, -46%); opacity: 0; visibility: hidden; transition: transform .25s ease, opacity .2s ease, visibility 0s .25s; }
+    .sheet.open { transform: translate(-50%, -50%); opacity: 1; visibility: visible; transition: transform .25s ease, opacity .2s ease; }
+    .sheet .grab { display: none; }
+    .editor { padding: 18px max(32px, calc(50vw - 520px)) 24px; }
+    .gs-row .wide, .gs-row .seg { max-width: 520px; }
+
+    #chartTip { display: block; position: fixed; z-index: 30; pointer-events: none; background: var(--primary); color: var(--on-primary); border-radius: 12px; padding: 7px 11px; font-size: 13px; font-weight: 600; transform: translate(-50%, calc(-100% - 12px)); opacity: 0; transition: opacity .12s; white-space: nowrap; }
+    #chartTip.show { opacity: 1; }
+    #chartTip small { display: block; font-weight: 500; opacity: .7; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -454,7 +518,7 @@
 <!-- Login -->
 <div id="splash" role="status" aria-live="polite">
   <svg><use href="#logo"/></svg>
-  <h1>ASCT+ Mobile</h1>
+  <h1 class="appname">ASCT+ Mobile</h1>
   <div class="bar"><i></i></div>
   <p id="splashText">Connecting to your PC…</p>
   <button class="btn ghost small hidden" id="splashRetry" type="button">Try again</button>
@@ -463,7 +527,7 @@
 <section id="login" class="hidden">
   <form class="card" id="loginForm" autocomplete="on">
     <img src="/icon-180.png" alt="">
-    <h1>ASCT+ Mobile</h1>
+    <h1 class="appname">ASCT+ Mobile</h1>
     <p>Enter the password from ASCT Settings</p>
     <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
     <button class="btn" type="submit" id="loginBtn">Log in</button>
@@ -473,8 +537,21 @@
 
 <!-- App -->
 <section id="app" class="hidden">
+  <!-- Side menu (computers only) -->
+  <aside id="side" aria-label="Menu">
+    <div class="side-brand">ASCT+<span class="live" id="liveDot2" title="Connection to the PC"></span></div>
+    <button class="side-btn" data-side="servers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
+    <button class="side-btn" data-side="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button>
+    <div class="side-label">Servers</div>
+    <div id="sideServers"></div>
+    <div class="side-foot">
+      <button class="side-btn appearanceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>Appearance</button>
+      <button class="side-btn" id="sideLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log out</button>
+    </div>
+  </aside>
+
   <header id="listHeader">
-    <div class="brand"><svg><use href="#logo"/></svg><h1 id="title">ASCT+ Mobile</h1></div>
+    <div class="brand"><h1 id="title">ASCT+ Mobile</h1></div>
     <span class="live" id="liveDot" title="Connection to the PC"></span>
     <button class="round appearanceBtn" aria-label="Appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/></svg></button>
     <button class="round" id="logoutBtn" aria-label="Log out">
@@ -527,6 +604,11 @@
         <button class="btn ghost" data-all="update">Update all</button>
       </div>
       <div class="sub" id="updateSummary">&nbsp;</div>
+    </div>
+
+    <div class="card tight" id="recentCard" style="margin-top:12px">
+      <div class="card-title" style="margin-bottom:12px">Recent activity<button class="btn small ghost right" id="recentAll" type="button">See all</button></div>
+      <div id="recentList"><p class="muted">Loading…</p></div>
     </div>
 
     <div class="section-head"><h2>Your servers</h2><span id="listNote"></span></div>
@@ -608,9 +690,8 @@
         <button class="btn" type="submit">Run</button>
       </form>
       <div class="chips">
-        <button class="chip" data-cmd="ListPlayers">ListPlayers</button>
-        <button class="chip" data-cmd="SaveWorld">SaveWorld</button>
         <button class="chip" data-cmd="DestroyWildDinos">DestroyWildDinos</button>
+        <button class="chip" data-cmd="SetTimeOfDay 12:00">SetTimeOfDay 12:00</button>
       </div>
       <div class="console" id="console"><span class="empty">Command replies show up here.</span></div>
     </div>
@@ -706,6 +787,7 @@
 </div>
 
 <div id="toast"></div>
+<div id="chartTip"></div>
 
 <script>
 (() => {
@@ -720,6 +802,78 @@
     busy: false
   };
   let pollTimer = null, toastTimer = null, tick = 0;
+
+  // ---------- Desktop layout ----------
+  // Same page on a phone and a computer. On a wide window the cards are sorted into two columns;
+  // on a phone they go back to one column in their usual order.
+  const wide = matchMedia('(min-width: 1000px)');
+  const appName = () => wide.matches ? 'ASCT+ Web' : 'ASCT+ Mobile';
+  const cardOrder = {};
+  ['serversView', 'detailView'].forEach(v => cardOrder[v] = [...$(v).children]);
+  const cardOf = id => $(id).closest('main > *');
+  const leftCards = {
+    serversView: [cardOf('overviewChart')],
+    detailView: ['detailChart', 'dPlayers', 'console', 'modList', 'backupList', 'loadLog'].map(cardOf)
+  };
+  const belowCards = { serversView: [document.querySelector('#serversView .section-head'), $('serverList')], detailView: [] };
+  function layout() {
+    ['serversView', 'detailView'].forEach(v => {
+      const view = $(v), old = view.querySelector(':scope > .cols');
+      cardOrder[v].forEach(c => view.appendChild(c));
+      if (old) old.remove();
+      if (!wide.matches) return;
+      const cols = document.createElement('div'), left = document.createElement('div'), right = document.createElement('div');
+      cols.className = 'cols'; cols.append(left, right);
+      leftCards[v].forEach(c => left.appendChild(c));
+      cardOrder[v].forEach(c => { if (!belowCards[v].includes(c) && !leftCards[v].includes(c)) right.appendChild(c); });
+      view.prepend(cols);
+    });
+    document.querySelectorAll('.appname').forEach(h => h.textContent = appName());
+    document.title = appName();
+  }
+  function markSide() {
+    document.querySelectorAll('[data-side]').forEach(b => b.classList.toggle('on', state.currentId === null && b.dataset.side === state.tab));
+    document.querySelectorAll('[data-side-id]').forEach(b => b.classList.toggle('on', Number(b.dataset.sideId) === state.currentId));
+  }
+  function renderSide() {
+    const html = state.servers.map(s => `<button class="side-btn" data-side-id="${s.id}"><span class="d ${esc(s.kind)}${attention(s) ? ' attention' : ''}" title="${esc(s.kind)}"></span><span class="n">${esc(s.name)}</span>${s.kind === 'Online' && s.players >= 0 ? `<span class="c num">${s.players}/${s.slots}</span>` : ''}</button>`).join('');
+    if (html !== renderSide.last) { $('sideServers').innerHTML = html; renderSide.last = html; }
+    markSide();
+  }
+  $('side').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.sideId) { location.hash = 'server-' + b.dataset.sideId; return; }
+    if (b.id === 'sideLogout') { $('logoutBtn').click(); return; }
+    if (!b.dataset.side) return;
+    state.tab = b.dataset.side;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === state.tab));
+    if (location.hash) location.hash = ''; else route();
+    window.scrollTo(0, 0);
+  });
+  $('recentAll').addEventListener('click', () => document.querySelector('[data-side="activity"]').click());
+  // Point at a chart to see the numbers behind it
+  function chartTip(boxId, points, text) {
+    const box = $(boxId), tip = $('chartTip');
+    box.addEventListener('mouseleave', () => tip.classList.remove('show'));
+    box.addEventListener('mousemove', e => {
+      const svg = box.querySelector('svg'), pts = points();
+      if (!wide.matches || !svg || !pts) { tip.classList.remove('show'); return; }
+      const r = svg.getBoundingClientRect();
+      const i = Math.min(pts.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * pts.length)));
+      const p = pts[i];
+      tip.innerHTML = `${p.hasData ? esc(text(p)) : 'No data'}<small>${esc(p.label)}</small>`;
+      tip.style.left = r.left + (i + .5) / pts.length * r.width + 'px';
+      tip.style.top = Math.max(60, e.clientY) + 'px';
+      tip.classList.add('show');
+    });
+  }
+  const playersTip = p => `${p.players} player${p.players === 1 ? '' : 's'}`;
+  chartTip('overviewChart', () => state.overviewHistory && state.overviewHistory.points, playersTip);
+  chartTip('detailChart', () => state.detailHistory && state.detailHistory.points,
+    p => state.metric === 'ram' ? `${p.ram.toFixed(1)} GB RAM` : state.metric === 'cpu' ? `${p.cpu.toFixed(0)}% CPU` : playersTip(p));
+  layout();
+  wide.addEventListener('change', () => { layout(); if (!$('app').classList.contains('hidden')) route(); });
 
   // ---------- Appearance: theme, accent colour, motion ----------
   const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -747,6 +901,7 @@
   function openSheet(open) { $('scrim').classList.toggle('open', open); $('sheet').classList.toggle('open', open); }
   document.querySelectorAll('.appearanceBtn').forEach(b => b.addEventListener('click', () => openSheet(true)));
   $('scrim').addEventListener('click', () => openSheet(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
   $('sheetDone').addEventListener('click', () => openSheet(false));
   applyTheme();
   applyAccent(read('asct-accent') || 'amber');
@@ -774,9 +929,9 @@
     let res;
     try {
       res = await fetch(path, opts);
-      $('liveDot').className = 'live ok';
+      $('liveDot').className = $('liveDot2').className = 'live ok';
     } catch (e) {
-      $('liveDot').className = 'live bad';
+      $('liveDot').className = $('liveDot2').className = 'live bad';
       throw new Error("Can't reach the PC. Is it on, with ASCT open and Tailscale connected?");
     }
     let data = null;
@@ -825,7 +980,7 @@
     }
   });
   $('logoutBtn').addEventListener('click', async () => {
-    if (!confirm('Log out of ASCT+ Mobile?')) return;
+    if (!confirm(`Log out of ${appName()}?`)) return;
     try { await api('/api/logout', {}); } catch (e) { }
     showLogin();
   });
@@ -846,7 +1001,8 @@
     $('serversView').classList.toggle('hidden', detail || state.tab !== 'servers');
     $('activityView').classList.toggle('hidden', detail || state.tab !== 'activity');
     $('detailView').classList.toggle('hidden', !detail);
-    $('title').textContent = state.tab === 'activity' ? 'Activity' : 'ASCT+ Mobile';
+    $('title').textContent = state.tab === 'activity' ? 'Activity' : wide.matches ? 'Dashboard' : 'ASCT+ Mobile';
+    markSide();
     const shown = detail ? $('detailView') : state.tab === 'activity' ? $('activityView') : $('serversView');
     shown.classList.remove('enter'); void shown.offsetWidth; shown.classList.add('enter');
     clearTimeout(shown._t); shown._t = setTimeout(() => shown.classList.remove('enter'), 1200);
@@ -863,7 +1019,7 @@
       $('diagBox').innerHTML = '<p class="muted">Reads the server\'s log and ARK\'s crash report and explains what went wrong, in plain English.</p>'; $('diagBtn').textContent = 'Check';
       loadPlayers(); loadDetailHistory(); loadMods(); loadSettings(); loadBackups();
       window.scrollTo(0, 0);
-    } else if (state.tab === 'activity') {
+    } else if (state.tab === 'activity' || wide.matches) {
       loadActivity();
     }
   }
@@ -968,6 +1124,7 @@
 
   function renderOverview() {
     const sv = state.servers;
+    renderSide();
     const online = sv.filter(s => s.kind === 'Online');
     const players = online.reduce((n, s) => n + Math.max(0, s.players), 0);
     const slots = online.reduce((n, s) => n + s.slots, 0);
@@ -1113,7 +1270,7 @@
     renderBigNumber();
     const h = state.detailHistory;
     if (!h) { $('detailChart').innerHTML = emptyChart('Loading…'); return; }
-    if (!h.points.some(p => p.hasData)) { $('detailChart').innerHTML = emptyChart('The chart fills in while the phone app is on (one point a minute).'); return; }
+    if (!h.points.some(p => p.hasData)) { $('detailChart').innerHTML = emptyChart('The chart fills in while the phone and web app is on (one point a minute).'); return; }
     const s = current();
     const anim = shouldAnimate('detail', state.currentId + state.detailRange + state.metric);
     $('detailChart').innerHTML = state.metric === 'players'
@@ -1283,7 +1440,7 @@
     if (!added) { toast('That mod is already in the list.'); return; }
     state.showAllMods = true;
     changed();
-    toast(`Added ${added} mod${added > 1 ? 's' : ''}. Tap Save changes when you're done.`);
+    toast(`Added ${added} mod${added > 1 ? 's' : ''}. ${wide.matches ? 'Click' : 'Tap'} Save changes when you're done.`);
   });
 
   $('modSaveInline').addEventListener('click', () => $('modSave').click());
@@ -1649,9 +1806,9 @@
   async function loadActivity() {
     try {
       const items = await api('/api/activity');
-      $('activityList').innerHTML = items.length
-        ? items.map(e => `<div class="event"><span class="dot ${esc(e.kind)}"></span><div><div class="t">${esc(e.time)} · ${esc(e.server)}</div><div class="m">${esc(e.message)}</div></div></div>`).join('')
-        : '<p class="muted">Nothing yet.</p>';
+      const rows = list => list.map(e => `<div class="event"><span class="dot ${esc(e.kind)}"></span><div><div class="t">${esc(e.time)} · ${esc(e.server)}</div><div class="m">${esc(e.message)}</div></div></div>`).join('') || '<p class="muted">Nothing yet.</p>';
+      $('activityList').innerHTML = rows(items);
+      $('recentList').innerHTML = rows(items.slice(0, 3));
     } catch (e) {
       $('activityList').innerHTML = `<p class="muted">${esc(e.message)}</p>`;
     }
@@ -1668,7 +1825,7 @@
       if (tick % 3 === 0) loadSystem();
       if (tick % 12 === 0) { if (state.currentId === null) loadOverviewHistory(); else loadDetailHistory(); }
       if (state.currentId !== null && tick % 6 === 0) loadPlayers();
-      if (state.currentId === null && state.tab === 'activity' && tick % 3 === 0) loadActivity();
+      if (state.currentId === null && (state.tab === 'activity' || wide.matches) && tick % 3 === 0) loadActivity();
     }, 5000);
   }
   function stopPolling() { clearInterval(pollTimer); pollTimer = null; }

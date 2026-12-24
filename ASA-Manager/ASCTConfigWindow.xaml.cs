@@ -233,6 +233,24 @@ namespace ARKServerCreationTool
             }
         }
 
+        /// <summary>Opens the web app in this PC's browser. The page lays itself out for a big screen.</summary>
+        private void btn_webOpen_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ASCTGlobalConfig.Instance.WebPanelEnabled)
+            {
+                MessageBox.Show("Turn on the phone and web app first, then click Save.", "Web App", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"http://localhost:{ASCTGlobalConfig.Instance.WebPanelPort}/") { UseShellExecute = true });
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show("Couldn't open the browser: " + ex.Message, "Web App", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
         /// <summary>Warns before turning off the phone web app, since anyone using it (maybe you, remotely) loses access.</summary>
         private void chk_webEnabled_Click(object sender, RoutedEventArgs e)
         {

@@ -4,7 +4,7 @@
 
 <p align="center">
 A modern, friendlier way to host and manage your own <b>ARK: Survival Ascended</b> dedicated servers on Windows,<br>
-with a phone app (<b>ASCT+ Mobile</b>) to keep an eye on them from anywhere.
+with a phone app and web page (<b>ASCT+ Mobile</b>) to keep an eye on them from anywhere.
 </p>
 
 <p align="center"><b>Unofficial community fork of the <a href="https://github.com/Ragonz/Ark-Server-Creation-Tool">ARK Server Creation Tool (ASCT)</a> by Ragonz.</b><br>
@@ -42,7 +42,7 @@ Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, 
 | **Players & console** | Player list with kick/ban, RCON console, messages to everyone in game |
 | **Updater** | Shows which servers need an ARK update, live progress, update all servers in one go |
 | **New maps** | Finds new official maps in the game files after an ARK update |
-| **ASCT+ Mobile** | Phone web app: start/stop/update servers, players, mods, restart and backup settings, game settings, backups, crash explanations, log, activity |
+| **ASCT+ Mobile** | Web app for your phone, with a big-screen layout for any computer's browser: start/stop/update servers, players, mods, restart and backup settings, game settings, backups, crash explanations, log, activity |
 | **Discord bot** (optional) | `/status /players /start /stop /restart /save /update /backup /broadcast /whycrash` |
 | **Move from ASCT** (beta testing) | Copies your servers, worlds, mods, settings and ports from the original ASCT, and never changes the original |
 | **Self-update** | ASCT+ can update itself from this repository's releases |
@@ -54,6 +54,8 @@ Your existing ASCT servers are picked up automatically, and **closing ASCT+ neve
 <img src="docs/images/mobile-server.png" width="230" alt="ASCT+ Mobile server page">
 <img src="docs/images/mobile-players-mods.png" width="230" alt="ASCT+ Mobile mods">
 </p>
+
+<p align="center"><img src="docs/images/web-dashboard.png" width="760" alt="The same app in a computer's web browser"></p>
 
 ## Requirements
 
@@ -68,7 +70,7 @@ Your existing ASCT servers are picked up automatically, and **closing ASCT+ neve
 1. Download `ASCTPlus.zip` from the [latest release](../../releases/latest) and unzip it into its own folder (for example `C:\ASCTPlus`).
 2. Run `ARK Server Creation Tool.exe`. Windows asks for administrator rights (needed for firewall rules and managing server processes). SmartScreen may warn because the app isn't code-signed: click **More info → Run anyway** if you downloaded it from this repository.
 3. Check the folders in the first-run Settings and click **Save**.
-4. Click **+ Add server**, pick a map and save. The Updater downloads the server files.
+4. Click **Add server**, give it a name, pick a map and click **Create and install**. ASCT+ downloads the server files by itself.
 5. Open the server and press **Start**.
 
 ### Updating

@@ -13,7 +13,7 @@ If one of these leaks:
 - **Admin password**: change `ServerAdminPassword` and restart the server.
 - **CurseForge key**: delete it in the CurseForge console and create a new one.
 
-## ASCT+ Mobile (the phone web app)
+## ASCT+ Mobile (the phone app and web page)
 
 - It is a small web server on your PC (port 8080 by default) protected by a password, a
   signed login cookie and a lockout after 5 wrong passwords.

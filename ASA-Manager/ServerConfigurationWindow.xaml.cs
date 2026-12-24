@@ -38,6 +38,12 @@ namespace ARKServerCreationTool
         /// <summary>Called after Save when embedded, so the server page can refresh (instead of closing a window).</summary>
         public Action? EmbeddedSaved;
 
+        /// <summary>New server: called with its ID once it's saved, so the main window can install it.</summary>
+        public Action<int>? NewServerCreated;
+
+        /// <summary>New server: called when it's cancelled.</summary>
+        public Action? NewServerCancelled;
+
         /// <summary>Mods and BattlEye are only edited here when creating a new server.</summary>
         private bool ManagesModsAndBattleye => !Embedded;
 
@@ -76,11 +82,11 @@ namespace ARKServerCreationTool
             chk_noBattleye.IsChecked = targetServer.NoBattleye;
             if (Embedded)
             {
-                chk_noBattleye.Visibility = Visibility.Collapsed;
+                row_battleye.Visibility = Visibility.Collapsed;
                 row_timedBackups.Visibility = Visibility.Collapsed;    // on the Backups page
                 row_adminPassword.Visibility = Visibility.Collapsed;   // in Game Settings
-                BuildEmbeddedPage();
             }
+            BuildPage();
             chk_useMultiHome.IsChecked = targetServer.UseMultihome;
             txt_multiHomeIPaddress.IsEnabled = targetServer.UseMultihome;
             txt_multiHomeIPaddress.Text = targetServer.IPAddress.ToString();
@@ -104,6 +110,8 @@ namespace ARKServerCreationTool
             UpdateModList();
             UpdateExtraArgList();
             BuildDynamicRateBoxes();
+            ShowExtraArgList();
+            extraArgRows.CollectionChanged += (s, e) => ShowExtraArgList();
 
             windowReady = true;
         }
@@ -111,18 +119,38 @@ namespace ARKServerCreationTool
         private SectionNav? embeddedNav;
         public ScrollViewer? EmbeddedScroll { get; private set; }
 
-        /// <summary>On the server page, the tabs become one scrolling page with a jump list. Mods and live rates have their own places there.</summary>
-        private void BuildEmbeddedPage()
+        /// <summary>One scrolling page with a jump list, for the Setup tab and for a new server.
+        /// Mods, live rates and timed backups have their own places on a server's page, so they're only here for a new one.</summary>
+        private void BuildPage()
         {
             var page = (Grid)Content;
             page.Margin = new Thickness(0);
-            lbl_configTitle.Visibility = Visibility.Collapsed;
-            lbl_configNote.Text = "How this server is installed, reached and kept running. Mods, backups and game rules have their own tabs.";
-            lbl_configNote.FontSize = 13;
+            lbl_configNote.FontSize = newServer ? 14 : 13;
+            if (newServer)
+            {
+                // Same text as the Setup tab, which gets it from the server page
+                TextElement.SetFontSize(page, 13);
+                TextElement.SetFontWeight(page, FontWeights.SemiBold);
+                lbl_configTitle.Text = "New server";
+                lbl_configTitle.FontSize = 32;
+                lbl_configTitle.FontWeight = FontWeights.Bold;
+                lbl_configNote.Text = "Only the name and map matter to get going. The rest is already set and you can change it later.";
+                btn_cancelNew.Visibility = Visibility.Visible;
+                btn_save.Content = "Create and install";
+                btn_save.Height = 44;
+                btn_save.Padding = new Thickness(22, 0, 22, 0);
+                btn_save.ToolTip = "Makes the server, then downloads its files from Steam (about 10-15 GB). Press Start when it's done.";
+            }
+            else
+            {
+                lbl_configTitle.Visibility = Visibility.Collapsed;
+                lbl_configNote.Text = "How this server is installed, reached and kept running. Mods, backups and game rules have their own tabs.";
+            }
 
             var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 8) };
             var sections = new List<(string, FrameworkElement)>();
-            foreach (TabItem tab in tabs_config.Items.OfType<TabItem>().Where(t => t != tab_configMods && t != tab_configLive).ToList())
+            foreach (TabItem tab in tabs_config.Items.OfType<TabItem>().Where(t => newServer || (t != tab_configMods && t != tab_configLive))
+                         .OrderBy(t => t == tab_configLive ? tabs_config.Items.IndexOf(tab_configMods) : tabs_config.Items.IndexOf(t)).ToList())
             {
                 string title = tab.Header as string ?? "";
                 var content = (FrameworkElement)tab.Content;
@@ -139,7 +167,22 @@ namespace ARKServerCreationTool
                 }
                 stack.Children.Add(content);
                 sections.Add((title, content));
+
+                // Timed backups get their own card on the new server page
+                if (newServer && content.IsAncestorOf(row_timedBackups))
+                {
+                    ((Panel)row_timedBackups.Parent).Children.Remove(row_timedBackups);
+                    row_timedBackups.Margin = new Thickness(0);
+                    var backups = new Border { Margin = new Thickness(0, 0, 0, 12), Child = new StackPanel { Children = {
+                        new TextBlock { Text = "Backups", FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 14) },
+                        row_timedBackups } } };
+                    backups.SetResourceReference(StyleProperty, "Card");
+                    stack.Children.Add(backups);
+                    sections.Add(("Backups", backups));
+                }
             }
+
+            foreach (UIElement list in new UIElement[] { dg_mods, dg_extraArgs, txt_commandLine }) PassWheelToPage(list);
 
             EmbeddedScroll = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             embeddedNav = new SectionNav(EmbeddedScroll);
@@ -155,6 +198,52 @@ namespace ARKServerCreationTool
             // The page is shown without this window, so controls that look each other up by name need its names
             if (NameScope.GetNameScope(this) is System.Windows.Markup.INameScope names) NameScope.SetNameScope(page, names);
         }
+
+        /// <summary>Lists inside the page swallow the mouse wheel; once they can't scroll any further, scroll the page instead.</summary>
+        private void PassWheelToPage(UIElement element)
+        {
+            element.PreviewMouseWheel += (s, e) =>
+            {
+                if (EmbeddedScroll == null || e.Handled) return;
+                ScrollViewer? inner = FindInside<ScrollViewer>(element);
+                bool canScroll = inner != null && (e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight);
+                if (canScroll) return;
+                e.Handled = true;
+                EmbeddedScroll.ScrollToVerticalOffset(EmbeddedScroll.VerticalOffset - e.Delta);
+            };
+        }
+
+        private static T? FindInside<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T found || (found = FindInside<T>(child)!) != null) return found;
+            }
+            return null;
+        }
+
+        /// <summary>A new server starts with no extra arguments, so its empty list stays out of the way.</summary>
+        private void ShowExtraArgList()
+        {
+            Visibility show = newServer && extraArgRows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            dg_extraArgs.Visibility = btn_removeExtraArg.Visibility = show;
+            txt_addExtraArg.Margin = new Thickness(0, 0, show == Visibility.Visible ? 226 : 90, 0);
+            btn_addExtraArg.Margin = new Thickness(0, 0, show == Visibility.Visible ? 6 : 0, 0);
+        }
+
+        /// <summary>True once something worth keeping has been typed into the new server page.</summary>
+        private bool HasNewServerInput => txt_serverName.Text != targetServer.Name || modEntries.Count > 0 || extraArgRows.Count > 0;
+
+        private void btn_cancelNew_Click(object sender, RoutedEventArgs e)
+        {
+            if (HasNewServerInput && MessageBox.Show("Discard this new server? What you've filled in will be lost.", "New server",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            NewServerCancelled?.Invoke();
+        }
+
+        /// <summary>False when another server has taken this one's number since the page was opened (e.g. servers copied from the original ASCT).</summary>
+        public bool NewServerStillFits => !config.Servers.Any(s => s.ID == targetServer.ID);
 
         /// <summary>Opens the tab (or section) whose title starts with the given text (e.g. "Mods").</summary>
         public void SelectTab(string header)
@@ -179,38 +268,15 @@ namespace ARKServerCreationTool
             chk_dynamicConfig.IsChecked = targetServer.DynamicConfigEnabled;
 
             grid_dynamicRates.Children.Clear();
-            grid_dynamicRates.ColumnDefinitions.Clear();
-            grid_dynamicRates.RowDefinitions.Clear();
             dynamicRateBoxes.Clear();
 
-            // Two columns of "label [box]"
-            foreach (double width in new[] { 170.0, 90.0, 40.0, 170.0, 90.0 })
+            foreach (var (key, label) in DynamicConfigServer.SupportedRates)
             {
-                grid_dynamicRates.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
-            }
-
-            var rates = DynamicConfigServer.SupportedRates;
-            int rowsNeeded = (rates.Length + 1) / 2;
-            for (int r = 0; r < rowsNeeded; r++) grid_dynamicRates.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-            for (int i = 0; i < rates.Length; i++)
-            {
-                var (key, label) = rates[i];
-                int row = i % rowsNeeded;
-                int col = i < rowsNeeded ? 0 : 3;
-
-                var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, ToolTip = key };
-                text.SetResourceReference(StyleProperty, "FormLabel");
-                Grid.SetRow(text, row);
-                Grid.SetColumn(text, col);
-
-                var box = new TextBox { Height = 30, Margin = new Thickness(0, 0, 0, 8), ToolTip = $"{key} (blank = normal)" };
+                var text = new TextBlock { Text = label, FontSize = 12, Margin = new Thickness(0, 0, 0, 5), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = key };
+                text.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                var box = new TextBox { Height = 32, ToolTip = $"{key} (blank = normal)" };
                 if (targetServer.DynamicConfigValues != null && targetServer.DynamicConfigValues.TryGetValue(key, out string? value)) box.Text = value;
-                Grid.SetRow(box, row);
-                Grid.SetColumn(box, col + 1);
-
-                grid_dynamicRates.Children.Add(text);
-                grid_dynamicRates.Children.Add(box);
+                grid_dynamicRates.Children.Add(new StackPanel { Margin = new Thickness(6, 0, 6, 12), Children = { text, box } });
                 dynamicRateBoxes[key] = box;
             }
 
@@ -396,7 +462,7 @@ namespace ARKServerCreationTool
 
         private void txt_modSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (!IsLoaded) return;
+            if (!windowReady) return;
             System.Windows.Data.CollectionViewSource.GetDefaultView(modEntries).Refresh();
             UpdateOrderButtons();
         }
@@ -526,6 +592,9 @@ namespace ARKServerCreationTool
         {
             int active = modEntries.Count(m => m.Active);
             lbl_modCount.Text = modEntries.Count == 0 ? string.Empty : $"{active} of {modEntries.Count} on";
+            bool any = modEntries.Count > 0;
+            lbl_noMods.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+            pnl_modSearch.Visibility = pnl_modList.Visibility = pnl_modActions.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void modActive_Click(object sender, RoutedEventArgs e)
@@ -741,7 +810,7 @@ namespace ARKServerCreationTool
 
         private void btn_save_Click(object sender, RoutedEventArgs e)
         {
-            string? settingsError = ValidateRestartAndRconSettings() ?? (Embedded ? null : ValidateDynamicRates());
+            string? settingsError = ValidatePortAndSlots() ?? ValidateRestartAndRconSettings() ?? (Embedded ? null : ValidateDynamicRates());
             if (settingsError != null)
             {
                 MessageBox.Show(settingsError, "Check your settings");
@@ -850,21 +919,9 @@ namespace ARKServerCreationTool
                 }
             }
 
-            if (newServer)
-            {
-                ASCTTools.FindOrCreateServerUpdaterWindow(targetServer.ID);
-                Close();
-            }
-            else if (Embedded)
-            {
-                ASCTTools.FindAndUpdateListWindow(); // name/cluster in the sidebar
-                EmbeddedSaved?.Invoke();
-            }
-            else
-            {
-                ASCTTools.FindOrCreateServerWindow(targetServer.ID);
-                Close();
-            }
+            ASCTTools.FindAndUpdateListWindow(); // name/cluster in the sidebar
+            if (newServer) NewServerCreated?.Invoke(targetServer.ID);
+            else EmbeddedSaved?.Invoke();
         }
 
         // ---------------- Timed backups ----------------
@@ -1000,6 +1057,15 @@ namespace ARKServerCreationTool
                 .Where(r => !string.IsNullOrWhiteSpace(r.Arg))
                 .Select(r => new LaunchArgEntry { Arg = r.Arg.Trim(), Enabled = r.Enabled })
                 .ToList();
+        }
+
+        private string? ValidatePortAndSlots()
+        {
+            if (!ValidateGamePortString(txt_gamePort.Text) || txt_gamePort.Text.Trim('0').Length == 0) return "The game port must be a number between 1 and 65535 (usually 7777).";
+            if (!ValidateSlotString(txt_slots.Text) || txt_slots.Text.Trim('0').Length == 0) return "Max players must be a number, 1 or more.";
+            if (newServer && string.IsNullOrWhiteSpace(txt_serverName.Text)) return "Give the server a name.";
+            string map = cmbo_Map.Visibility == Visibility.Visible ? cmbo_Map.SelectedItem as string ?? "" : txt_customMap.Text;
+            return string.IsNullOrWhiteSpace(map) ? "Pick a map, or type one with New Map..." : null;
         }
 
         /// <summary>

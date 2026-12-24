@@ -1,6 +1,7 @@
 # ASCT+ Manual
 
-The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the phone web app).
+The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the same
+servers in a web page, on your phone or any computer).
 
 > **About the pictures:** every screenshot in this manual uses made-up sample data (server names,
 > players and mods are examples). Your screens show your own servers and may look slightly
@@ -27,6 +28,7 @@ The complete guide to **ASCT+** (the Windows app) and **ASCT+ Mobile** (the phon
 13. [Clusters](#13-clusters)
 14. [Letting players join (ports and firewall)](#14-letting-players-join-ports-and-firewall)
 15. [ASCT+ Mobile (phone app)](#15-asct-mobile-phone-app)
+   - [Web page on a computer](#web-page-on-a-computer)
 16. [Discord bot](#16-discord-bot)
 17. [The tray icon, closing and minimizing](#17-the-tray-icon-closing-and-minimizing)
 18. [Updating ASCT+ itself](#18-updating-asct-itself)
@@ -53,7 +55,16 @@ Two things are worth knowing from the start:
 - **Automatic jobs need ASCT+ running.** Daily restarts, crash recovery, the phone app and the
   Discord bot only work while ASCT+ is open or sitting in the system tray.
 
-### What's new in v0.9.8, and where things moved
+### What's new in v0.9.9
+
+- **New server page**: adding a server opens a page in the main window, laid out like Setup. **Create and install** makes
+  the server and downloads it by itself ([section 5](#5-creating-your-first-server)).
+- **Web page on a computer**: the phone app now has a big-screen layout. **Settings → Phone app → Open on this PC**
+  ([section 15](#web-page-on-a-computer)).
+- **Console**: the `SaveWorld` and `ListPlayers` buttons are gone. **Save world** is at the top of the server's page and the
+  player list is next to the console. You can still type both commands.
+
+### Where things moved in v0.9.8
 
 | Looking for | It's now here |
 |---|---|
@@ -129,7 +140,7 @@ Good to know:
    `C:\ASCTPlus\InstalledServers\The Island`. **Copy, don't move.** Your world is in `ShooterGame\Saved\SavedArks` and your
    settings are in `ShooterGame\Saved\Config\WindowsServer`.
 3. In ASCT+, click **Add server**. Set **Install folder** to the copied folder, and use the same map, game port, player
-   slots and cluster as before. Save.
+   slots and cluster as before. Click **Create and install**: it checks the files that are there and downloads what's missing.
 4. Open the server's **Mods** tab and paste your mod IDs from the original, in the same order.
 5. If you use a cluster, also copy the original's `ClusterData` folder and set it in **Settings → Cluster Data Folder**.
 6. If you use mods, load them before your world goes in:
@@ -160,7 +171,7 @@ The first time, ASCT+ opens **Settings**. Later you reach it from **Settings** i
 | **Keep ASCT+ running in the tray** | Closing the window keeps ASCT+ running (recommended). See [section 17](#17-the-tray-icon-closing-and-minimizing) |
 | **Windows notifications** | Pop-ups for crashes, restarts, updates and servers coming online |
 | **Discord bot** | See [section 16](#16-discord-bot) |
-| **Phone app** | See [section 15](#15-asct-mobile-phone-app). Turning it off asks you to confirm first, because anyone using it is disconnected; tick **Don't show this again** to skip that question |
+| **Phone app** | See [section 15](#15-asct-mobile-phone-app). **Open on this PC** opens it in this PC's browser. Turning it off asks you to confirm first, because anyone using it is disconnected; tick **Don't show this again** to skip that question |
 
 Tip: to use your own app icon, put a file named `custom-icon.ico` next to the ASCT+ exe and restart ASCT+.
 
@@ -168,15 +179,21 @@ Click **Save** when you're done.
 
 ## 5. Creating your first server
 
-1. Click **+ Add server** (dashboard, or the **+** next to *Servers* in the sidebar, or **Ctrl+N**).
+1. Click **Add server** (dashboard, or the **+** next to *Servers* in the sidebar, or **Ctrl+N**).
+
+![New server page](images/desktop-new-server.png)
+
 2. Fill in the basics:
    - **Server name**: only used inside ASCT+. The name players see is set in Game Settings.
    - **Map**: pick an official map. Use **Check for maps** if a new map came out (see [section 11](#11-new-official-maps)).
    - **Install folder**, **Cluster** (optional), **Game port**. The install folder follows the server name as you
      type it (until you edit the folder yourself). Folder names can't contain `* ? : | " < >`: ASCT+ warns you
      and won't save one Windows can't create.
-3. Click **Save**. The **Updater** opens with the new server selected.
-4. Click **Update Selected Servers**. The first time, ASCT+ offers to download **DepotDownloader**
+3. Everything else on the page is already set. Change it now if you want to (mods, daily restart, backups, live
+   rates, admin password), or later on the server's own page. If you look at another page first, **New server** stays
+   in the sidebar with what you've typed until you create it or click **Cancel** (or close ASCT+).
+4. Click **Create and install**. The **Updater** opens and the download starts by itself. If another server is being
+   updated, the new one waits its turn. The first time, ASCT+ offers to download **DepotDownloader**
    (the tool that downloads server files from Steam). Click **Yes**.
 5. Wait for the download (around 10–15 GB). The progress shows next to the server.
 6. Open the server from the sidebar and click **Start**. The first start takes a few minutes;
@@ -238,8 +255,8 @@ The same page in light mode:
 - **Message players** sends a message to everyone in game. It shows in the chat box (bottom left) as the server.
   ARK: Survival Ascended doesn't show these in the middle of the screen. Typing `Broadcast <message>` in the
   console does the same thing.
-- **Console** sends RCON admin commands. Quick buttons cover common ones (`SaveWorld`, `ListPlayers`,
-  `DestroyWildDinos`, `SetTimeOfDay 12:00`).
+- **Console** sends RCON admin commands. There are quick buttons for `DestroyWildDinos`
+  and `SetTimeOfDay 12:00`; type any other command yourself.
   Many commands reply with nothing: "No reply from the server" is normal for those.
 - **`slomo` can't be sent from ASCT+.** ARK's server crashes when `slomo` comes over RCON, so ASCT+ doesn't send it.
   Change the game speed in game instead: open the console (**Tab**), type `enablecheats <admin password>`, then
@@ -373,8 +390,8 @@ left to jump to a section, make your changes and click **Save** at the top.
   **BattlEye** switch are in **Game Settings**.
 - The tab always shows what's saved. If you switch to another tab before clicking **Save**, unsaved changes on
   Setup are dropped.
-- **Creating a new server** opens the full configuration window instead (including a Mods tab), because the
-  server has no page yet.
+- **Creating a new server** uses the same layout on its own page, with **Mods**, **Live rates** and **Backups** added,
+  because the server has no page yet.
 
 The RCON port is only used on the PC itself. **Never port-forward it.**
 
@@ -519,13 +536,13 @@ the cluster data folder from Settings. Choose a unique ID; don't reuse one from 
 ## 15. ASCT+ Mobile (phone app)
 
 ASCT+ Mobile is a web app served by ASCT+ on your PC. You open it in your phone's browser and can add
-it to your home screen like an app. Nothing goes through any outside server.
+it to your home screen like an app, or open it in a browser on any computer. Nothing goes through any outside server.
 
 ### Turning it on
 
-1. In ASCT+ **Settings → Phone app**, turn on the phone web app. ASCT+ creates a password.
+1. In ASCT+ **Settings → Phone app**, turn on the phone and web app. ASCT+ creates a password.
 2. Keep **"Only allow Tailscale and home network"** on.
-3. Note the address shown under *Open on your phone*, e.g. `http://your-pc-name:8080`.
+3. Note the address shown under *Open on your phone, or in a browser on any computer*, e.g. `http://your-pc-name:8080`.
 
 ### Using it away from home, safely: Tailscale
 
@@ -537,6 +554,20 @@ it to your home screen like an app. Nothing goes through any outside server.
 
 At home on the same Wi-Fi, the PC's local address works too.
 **Never port-forward the phone app's port** to make it reachable from the internet.
+
+### Web page on a computer
+
+The same address and password work in any computer's browser. On a wide window it becomes a desktop page: a side menu
+with all your servers, a dashboard, and each server's page in two columns. Point at a chart to see the numbers.
+On the PC itself, click **Settings → Phone app → Open on this PC**. From another computer, use the address shown there
+(home network, or Tailscale on both computers).
+
+![Dashboard in a web browser](images/web-dashboard.png)
+
+![A server's page in a web browser](images/web-server.png)
+
+Everything in [What you can do](#what-you-can-do) works the same there. **Appearance** at the bottom left sets the theme and
+accent colour for that browser only. Make the window narrow and it turns into the phone layout.
 
 ### Setting it up on Android
 
@@ -609,7 +640,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 
 ### Changing the password
 
-ASCT+ Settings → Phone app → **New password**. Every phone is logged out.
+ASCT+ Settings → Phone app → **New password**. Every phone and browser is logged out.
 
 ## 16. Discord bot
 

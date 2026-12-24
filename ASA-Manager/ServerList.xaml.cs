@@ -389,6 +389,7 @@ namespace ARKServerCreationTool
                     : shownPage == "settings" ? btn_mainConfig
                     : shownPage == "help" ? btn_help : null;
                 foreach (Button b in new[] { nav_dashboard, btn_activity, btn_openUpdater, btn_mainConfig, btn_help }) b.Tag = b == activeNav ? "active" : null;
+                btn_newServer.SetResourceReference(BackgroundProperty, shownPage == "newserver" ? "SurfaceBrush" : "WindowBrush");
 
                 bool pillWasHidden = nav_pill.Opacity < 0.5;
                 FadeTo(nav_pill, activeNav != null ? 1 : 0, animate);
@@ -772,6 +773,21 @@ namespace ARKServerCreationTool
                     Title = "ASCT+ - Settings";
                     break;
 
+                case "newserver":
+                    // Kept until it's created or cancelled, so looking at another page doesn't lose what's typed
+                    if (newServerWindow is { NewServerStillFits: false }) DropNewServer();
+                    if (newServerWindow == null)
+                    {
+                        newServerWindow = new ServerConfigurationWindow();
+                        newServerPage = TakeContent(newServerWindow);
+                        newServerWindow.NewServerCancelled = () => { DropNewServer(); ShowDashboard(); };
+                        newServerWindow.NewServerCreated = id => { DropNewServer(); ASCTTools.InstallNewServer(id); };
+                    }
+                    content = newServerPage!;
+                    Title = "ASCT+ - New server";
+                    btn_newServer.Visibility = Visibility.Visible;
+                    break;
+
                 case "help":
                     helpPage ??= new HelpView();
                     content = helpPage;
@@ -799,6 +815,16 @@ namespace ARKServerCreationTool
             if (changed) Motion.AnimateIn(host_page, fromY: 0, fromX: 28, ms: 420);
             shownServerWasVisible = true; // so going back to the dashboard glides it in
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => UpdatePills(animate: true)));
+        }
+
+        private ServerConfigurationWindow? newServerWindow;
+        private UIElement? newServerPage;
+
+        private void DropNewServer()
+        {
+            newServerWindow = null;
+            newServerPage = null;
+            btn_newServer.Visibility = Visibility.Collapsed;
         }
 
         private void LeavePage()

@@ -3,6 +3,26 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.9] - 2026-12-23
+
+### Added
+- **Web page for computers**: ASCT+ Mobile now has a big-screen layout with a side menu, all your servers and a two-column
+  server page. Point at a chart to see the numbers. Same address, password and features as the phone app.
+- **Open on this PC** button in Settings > Phone App.
+- **New server page**: adding a server opens a page in the main window, laid out like Setup, with Mods, Live rates and Backups
+  added. It keeps what you've typed while you look at other pages.
+
+### Changed
+- **Create and install** makes the server and starts the download by itself. If another server is being updated, the new one
+  waits its turn. Before, you had to press Update yourself.
+- **Setup and the new server page** tell you when the name, map, game port or player count is missing or wrong, instead of not saving it.
+- **Console**: removed the SaveWorld and ListPlayers buttons, on the PC and the phone. Both can still be typed.
+- **Phone app**: no logo at the top left, so it doesn't clash with your theme color.
+- **Manual, PDF and Need help?** updated, with new pictures.
+
+### Fixed
+- The mouse wheel works on the Setup page when the pointer is over the extra launch arguments list.
+
 ## [0.9.8] - 2026-12-23
 
 ### Added

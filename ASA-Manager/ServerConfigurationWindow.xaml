@@ -26,7 +26,10 @@
                 <TextBlock x:Name="lbl_configTitle" Text="Server Configuration" Style="{StaticResource PageTitle}"/>
                 <TextBlock x:Name="lbl_configNote" Text="Changes are saved when you click Save." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
             </StackPanel>
-            <Button x:Name="btn_save" Content="Save" Style="{StaticResource AccentButton}" Click="btn_save_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Width="130" Height="36"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="btn_cancelNew" Content="Cancel" Style="{StaticResource CardButton}" Height="44" Padding="20,0" Margin="0,0,8,0" Click="btn_cancelNew_Click" Visibility="Collapsed"/>
+                <Button x:Name="btn_save" Content="Save" Style="{StaticResource AccentButton}" Click="btn_save_Click" MinWidth="130" Height="36"/>
+            </StackPanel>
         </Grid>
 
         <TabControl x:Name="tabs_config" Grid.Row="1">
@@ -133,18 +136,22 @@
 
                             <Grid Style="{StaticResource Row}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                <TextBlock Text="Players" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                                <TextBlock Text="Who can join" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,1,12,0"/>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Who can join (crossplay)" FontWeight="SemiBold" Margin="0,0,0,4"/>
                                     <WrapPanel Margin="0,0,0,4">
                                         <CheckBox x:Name="chk_platPC" Content="PC (Steam)" Click="chk_platform_Click" Margin="0,0,16,4"/>
                                         <CheckBox x:Name="chk_platWINGDK" Content="PC (Microsoft Store / Game Pass)" Click="chk_platform_Click" Margin="0,0,16,4"/>
                                         <CheckBox x:Name="chk_platXSX" Content="Xbox Series X|S" Click="chk_platform_Click" Margin="0,0,16,4"/>
                                         <CheckBox x:Name="chk_platPS5" Content="PlayStation 5" Click="chk_platform_Click" Margin="0,0,16,4"/>
                                     </WrapPanel>
-                                    <TextBlock Text="All ticked = everyone can join (ARK's default). Untick platforms to keep them out." Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                                    <CheckBox x:Name="chk_noBattleye" Content="Turn off BattlEye anti-cheat" Click="chk_crossplay_Checked"/>
+                                    <TextBlock Text="All ticked = everyone can join (ARK's default). Untick platforms to keep them out." Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap"/>
                                 </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="row_battleye" Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Text="BattlEye" Style="{StaticResource FormLabel}"/>
+                                <CheckBox x:Name="chk_noBattleye" Grid.Column="1" Content="Turn off BattlEye anti-cheat" VerticalAlignment="Center" Click="chk_crossplay_Checked"/>
                             </Grid>
 
                             <Grid Margin="0">
@@ -165,16 +172,34 @@
 
             <!-- ======================= MODS ======================= -->
             <TabItem x:Name="tab_configMods" Header="Mods">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <!-- Only shown for a new server; an existing one has its own Mods tab -->
+                <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <!-- Add -->
+                    <Grid x:Name="pnl_modAdd">
+                        <TextBox x:Name="txt_addMod" Height="32" Margin="0,0,84,0" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 VerticalScrollBarVisibility="Disabled" TextChanged="TextChanged" PreviewKeyDown="txt_addMod_PreviewKeyDown"
+                                 ToolTip="Add one or more CurseForge mod IDs separated by commas, spaces or new lines. You can put a name after an ID, e.g. 928708 Awesome Spyglass"/>
+                        <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource SubtleTextBrush}"
+                                   Text="Paste mod IDs, e.g.  928708, 931047  or  928708 Awesome Spyglass">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txt_addMod}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button x:Name="btn_addMod" Content="＋ Add" Style="{StaticResource AccentButton}" Width="78" Height="32" HorizontalAlignment="Right" Click="btn_addMod_Click"/>
+                    </Grid>
+
+                    <TextBlock x:Name="lbl_noMods" Text="No mods yet. They load from the top down, and you can drag them into order. You can also add them later." Style="{StaticResource MutedText}" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0"/>
 
                     <!-- Search + count -->
-                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid x:Name="pnl_modSearch" Margin="0,12,0,8">
                         <TextBox x:Name="txt_modSearch" Height="32" Margin="0,0,180,0" TextChanged="txt_modSearch_TextChanged" ToolTip="Filter the list by name or ID"/>
                         <TextBlock Text="🔍  Search mods by name or ID" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource SubtleTextBrush}">
                             <TextBlock.Style>
@@ -192,8 +217,8 @@
                     </Grid>
 
                     <!-- List + order buttons -->
-                    <Grid Grid.Row="1">
-                        <DataGrid x:Name="dg_mods" Margin="0,0,52,0" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow"
+                    <Grid x:Name="pnl_modList">
+                        <DataGrid x:Name="dg_mods" Margin="0,0,52,0" MinHeight="170" MaxHeight="380" AutoGenerateColumns="False" SelectionMode="Extended" SelectionUnit="FullRow"
                                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" CanUserReorderColumns="False" RowHeight="30"
                                   SelectionChanged="dg_mods_SelectionChanged" AllowDrop="True"
                                   PreviewMouseLeftButtonDown="dg_mods_PreviewMouseLeftButtonDown" PreviewMouseMove="dg_mods_PreviewMouseMove"
@@ -235,41 +260,21 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Add -->
-                    <Grid Grid.Row="2" Margin="0,10,52,0">
-                        <TextBox x:Name="txt_addMod" Height="32" Margin="0,0,84,0" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Disabled" TextChanged="TextChanged" PreviewKeyDown="txt_addMod_PreviewKeyDown"
-                                 ToolTip="Add one or more CurseForge mod IDs separated by commas, spaces or new lines. You can put a name after an ID, e.g. 928708 Awesome Spyglass"/>
-                        <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource SubtleTextBrush}"
-                                   Text="Paste mod IDs, e.g.  928708, 931047  or  928708 Awesome Spyglass">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=txt_addMod}" Value="">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <Button x:Name="btn_addMod" Content="＋ Add" Style="{StaticResource AccentButton}" Width="78" Height="32" HorizontalAlignment="Right" Click="btn_addMod_Click"/>
-                    </Grid>
-
                     <!-- Actions -->
-                    <Grid Grid.Row="3" Margin="0,8,52,0">
+                    <Grid x:Name="pnl_modActions" Margin="0,8,52,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="btn_toggleMods" Content="Turn On/Off" Width="100" Height="32" Margin="0,0,6,0" IsEnabled="False" Click="btn_toggleMods_Click"
+                            <Button x:Name="btn_toggleMods" Content="Turn On/Off" Width="112" Height="32" Margin="0,0,6,0" IsEnabled="False" Click="btn_toggleMods_Click"
                                     ToolTip="Turns the selected mods on or off without removing them"/>
-                            <Button x:Name="btn_removeMod" Content="Remove Selected" Width="125" Height="32" Margin="0,0,6,0" IsEnabled="False" Click="btn_removeMod_Click"/>
-                            <Button x:Name="btn_lookupModNames" Content="Look Up Names" Width="115" Height="32" Margin="0,0,6,0" Click="btn_lookupModNames_Click"
+                            <Button x:Name="btn_removeMod" Content="Remove Selected" Width="146" Height="32" Margin="0,0,6,0" IsEnabled="False" Click="btn_removeMod_Click"/>
+                            <Button x:Name="btn_lookupModNames" Content="Look Up Names" Width="136" Height="32" Margin="0,0,6,0" Click="btn_lookupModNames_Click"
                                     ToolTip="Finds names for mods that don't have one yet"/>
-                            <Button x:Name="btn_openModPage" Content="Open Page" Width="90" Height="32" IsEnabled="False" Click="btn_openModPage_Click"
+                            <Button x:Name="btn_openModPage" Content="Open Page" Width="104" Height="32" IsEnabled="False" Click="btn_openModPage_Click"
                                     ToolTip="Opens the selected mod on CurseForge"/>
                         </StackPanel>
                         <TextBlock Text="Drag to reorder · Ctrl/Shift-click to select several" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource MutedText}" FontSize="11"/>
                     </Grid>
-                </Grid>
+                </StackPanel>
+                </Border>
             </TabItem>
 
             <!-- ======================= RESTARTS ======================= -->
@@ -332,7 +337,7 @@
                                         <CheckBox x:Name="chk_timedOnlyIfPlayed" Content="Skip when nobody has played since the last backup" Margin="0,8,0,0"
                                                   ToolTip="An empty server's backups are all the same world, they'd just push out the useful ones."/>
                                     </StackPanel>
-                                    <TextBlock Text="Saves the world first, then backs it up while players keep playing. Also skipped when the save hasn't changed, during a restart or update, or when the drive is nearly full. How many are kept: Settings → Backup settings." Style="{StaticResource FormHint}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Saves the world first, then backs it up while players keep playing. Also skipped when the save hasn't changed, during a restart or update, or when the drive is nearly full. How many are kept is on the server's Backups tab." Style="{StaticResource FormHint}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
 
@@ -351,19 +356,15 @@
             </TabItem>
 
             <!-- ======================= LIVE RATES ======================= -->
-            <TabItem x:Name="tab_configLive" Header="Live Rates">
+            <TabItem x:Name="tab_configLive" Header="Live rates">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource Card}" Margin="0,0,4,4">
                         <StackPanel>
-                            <TextBlock Text="Live rates" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Style="{StaticResource FormHint}" Margin="0,4,0,10" TextWrapping="Wrap"
-                                       Text="Change rates while the server is running, the way official servers do. When you click Save, ASCT tells the server to use the new rates straight away (needs RCON), otherwise they apply at the next world save. Leave a box blank to use your normal Game Settings value."/>
+                            <TextBlock Style="{StaticResource FormHint}" Margin="0,0,0,10" TextWrapping="Wrap"
+                                       Text="Rates you can change while people are playing, without a restart. Leave a box blank to use your normal Game Settings value. After the server is made, live rates are in Game Settings."/>
                             <CheckBox x:Name="chk_dynamicConfig" Content="Use live rates for this server" Click="chk_dynamicConfig_Click"
                                       ToolTip="Starts the server with -UseDynamicConfig and points it at ASCT. Turning this on or off needs a server restart."/>
-                            <TextBlock Text="Turning this on or off takes effect the next time the server starts. After that, rate changes apply without a restart." Style="{StaticResource FormHint}" Margin="0,2,0,12"/>
-                            <Grid x:Name="grid_dynamicRates"/>
-                            <TextBlock Style="{StaticResource FormHint}" Margin="0,10,0,0" TextWrapping="Wrap"
-                                       Text="Live rates replace the same settings from Game Settings while they're set. To undo one live, type your normal value back in rather than clearing the box; a cleared box only goes back to normal after a restart."/>
+                            <UniformGrid x:Name="grid_dynamicRates" Columns="5" Margin="-6,12,-6,0"/>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
@@ -374,6 +375,15 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource Card}" Margin="0,0,4,4">
                         <StackPanel>
+                            <Grid x:Name="row_adminPassword" Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Admin password" Style="{StaticResource FormLabel}"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBox x:Name="txt_adminPassword" Height="32" TextChanged="TextChanged"/>
+                                    <TextBlock Text="Also works for admin commands in the game. Leave blank to use the one in GameUserSettings.ini, or one is created when the server starts." Style="{StaticResource FormHint}"/>
+                                </StackPanel>
+                            </Grid>
+
                             <Grid Style="{StaticResource Row}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <TextBlock Text="RCON" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,1,12,0"/>
@@ -392,15 +402,6 @@
                                     <TextBlock Text="Leave blank to pick one automatically. Only used on this PC, don't port-forward it." Style="{StaticResource FormHint}"/>
                                 </StackPanel>
                             </Grid>
-
-                            <Grid x:Name="row_adminPassword" Margin="0">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                <TextBlock Text="Admin password" Style="{StaticResource FormLabel}"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBox x:Name="txt_adminPassword" Height="32" TextChanged="TextChanged"/>
-                                    <TextBlock Text="Also works for admin commands in the game. Leave blank to use the one in GameUserSettings.ini, or one is created when the server starts." Style="{StaticResource FormHint}"/>
-                                </StackPanel>
-                            </Grid>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
@@ -415,7 +416,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Extra launch arguments: added on top of the ones ASCT builds, each can be turned on/off -->
-                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,4,10">
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -474,7 +475,7 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,4,4">
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
