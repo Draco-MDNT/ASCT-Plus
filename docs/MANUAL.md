@@ -265,6 +265,9 @@ The same page in light mode:
   typing `whoami` in the game's console). Servers read the lists about every 10 minutes while ASCT+ is open. A server that
   was already running when you add the first player needs one restart. If a server already used another list, such as ARK's
   official ban list, those players stay on it too.
+
+![Admins and bans](images/desktop-admins-bans.png)
+
 - **Message players** sends a message to everyone in game. It shows in the chat box (bottom left) as the server.
   ARK: Survival Ascended doesn't show these in the middle of the screen. Typing `Broadcast <message>` in the
   console does the same thing.
@@ -293,7 +296,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 | **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), feeding Titanosaurs, dino damage, speed leveling (players, ground dinos and flyers), flyer stamina recovery |
 | **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |
 | **Player levels** | How much each level-up point gives: weight, health, stamina, melee, oxygen, food, water, fortitude, crafting, speed; weight for tamed dinos |
-| **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, fog off |
+| **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, weather fog off |
 | **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
 | **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
 | **Dragontopia** | Only shown when the server's map is Dragontopia: how often the Elemental Island shuts down (1 = every 3 in-game days, 0.5 = every 6) and how long each shutdown lasts. 0 for *how often* keeps it always shut down (safe); 0 for *how long* keeps it always charged (dangerous) |
@@ -306,6 +309,11 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
   keeps the password on the server's start-up line the same, so changing it here is enough.
 - **Player levels**: 1 is normal. **Weight per level** at 5 gives five times as much weight for each point. It applies
   after the server restarts.
+
+![Player levels](images/desktop-player-levels.png)
+
+- **Turn off weather fog** (under Items & world) stops foggy weather after a restart. Underwater haze and the haze in the
+  distance come from each player's own graphics settings, so it doesn't change those.
 - **Allow turrets and spikes on platform saddles** (under Building) sets `OverrideStructurePlatformPrevention`.
 - **Wipe wild dinos every time the server starts** (under Start-up options): every start and restart removes all wild dinos
   so fresh ones spawn (`-ForceRespawnDinos`). Tamed dinos, buildings and players aren't touched. It's saved right away.
@@ -455,7 +463,7 @@ Open the server's **Game Settings → Live rates**.
   mature speed, baby cuddle interval, imprint amount, baby food use, crop growth speed, spoiling time, dino food
   drain, structure damage and hexagon rewards.
 - ASCT+ serves the rates to the server from a small built-in web server that only this PC can reach
-  (`http://127.0.0.1:27080`). It's separate from the phone app, so live rates keep working when the phone app is
+  (`http://127.0.0.1:27080`), which also hands out the admin and ban lists. It's separate from the phone app, so live rates keep working when the phone app is
   off. ASCT+ must be running for the server to fetch new rates.
 - When live rates are on, ASCT+ adds `-UseDynamicConfig` to the launch line and sets `CustomDynamicConfigUrl` in
   `GameUserSettings.ini` each time the server starts. Turning live rates off removes ASCT+'s address again (a URL

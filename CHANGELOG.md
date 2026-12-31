@@ -3,7 +3,7 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [0.9.10] - not released yet
+## [0.9.10] - 2026-12-31
 
 ### Added
 - **Player levels** in Game Settings: how much each level-up point gives in weight, health, stamina, melee and the other
@@ -20,6 +20,8 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 ### Changed
 - The launch line now says `-ServerPlatform=ALL` when everyone can join, so you can see that crossplay is on. It works
   the same as before. (Suggested by elitemaster866.)
+- **Turn off fog** is now called **Turn off weather fog**, because it doesn't change underwater or distance haze.
+- **Manual, PDF and Need help?** updated.
 
 ### Fixed
 - **Anyone can imprint babies** was saved in the wrong file, where ARK doesn't look for it. If you had it on, ASCT+ moves

@@ -36,10 +36,11 @@ Not affiliated with, endorsed by, or supported by Studio Wildcard, Snail Games, 
 | **Crash recovery** | Restarts a crashed server automatically (up to 3 times in 30 minutes); can be turned off per server |
 | **Why did it crash?** | Explains every crash in plain English from ARK's logs (damaged save, out of memory, a mod, slomo, CurseForge down...) and what to do; stops auto-restart when restarting can't help |
 | **Live rates** | Change taming, harvest, XP and breeding rates while the server runs, like official servers (dynamic config) |
-| **Launch options** | Extra launch arguments you can turn on and off (e.g. `-ForceRespawnDinos`), turn off wild baby dinos or BattlEye |
+| **Launch options** | Extra launch arguments you can turn on and off (e.g. `-ForceRespawnDinos`), turn off wild baby dinos or BattlEye, wipe wild dinos on every start |
+| **Game settings** | Rates, breeding, player levels, PvP/PvE, building, taming and more with search and plain explanations, no .ini editing needed |
 | **Backups** | Timed backups while the server runs (presets or custom, optional time range), before restarts and updates; keeps 15 + one a day; flags bad saves; optional second copy on another drive; one-click restore |
 | **Mods** | Add by CurseForge ID, turn on/off, reorder, remove with undo, copy mods to other servers, look up names |
-| **Players & console** | Player list with kick/ban, RCON console, messages to everyone in game |
+| **Players & console** | Player list with kick/ban, RCON console, messages to everyone in game, one admin list and one ban list for all your servers |
 | **Updater** | Shows which servers need an ARK update, live progress, update all servers in one go |
 | **New maps** | Finds new official maps in the game files after an ARK update |
 | **ASCT+ Mobile** | Web app for your phone, with a big-screen layout for any computer's browser: start/stop/update servers, players, mods, restart and backup settings, game settings, backups, crash explanations, log, activity |
