@@ -3,7 +3,7 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
-## [0.9.11] - not released yet
+## [0.9.11] - 2026-12-31
 
 ### Added
 - **Check for changes** in Admins & bans: how often servers check the admin list, from every minute to every 2 hours.

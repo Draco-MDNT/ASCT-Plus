@@ -55,6 +55,12 @@ Two things are worth knowing from the start:
 - **Automatic jobs need ASCT+ running.** Daily restarts, crash recovery, the phone app and the
   Discord bot only work while ASCT+ is open or sitting in the system tray.
 
+### What's new in v0.9.11
+
+- **Dino levels** in Game Settings: how much weight, health and so on each level-up point gives a tamed dino
+  ([section 7.3](#73-game-settings)).
+- **Check for changes** in Admins & bans: how often your servers check the admin list ([section 7.2](#72-players--console)).
+
 ### What's new in v0.9.10
 
 - **Player levels** in Game Settings: how much weight, health and so on each level-up point gives ([section 7.3](#73-game-settings)).
@@ -316,8 +322,11 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 
 ![Player levels](images/desktop-player-levels.png)
 
-- **Dino levels**: works the same way, but ARK's normal for a tamed dino's **health is 0.2** and **melee is 0.17**, not 1.
+- **Dino levels**: the same for tamed dinos, but ARK's normal for **health is 0.2** and for **melee is 0.17**, not 1.
   So 0.4 health is twice as much for each point, and 1 is five times as much. Everything else is normal at 1.
+  Wild dinos don't change. It applies after the server restarts.
+
+![Dino levels](images/desktop-dino-levels.png)
 
 - **Turn off weather fog** (under Items & world) stops foggy weather after a restart. Underwater haze and the haze in the
   distance come from each player's own graphics settings, so it doesn't change those.
