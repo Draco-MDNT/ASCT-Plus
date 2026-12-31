@@ -299,7 +299,7 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 | **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), feeding Titanosaurs, dino damage, speed leveling (players, ground dinos and flyers), flyer stamina recovery |
 | **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |
 | **Player levels** | How much each level-up point gives: weight, health, stamina, melee, oxygen, food, water, fortitude, crafting, speed |
-| **Dino levels** | The same for dinos. Tamed: weight, health, stamina, melee, oxygen, food, speed. Wild: health, stamina, melee, weight, oxygen, food |
+| **Dino levels** | The same for tamed dinos: weight, health, stamina, melee, oxygen, food, speed |
 | **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, weather fog off |
 | **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
 | **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
@@ -318,7 +318,6 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 
 - **Dino levels**: works the same way, but ARK's normal for a tamed dino's **health is 0.2** and **melee is 0.17**, not 1.
   So 0.4 health is twice as much for each point, and 1 is five times as much. Everything else is normal at 1.
-  The **wild** ones also change dinos you've already tamed, because they keep the levels they had in the wild.
 
 - **Turn off weather fog** (under Items & world) stops foggy weather after a restart. Underwater haze and the haze in the
   distance come from each player's own graphics settings, so it doesn't change those.

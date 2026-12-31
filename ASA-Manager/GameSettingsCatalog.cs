@@ -55,10 +55,8 @@ namespace ARKServerCreationTool
         internal static SettingDef PerLevel(int stat, string name, string help) =>
             GNum($"PerLevelStatsMultiplier_Player[{stat}]", name + " per level", 0.1, 20, "1", help + " 1 = normal.");
 
-        private const string WildNote = " Changes tamed dinos too, because they keep the levels they had in the wild.";
-
-        internal static SettingDef DinoLevel(string kind, int stat, string label, string help) =>
-            GNum($"PerLevelStatsMultiplier_{kind}[{stat}]", label, 0.1, 20, "1", help);
+        internal static SettingDef DinoLevel(int stat, string label, string help) =>
+            GNum($"PerLevelStatsMultiplier_DinoTamed[{stat}]", label, 0.1, 20, "1", help);
 
         internal static SettingDef Text(string section, string key, string label, string help) =>
             new SettingDef { File = IniTarget.GameUserSettings, Section = section, Key = key, Label = label, Kind = SettingKind.Text, Help = help };
@@ -178,19 +176,13 @@ namespace ARKServerCreationTool
             // ARK's normal for a tamed dino's health and melee isn't 1, so those two say so in their name
             ("Dino levels", new[]
             {
-                DinoLevel("DinoTamed", 7, "Tamed: weight per level", "How much weight each point you put into a tamed dino gives. 2 = twice as much."),
+                DinoLevel(7, "Tamed: weight per level", "How much weight each point you put into a tamed dino gives. 2 = twice as much."),
                 GNum("PerLevelStatsMultiplier_DinoTamed[0]", "Tamed: health (normal is 0.2)", 0.01, 2, "0.2", "ARK's normal is 0.2, not 1. 0.4 = twice as much health for each point, 1 = five times as much."),
-                DinoLevel("DinoTamed", 1, "Tamed: stamina per level", "Higher = more stamina for each point."),
+                DinoLevel(1, "Tamed: stamina per level", "Higher = more stamina for each point."),
                 GNum("PerLevelStatsMultiplier_DinoTamed[8]", "Tamed: melee (normal is 0.17)", 0.01, 2, "0.17", "ARK's normal is 0.17, not 1. 0.34 = twice as much melee damage for each point, 1 = almost six times as much."),
-                DinoLevel("DinoTamed", 3, "Tamed: oxygen per level", "Higher = more oxygen for each point."),
-                DinoLevel("DinoTamed", 4, "Tamed: food per level", "Higher = more food for each point."),
-                DinoLevel("DinoTamed", 9, "Tamed: speed per level", "Only matters when speed leveling is on for ground dinos or flyers (Dinos & taming)."),
-                DinoLevel("DinoWild", 0, "Wild: health per level", "Higher = tougher wild dinos, more so at high levels." + WildNote),
-                DinoLevel("DinoWild", 1, "Wild: stamina per level", "Higher = more stamina for each wild level." + WildNote),
-                DinoLevel("DinoWild", 8, "Wild: melee per level", "Higher = wild dinos hit harder, more so at high levels." + WildNote),
-                DinoLevel("DinoWild", 7, "Wild: weight per level", "Higher = more weight for each wild level." + WildNote),
-                DinoLevel("DinoWild", 3, "Wild: oxygen per level", "Higher = more oxygen for each wild level." + WildNote),
-                DinoLevel("DinoWild", 4, "Wild: food per level", "Higher = more food for each wild level." + WildNote),
+                DinoLevel(3, "Tamed: oxygen per level", "Higher = more oxygen for each point."),
+                DinoLevel(4, "Tamed: food per level", "Higher = more food for each point."),
+                DinoLevel(9, "Tamed: speed per level", "Only matters when speed leveling is on for ground dinos or flyers (Dinos & taming)."),
             }),
         };
 
