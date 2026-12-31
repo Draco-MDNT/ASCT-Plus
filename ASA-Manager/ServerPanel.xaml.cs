@@ -362,7 +362,7 @@ namespace ARKServerCreationTool
             }
             bool remove = PlayerLists.IsAdmin(player.Id);
             if (MessageBox.Show(remove ? $"Remove {player.Name} from the admins? They can still use the admin password if they know it."
-                                       : $"Make {player.Name} an admin on all your servers? They can use every admin command without typing the password.",
+                                       : $"Make {player.Name} an admin on all your servers? They can use every admin command without typing the password.\n\nThey'll have to leave and rejoin once the server has checked the list (see Admins & bans for how often).",
                     remove ? "Remove Admin" : "Make Admin", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
             if (remove) PlayerLists.Remove(false, player.Id);
@@ -378,7 +378,7 @@ namespace ARKServerCreationTool
         {
             string names = string.Join(", ", ASCTGlobalConfig.Instance.Servers.Where(s => PlayerLists.NeedsRestart(s, ban)).Select(s => s.Name));
             if (names.Length > 0)
-                MessageBox.Show($"Saved. These servers need one restart before they use the list: {names}.\n\nAfter that, changes reach them in about 10 minutes.",
+                MessageBox.Show($"Saved. These servers need one restart before they use the list: {names}.\n\nAfter that, they pick up changes by themselves.",
                     ban ? "Ban List" : "Admins", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 

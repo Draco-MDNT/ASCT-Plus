@@ -124,6 +124,9 @@ namespace ARKServerCreationTool
         public List<ListedPlayer> AdminPlayers { get; set; } = new List<ListedPlayer>();
         public List<ListedPlayer> BannedPlayers { get; set; } = new List<ListedPlayer>();
 
+        /// <summary>How often servers check the admin list. Empty = never picked here, so whatever is in GameUserSettings.ini stays (ARK's own is 10 minutes).</summary>
+        public int? AdminCheckMinutes { get; set; } = null;
+
         // Friendly names for CurseForge mod IDs, shared by all servers
         public Dictionary<ulong, string> ModNames { get; set; } = new Dictionary<ulong, string>();
 
@@ -266,6 +269,9 @@ namespace ARKServerCreationTool
 
         /// <summary>AdminListURL / BanListURL that were in GameUserSettings.ini before ASCT+ put its own there (see PlayerLists.cs).</summary>
         public Dictionary<string, string> OtherListUrls { get; set; } = new Dictionary<string, string>();
+
+        /// <summary>The admin list check time ASCT+ wrote to GameUserSettings.ini, so it can be taken out again (see PlayerLists.cs).</summary>
+        public string? AdminCheckWritten { get; set; } = null;
 
         public uint Slots { get; set; } = 70;
 

@@ -25,6 +25,7 @@ namespace ARKServerCreationTool
     {
         public const string PathPrefix = "/lists/";
         private const string AdminKey = "AdminListURL", BanKey = "BanListURL";
+        private const string AdminCheckKey = "UpdateAllowedCheatersInterval";   // seconds; despite the name it works for AdminListURL too
 
         private static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 20_000_000 };
         private static readonly ConcurrentDictionary<string, (DateTime when, string text)> cache = new ConcurrentDictionary<string, (DateTime, string)>();
@@ -107,6 +108,22 @@ namespace ARKServerCreationTool
                         else gus.Remove("ServerSettings", key);
                         fileChanged = true;
                     }
+                }
+                if (Config.AdminPlayers.Count > 0 && Config.AdminCheckMinutes is int minutes)
+                {
+                    string seconds = (minutes * 60).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    if (gus.Get("ServerSettings", AdminCheckKey)?.Trim() != seconds)
+                    {
+                        gus.Set("ServerSettings", AdminCheckKey, seconds);
+                        fileChanged = true;
+                    }
+                    if (server.AdminCheckWritten != seconds) { server.AdminCheckWritten = seconds; configChanged = true; }
+                }
+                else if (server.AdminCheckWritten is string written)
+                {
+                    if (gus.Get("ServerSettings", AdminCheckKey)?.Trim() == written) { gus.Remove("ServerSettings", AdminCheckKey); fileChanged = true; }
+                    server.AdminCheckWritten = null;
+                    configChanged = true;
                 }
                 if (fileChanged) gus.Save();
                 if (configChanged) Config.Save();

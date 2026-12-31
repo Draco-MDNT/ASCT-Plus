@@ -262,9 +262,12 @@ The same page in light mode:
 - **Make admin** lets a player use admin commands on all your servers without typing `enablecheats` and the password. Click
   it again to remove them. Only do this for people you trust.
 - **Admins & bans** shows both lists. Add someone who isn't online by their ID (32 letters and numbers; they can see it by
-  typing `whoami` in the game's console). Servers read the lists about every 10 minutes while ASCT+ is open. A server that
+  typing `whoami` in the game's console). ASCT+ has to be open for servers to read the lists. A server that
   was already running when you add the first player needs one restart. If a server already used another list, such as ARK's
   official ban list, those players stay on it too.
+- **Check for changes** (in Admins & bans) sets how often servers check the admin list: every minute up to every 2 hours,
+  or **Normal**, which is 10 minutes unless you changed it in the .ini yourself. A new time is used after each server's next restart. Someone who's already online when you make
+  them an admin has to leave and rejoin after the check. The ban list has no setting for this in ASCT+.
 
 ![Admins and bans](images/desktop-admins-bans.png)
 

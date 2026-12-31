@@ -29,7 +29,7 @@ namespace ARKServerCreationTool
             close.Click += (s, e) => Close();
             DockPanel.SetDock(close, Dock.Bottom);
             root.Children.Add(close);
-            var note = CardParts.Hint("Servers read these lists about every 10 minutes, and ASCT+ has to be open for that. A server that was already running when you add the first player needs one restart. " +
+            var note = CardParts.Hint("ASCT+ has to be open for servers to read these lists. A server that was already running when you add the first player needs one restart. " +
                                       "To find an ID, use the player list while they're on, or have them type whoami in the game's console.");
             note.Margin = new Thickness(0, 12, 0, 0);
             DockPanel.SetDock(note, Dock.Bottom);
@@ -78,10 +78,44 @@ namespace ARKServerCreationTool
             Top(line);
             lblProblem.Margin = new Thickness(0, 6, 0, 6);
             Top(lblProblem);
+            if (!ban)
+            {
+                FrameworkElement check = CheckTimeRow();
+                DockPanel.SetDock(check, Dock.Bottom);
+                root.Children.Add(check);
+            }
+            KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Local);   // ID, name, button
+            txtId.TabIndex = 0; txtName.TabIndex = 1; add.TabIndex = 2;
             foreach (TextBox box in new[] { txtId, txtName }) box.KeyDown += (s, e) => { if (e.Key == Key.Enter) { e.Handled = true; Add(); } };
             root.Children.Add(new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             Child = root;
             Show();
+        }
+
+        /// <summary>How often servers check the admin list (UpdateAllowedCheatersInterval).</summary>
+        private FrameworkElement CheckTimeRow()
+        {
+            var choices = new List<(int minutes, string label)> { (0, "Normal (10 minutes)"), (1, "Every minute"), (5, "Every 5 minutes"), (10, "Every 10 minutes"), (30, "Every 30 minutes"), (60, "Every hour"), (120, "Every 2 hours") };
+            int now = ASCTGlobalConfig.Instance.AdminCheckMinutes ?? 0;
+            if (choices.All(c => c.minutes != now)) choices.Add((now, $"Every {now} minutes"));
+
+            var combo = new ComboBox { Height = 34, Width = 210, ItemsSource = choices.Select(c => c.label).ToList(), SelectedIndex = choices.FindIndex(c => c.minutes == now),
+                ToolTip = "Normal leaves UpdateAllowedCheatersInterval in GameUserSettings.ini as it is, which is 10 minutes unless you changed it there." };
+            combo.SelectionChanged += (s, e) =>
+            {
+                if (combo.SelectedIndex < 0) return;
+                ASCTGlobalConfig.Instance.AdminCheckMinutes = choices[combo.SelectedIndex].minutes is int m and > 0 ? m : null;
+                ASCTGlobalConfig.Instance.Save();
+                CardParts.SetProblem(lblProblem, "Saved. Each server uses the new time after its next restart.", false);
+            };
+            var label = new TextBlock { Text = "Check for changes", FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+            var line = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
+            DockPanel.SetDock(combo, Dock.Right);
+            line.Children.Add(combo);
+            line.Children.Add(label);
+            var hint = CardParts.Hint("Someone who's already online has to leave and rejoin after the check to become an admin.");
+            hint.Margin = new Thickness(0, 6, 0, 0);
+            return new StackPanel { Children = { line, hint } };
         }
 
         private void Add()
@@ -96,7 +130,7 @@ namespace ARKServerCreationTool
             txtId.Clear();
             txtName.Clear();
             List<string> restart = ASCTGlobalConfig.Instance.Servers.Where(s => PlayerLists.NeedsRestart(s, ban)).Select(s => s.Name).ToList();
-            CardParts.SetProblem(lblProblem, restart.Count > 0 ? $"Added. Restart once to use the list: {string.Join(", ", restart)}." : "Added.", false);
+            CardParts.SetProblem(lblProblem, restart.Count > 0 ? $"Added. Restart once to use the list: {string.Join(", ", restart)}." : ban ? "Added." : "Added. They become an admin the next time they join after the server has checked the list.", false);
             Show();
         }
 
