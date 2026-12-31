@@ -128,7 +128,7 @@ namespace ARKServerCreationTool
                 GNum("FuelConsumptionIntervalMultiplier", "Fuel lasts", 0.1, 20, "1", "Higher = fuel lasts longer in generators, campfires and forges."),
                 GNum("SupplyCrateLootQualityMultiplier", "Supply crate loot quality", 1, 5, "1", "Higher = better items in supply drops."),
                 GUS("AutoSavePeriodMinutes", "Auto-save every (minutes)", 5, 60, "15", "How often the server saves the world on its own."),
-                Bool("DisableWeatherFog", "Turn off fog", false, "Removes fog from the weather."),
+                Bool("DisableWeatherFog", "Turn off weather fog", false, "Stops foggy weather. Underwater haze and the haze in the distance come from each player's own graphics settings."),
             }),
             ("Cluster transfers", new[]
             {
