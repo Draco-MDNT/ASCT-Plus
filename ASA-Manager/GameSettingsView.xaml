@@ -72,6 +72,13 @@
                                 </StackPanel>
                                 <CheckBox x:Name="chk_noWildBabies" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="chk_noWildBabies_Click" ToolTip="Starts the server with -NoWildBabies"/>
                             </Grid>
+                            <Grid x:Name="row_wipeDinos" Margin="0,10,0,0">
+                                <StackPanel Margin="0,0,70,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Wipe wild dinos every time the server starts"/>
+                                    <TextBlock Text="Removes every wild dino on each start or restart, so fresh ones spawn. Tamed dinos, buildings and players aren't touched." Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="chk_wipeDinos" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="chk_wipeDinos_Click" ToolTip="Starts the server with -ForceRespawnDinos"/>
+                            </Grid>
                     </StackPanel>
                 </Border>
 

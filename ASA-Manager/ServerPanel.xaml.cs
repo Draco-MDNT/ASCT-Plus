@@ -32,6 +32,7 @@ namespace ARKServerCreationTool
         {
             public string Name { get; set; } = string.Empty;
             public string Id { get; set; } = string.Empty;
+            public string AdminText => PlayerLists.IsAdmin(Id) ? "Admin ✓" : "Make admin";
             public string ShortId => Id.Length > 8 ? Id.Substring(0, 8) + "…" : Id;
             public string Initial => Name.Length > 0 ? Name.Substring(0, 1).ToUpperInvariant() : "?";
         }
@@ -339,10 +340,52 @@ namespace ARKServerCreationTool
         private async void btn_ban_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not PlayerEntry player || string.IsNullOrEmpty(player.Id)) return;
-            if (MessageBox.Show($"Ban {player.Name}? They won't be able to join until you run UnbanPlayer {player.Id}.", "Ban Player",
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            var (answer, everywhere) = DontShowAgainDialog.Show($"Ban {player.Name} from {targetServer.Name}? To let them back in later, run UnbanPlayer {player.Id}, or use Admins & bans if you ban them everywhere.", "Ban Player",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No, "Ban them from all my servers");
+            if (answer != MessageBoxResult.Yes) return;
 
+            if (everywhere && PlayerLists.IsValidId(player.Id))
+            {
+                PlayerLists.Add(true, player.Id, player.Name);
+                TellAboutRestart(true);
+            }
             await RunConsoleCommandAsync($"BanPlayer {player.Id}");
+        }
+
+        private void btn_admin_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not PlayerEntry player) return;
+            if (!PlayerLists.IsValidId(player.Id))
+            {
+                MessageBox.Show($"Couldn't find {player.Name}'s ID. Try again in a moment.", "Admins", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            bool remove = PlayerLists.IsAdmin(player.Id);
+            if (MessageBox.Show(remove ? $"Remove {player.Name} from the admins? They can still use the admin password if they know it."
+                                       : $"Make {player.Name} an admin on all your servers? They can use every admin command without typing the password.",
+                    remove ? "Remove Admin" : "Make Admin", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+            if (remove) PlayerLists.Remove(false, player.Id);
+            else
+            {
+                PlayerLists.Add(false, player.Id, player.Name);
+                TellAboutRestart(false);
+            }
+            ic_players.Items.Refresh();
+        }
+
+        private static void TellAboutRestart(bool ban)
+        {
+            string names = string.Join(", ", ASCTGlobalConfig.Instance.Servers.Where(s => PlayerLists.NeedsRestart(s, ban)).Select(s => s.Name));
+            if (names.Length > 0)
+                MessageBox.Show($"Saved. These servers need one restart before they use the list: {names}.\n\nAfter that, changes reach them in about 10 minutes.",
+                    ban ? "Ban List" : "Admins", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void btn_playerLists_Click(object sender, RoutedEventArgs e)
+        {
+            new PlayerListsWindow(Window.GetWindow(this)).ShowDialog();
+            ic_players.Items.Refresh();
         }
 
         private void AppendConsole(string text)

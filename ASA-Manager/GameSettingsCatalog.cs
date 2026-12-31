@@ -52,6 +52,9 @@ namespace ARKServerCreationTool
         internal static SettingDef GNum(string key, string label, double min, double max, string def, string help) =>
             Num(IniTarget.GameIni, GameMode, key, label, min, max, def, help);
 
+        internal static SettingDef PerLevel(int stat, string name, string help) =>
+            GNum($"PerLevelStatsMultiplier_Player[{stat}]", name + " per level", 0.1, 20, "1", help + " 1 = normal.");
+
         internal static SettingDef Text(string section, string key, string label, string help) =>
             new SettingDef { File = IniTarget.GameUserSettings, Section = section, Key = key, Label = label, Kind = SettingKind.Text, Help = help };
 
@@ -92,6 +95,7 @@ namespace ARKServerCreationTool
                 Bool("DisableStructureDecayPvE", "Structures don't decay (PvE)", false, "Buildings are never auto-destroyed when their owners stop playing."),
                 Bool("AllowCaveBuildingPvE", "Allow building in caves (PvE)", false, "Lets players build inside caves on PvE servers."),
                 Bool("PvEAllowStructuresAtSupplyDrops", "Allow building near supply drops (PvE)", false, "Lets players build next to supply drop locations."),
+                Bool("OverrideStructurePlatformPrevention", "Allow turrets and spikes on platform saddles", false, "Lets players place auto turrets and spike walls on platform saddles, where ARK normally blocks them. They also work there."),
                 GUS("TheMaxStructuresInRange", "Max structures in an area", 1000, 50000, "10500", "How many structures can be placed close together."),
                 GUS("StructureResistanceMultiplier", "Structure damage taken", 0.1, 5, "1", "Lower = buildings take less damage. 0.5 = half damage."),
             }),
@@ -100,9 +104,9 @@ namespace ARKServerCreationTool
                 GUS("MaxTamedDinos", "Max tamed dinos on the server", 100, 20000, "5000", "The most tamed dinos the whole server can have."),
                 GNum("MaxPersonalTamedDinos", "Max tamed dinos per tribe (0 = no limit)", 0, 2000, "0", "The most tamed dinos one tribe can have. 0 means no limit."),
                 Bool("DisableDinoDecayPvE", "Tamed dinos don't decay (PvE)", false, "Tamed dinos are never auto-claimable when their owners stop playing."),
-                GBool("bAllowAnyoneBabyImprintCuddle", "Anyone can imprint babies", false, "Any tribe member can cuddle a baby, not just the one who raised it."),
+                Bool("AllowRaidDinoFeeding", "Titanosaurs can be fed (kept for good)", false, "Lets players feed a tamed Titanosaur so it doesn't starve."),
                 GUS("DinoDamageMultiplier", "Dino damage dealt", 0.1, 10, "1", "Higher = dinos hit harder."),
-                GBool("bAllowSpeedLeveling", "Allow speed leveling (ground dinos)", false, "Lets players put points into movement speed for dinos."),
+                GBool("bAllowSpeedLeveling", "Allow speed leveling (players and ground dinos)", false, "Lets players put points into movement speed for themselves and for dinos that don't fly."),
                 GBool("bAllowFlyerSpeedLeveling", "Allow speed leveling (flyers)", false, "Lets players put points into movement speed for flying dinos."),
                 Bool("AllowFlyingStaminaRecovery", "Flyers get stamina back while flying", false, "Flying dinos regain stamina while a player is riding them in the air."),
             }),
@@ -143,6 +147,29 @@ namespace ARKServerCreationTool
                 Num(IniTarget.GameIni, GameMode, "BabyMatureSpeedMultiplier", "Baby grow-up speed", 0.1, 100, "1", "Higher = babies grow up faster."),
                 Num(IniTarget.GameIni, GameMode, "BabyCuddleIntervalMultiplier", "Time between imprint cuddles", 0.01, 5, "1", "Lower = babies want cuddles more often."),
                 Num(IniTarget.GameIni, GameMode, "BabyImprintAmountMultiplier", "Imprint per cuddle", 0.1, 10, "1", "Higher = each cuddle gives more imprint."),
+                GNum("BabyImprintingStatScaleMultiplier", "Imprint stat bonus", 0, 10, "1", "Higher = imprinting makes a dino's stats go up more. 0 = no bonus."),
+                GNum("BabyCuddleGracePeriodMultiplier", "Extra time for a late cuddle", 0.1, 20, "1", "Higher = you can be later with a cuddle before the imprint starts to drop."),
+                GNum("BabyCuddleLoseImprintQualitySpeedMultiplier", "Imprint loss when a cuddle is missed", 0, 10, "1", "Lower = imprint drops more slowly after a missed cuddle. 0 = it doesn't drop."),
+                GNum("BabyFoodConsumptionSpeedMultiplier", "Baby hunger", 0.05, 5, "1", "Lower = babies eat less food while they grow."),
+                GNum("LayEggIntervalMultiplier", "Time between eggs", 0.05, 5, "1", "Lower = dinos lay unfertilized eggs more often."),
+                Bool("AllowAnyoneBabyImprintCuddle", "Anyone can imprint babies", false, "Anyone can cuddle a baby, not just the player who imprinted on it first."),
+                Bool("DisableImprintDinoBuff", "Turn off the imprint rider bonus", false, "The player who raised a dino gets no extra damage or resistance when riding it."),
+                Bool("PreventMateBoost", "Turn off mate boost", false, "A male and female near each other don't get the mate boost."),
+            }),
+            // How much one level-up point gives. The number in the key is ARK's number for that stat.
+            ("Player levels", new[]
+            {
+                PerLevel(7, "Weight", "A point in Weight normally gives 10. 2 = 20 per point."),
+                PerLevel(0, "Health", "A point in Health normally gives 10. 2 = 20 per point."),
+                PerLevel(1, "Stamina", "Higher = more stamina for each point."),
+                PerLevel(8, "Melee damage", "Higher = more melee damage for each point."),
+                PerLevel(3, "Oxygen", "Higher = more oxygen for each point."),
+                PerLevel(4, "Food", "Higher = more food for each point."),
+                PerLevel(5, "Water", "Higher = more water for each point."),
+                PerLevel(10, "Fortitude", "Higher = more fortitude for each point."),
+                PerLevel(11, "Crafting skill", "Higher = more crafting skill for each point."),
+                PerLevel(9, "Movement speed", "Only matters when Allow speed leveling is on (Dinos & taming)."),
+                GNum("PerLevelStatsMultiplier_DinoTamed[7]", "Tamed dinos: weight per level", 0.1, 20, "1", "The same for tamed dinos: how much weight each point gives."),
             }),
         };
 
@@ -163,15 +190,40 @@ namespace ARKServerCreationTool
                  .Concat(MapGroups.Where(g => string.Equals(g.map, map?.Trim(), StringComparison.OrdinalIgnoreCase)).Select(g => (g.title, g.settings)));
 
         // The order on the page: what people change most first
-        private static readonly string[] Order = { "Server", "Rates", "Breeding", "Dinos & taming", "Players", "Items & world", "Building", "Cluster transfers" };
+        private static readonly string[] Order = { "Server", "Rates", "Breeding", "Dinos & taming", "Players", "Player levels", "Items & world", "Building", "Cluster transfers" };
 
         /// <summary>The value a server has now, or null if the file doesn't set it (ARK then uses the default).</summary>
         internal static string? ReadValue(ASCTServerConfig server, SettingDef d, IniFile g, IniFile game) => d.File switch
         {
             IniTarget.GameIni => game.Get(d.Section, d.Key),
             IniTarget.Launch => d.Key == "EnableIdlePlayerKick" ? (server.EnableIdlePlayerKick ? "True" : "False") : null,
-            _ => g.Get(d.Section, d.Key)
+            _ => g.Get(d.Section, d.Key) ?? (d.Key == ImprintKey ? game.Get(GameMode, OldImprintKey) : null)
         };
+
+        // Up to v0.9.9 this one was written to Game.ini, where ARK doesn't look for it
+        private const string ImprintKey = "AllowAnyoneBabyImprintCuddle", OldImprintKey = "bAllowAnyoneBabyImprintCuddle";
+
+        /// <summary>Just before a server starts: moves settings that older versions wrote to the wrong place.</summary>
+        internal static void MoveOldKeys(ASCTServerConfig server)
+        {
+            try
+            {
+                IniFile game = IniFile.Load(System.IO.Path.Combine(server.GameDirectory, @"ShooterGame\Saved\Config\WindowsServer\Game.ini"));
+                if (game.Get(GameMode, OldImprintKey) is not string old) return;
+                IniFile gus = IniFile.Load(server.GUSConfigPath);
+                if (gus.Get(ServerSettings, ImprintKey) == null)
+                {
+                    gus.Set(ServerSettings, ImprintKey, old);
+                    gus.Save();
+                }
+                game.Remove(GameMode, OldImprintKey);
+                game.Save();
+            }
+            catch (Exception ex)
+            {
+                ActivityLog.Write(server.Name, $"WARNING: Couldn't move \"Anyone can imprint babies\" to GameUserSettings.ini ({ex.Message}).");
+            }
+        }
 
         /// <summary>
         /// The value to write if this one differs from what's in the file, or null if nothing needs writing.

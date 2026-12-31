@@ -55,6 +55,12 @@ Two things are worth knowing from the start:
 - **Automatic jobs need ASCT+ running.** Daily restarts, crash recovery, the phone app and the
   Discord bot only work while ASCT+ is open or sitting in the system tray.
 
+### What's new in v0.9.10
+
+- **Player levels** in Game Settings: how much weight, health and so on each level-up point gives ([section 7.3](#73-game-settings)).
+- **Admins & bans**: one admin list and one ban list for all your servers ([section 7.2](#72-players--console)).
+- **Wipe wild dinos every time the server starts**, turrets and spikes on platform saddles, and more breeding settings.
+
 ### What's new in v0.9.9
 
 - **New server page**: adding a server opens a page in the main window, laid out like Setup. **Create and install** makes
@@ -251,7 +257,14 @@ The same page in light mode:
 
 ![Players and console](images/desktop-players-console.png)
 
-- **Kick** removes a player from the server; **Ban** bans their account ID.
+- **Kick** removes a player from the server; **Ban** bans their account ID. Tick **Ban them from all my servers** to put them
+  on the ban list every server shares.
+- **Make admin** lets a player use admin commands on all your servers without typing `enablecheats` and the password. Click
+  it again to remove them. Only do this for people you trust.
+- **Admins & bans** shows both lists. Add someone who isn't online by their ID (32 letters and numbers; they can see it by
+  typing `whoami` in the game's console). Servers read the lists about every 10 minutes while ASCT+ is open. A server that
+  was already running when you add the first player needs one restart. If a server already used another list, such as ARK's
+  official ban list, those players stay on it too.
 - **Message players** sends a message to everyone in game. It shows in the chat box (bottom left) as the server.
   ARK: Survival Ascended doesn't show these in the middle of the screen. Typing `Broadcast <message>` in the
   console does the same thing.
@@ -273,12 +286,13 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 | Group | Settings |
 |---|---|
 | **Server** | Name players see, **game mode (PvP or PvE)**, join password, **admin password**, log admin commands to chat, message of the day, third person, crosshair, map position, join/leave messages |
-| **Start-up options** | BattlEye off, wild baby dinos off |
+| **Start-up options** | BattlEye off, wild baby dinos off, wipe wild dinos on every start |
 | **Live rates** | Change rates while the server runs, without a restart (see [section 8.2](#82-live-rates-change-rates-without-a-restart)) |
 | **Rates** | XP, taming, harvesting, resource respawn, difficulty, day/night, hunger and thirst |
-| **Breeding** | Mating interval and speed, egg hatching, baby growth, imprinting |
-| **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), anyone can imprint, dino damage, speed leveling (ground and flyers), flyer stamina recovery |
+| **Breeding** | Mating interval and speed, egg hatching and laying, baby growth and hunger, imprinting (amount, stat bonus, late cuddles), anyone can imprint, imprint rider bonus, mate boost |
+| **Dinos & taming** | Max tamed dinos on the server and per tribe, dinos don't decay (PvE), feeding Titanosaurs, dino damage, speed leveling (players, ground dinos and flyers), flyer stamina recovery |
 | **Players** | Player damage, stamina drain, kick idle players and after how long, friendly fire off, damage numbers, hit markers |
+| **Player levels** | How much each level-up point gives: weight, health, stamina, melee, oxygen, food, water, fortitude, crafting, speed; weight for tamed dinos |
 | **Items & world** | Item stack size, spoil time, crop growth, how long fuel lasts, supply crate loot quality, auto-save interval, fog off |
 | **Building** | Structures don't decay (PvE), building in caves (PvE), building near supply drops (PvE), max structures in an area, structure damage taken |
 | **Cluster transfers** | Block uploading or downloading survivors, dinos and items |
@@ -290,6 +304,11 @@ An easy editor for the most-used settings in `GameUserSettings.ini` and `Game.in
 - **Admin password** (Server group): the `ServerAdminPassword` players use in game to turn on admin commands.
   Open the console and type `enablecheats <password>`. ASCT+ also uses it to show players and run commands, and
   keeps the password on the server's start-up line the same, so changing it here is enough.
+- **Player levels**: 1 is normal. **Weight per level** at 5 gives five times as much weight for each point. It applies
+  after the server restarts.
+- **Allow turrets and spikes on platform saddles** (under Building) sets `OverrideStructurePlatformPrevention`.
+- **Wipe wild dinos every time the server starts** (under Start-up options): every start and restart removes all wild dinos
+  so fresh ones spawn (`-ForceRespawnDinos`). Tamed dinos, buildings and players aren't touched. It's saved right away.
 - **Kick idle players** is a start-up option: it applies the next time the server starts.
 - **Turn off BattlEye anti-cheat** (under Start-up options): starts the server without BattlEye. It can help if players get kicked by BattlEye or can't join. It's saved right away and applies the next time the server starts.
 - **Turn off wild baby dinos** (under Start-up options): stops baby dinos from spawning in the wild (ASCT+ starts the
@@ -615,7 +634,7 @@ your PC; if the PC can't be reached it tells you, with a **Try again** button.
 </p>
 
 - **Restarts**: daily restart and time, warning minutes, update during the restart, restart after a crash,
-  start with ASCT+, turn off BattlEye, turn off wild baby dinos, player slots, timed backups, then **Save changes** (at the top or
+  start with ASCT+, turn off BattlEye, turn off wild baby dinos, wipe wild dinos on every start, player slots, timed backups, then **Save changes** (at the top or
   bottom of the card).
 - **Game settings → Change game settings**: the same settings as on the PC ([section 7.3](#73-game-settings)), with a
   search box. A dot marks what you've changed and **Save** shows how many. If the server is running, it asks first,
@@ -803,7 +822,7 @@ crashes** in **Setup → Restarts & Updates**, or stop the server from ASCT+ ins
 **Is ASCT+ Mobile a store app?** No, it's a web app you add to your home screen. It needs no account and no store.
 
 **Can I host for console players?** Yes. In Setup → Network & Players, keep Xbox and PlayStation ticked
-under "Who can join". With all four platforms ticked everyone can join (ARK's default). Untick a platform to keep
+under "Who can join". With all four platforms ticked everyone can join, and the launch line says `-ServerPlatform=ALL`. Untick a platform to keep
 it out, for example only Xbox and PS5, or PC (Steam) only. ASCT+ then adds `-ServerPlatform=` to the launch line.
 
 **Does ASCT+ collect my data?** No. See [NOTICE.md](../NOTICE.md#network-services) for the few services it contacts.

@@ -212,7 +212,10 @@
                         <DockPanel>
                             <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
                                 <TextBlock Text="Players" FontSize="18" FontWeight="Bold"/>
-                                <TextBlock x:Name="lbl_playerCount" Text="—" Style="{StaticResource MutedText}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="lbl_playerCount" Text="—" Style="{StaticResource MutedText}" FontSize="13" VerticalAlignment="Center"/>
+                                    <Button Content="Admins &amp; bans" Height="30" Padding="14,0" FontSize="12" Margin="12,0,0,0" Click="btn_playerLists_Click" ToolTip="Who's an admin and who's banned, on all your servers"/>
+                                </StackPanel>
                             </Grid>
                             <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
@@ -231,7 +234,7 @@
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
@@ -242,6 +245,7 @@
                                                         <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock Text="{Binding Id}" Style="{StaticResource MutedText}" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
+                                                    <Button Grid.Column="4" Content="{Binding AdminText}" Height="32" Padding="14,0" FontSize="12" Margin="6,0,0,0" Click="btn_admin_Click" Tag="{Binding}" ToolTip="Admins can use admin commands without typing the password, on all your servers"/>
                                                     <Button Grid.Column="2" Content="Kick" Style="{StaticResource DangerSoftButton}" Height="32" Padding="14,0" FontSize="12" Margin="8,0,0,0" Click="btn_kick_Click" Tag="{Binding}"/>
                                                     <Button Grid.Column="3" Content="Ban" Height="32" Padding="14,0" FontSize="12" Margin="6,0,0,0" Click="btn_ban_Click" Tag="{Binding}"/>
                                                 </Grid>

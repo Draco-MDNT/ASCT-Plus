@@ -70,6 +70,7 @@ namespace ARKServerCreationTool
 
             chk_noBattleye.IsChecked = Server.NoBattleye;
             chk_noWildBabies.IsChecked = Server.NoWildBabies;
+            chk_wipeDinos.IsChecked = Server.WipeWildDinosOnStart;
             card_live = new LiveRatesCard(serverID);
             nav = new SectionNav(scroll_page);
             host_nav.Content = nav;
@@ -82,6 +83,7 @@ namespace ARKServerCreationTool
             if (!IsVisible) return;
             chk_noBattleye.IsChecked = Server.NoBattleye;
             chk_noWildBabies.IsChecked = Server.NoWildBabies;
+            chk_wipeDinos.IsChecked = Server.WipeWildDinosOnStart;
 
             banner_running.Visibility = Server.IsRunning ? Visibility.Visible : Visibility.Collapsed;
 
@@ -206,13 +208,14 @@ namespace ARKServerCreationTool
                 }
                 card.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             }
-            // The two start-up switches aren't .ini settings, but searching should find them too
+            // The start-up switches aren't .ini settings, but searching should find them too
             const string startup = "Start-up options";
             bool startupMatch = words.All(w => startup.Contains(w, StringComparison.OrdinalIgnoreCase));
             bool Shows(string text) => startupMatch || words.All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
             row_battleye.Visibility = Shows("BattlEye anti-cheat cheaters kicked") ? Visibility.Visible : Visibility.Collapsed;
             row_wildBabies.Visibility = Shows("wild baby dinos babies") ? Visibility.Visible : Visibility.Collapsed;
-            card_startup.Visibility = row_battleye.Visibility == Visibility.Visible || row_wildBabies.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+            row_wipeDinos.Visibility = Shows("wipe wild dinos auto wipe restart respawn ForceRespawnDinos") ? Visibility.Visible : Visibility.Collapsed;
+            card_startup.Visibility = new[] { row_battleye, row_wildBabies, row_wipeDinos }.Any(r => r.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
 
             card_live.Visibility = words.All(w => card_live.SearchText.Contains(w, StringComparison.OrdinalIgnoreCase)) ? Visibility.Visible : Visibility.Collapsed;
             nav.UpdateVisible();
@@ -250,6 +253,13 @@ namespace ARKServerCreationTool
                 MessageBox.Show($"Wild baby dinos will be {(off ? "off" : "on")} the next time {Server.Name} starts. Restart the server to apply it now.",
                     "Wild Baby Dinos", MessageBoxButton.OK, MessageBoxImage.Information);
             }
+        }
+
+        private void chk_wipeDinos_Click(object sender, RoutedEventArgs e)
+        {
+            Server.WipeWildDinosOnStart = chk_wipeDinos.IsChecked == true;
+            ASCTGlobalConfig.Instance.Save();
+            ActivityLog.Write(Server.Name, $"Wiping wild dinos on every start turned {(Server.WipeWildDinosOnStart ? "on" : "off")}.");
         }
 
         private void LoadAndBuild()

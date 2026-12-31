@@ -621,6 +621,7 @@ namespace ARKServerCreationTool
             startWithAsct = server.StartAutomatically,
             noBattleye = server.NoBattleye,
             noWildBabies = server.NoWildBabies,
+            wipeWildDinos = server.WipeWildDinosOnStart,
             slots = server.Slots,
             timedBackupMinutes = server.TimedBackupMinutes,
             timedWindow = server.TimedBackupWindow,
@@ -675,6 +676,7 @@ namespace ARKServerCreationTool
             server.StartAutomatically = Flag("startWithAsct", server.StartAutomatically);
             server.NoBattleye = Flag("noBattleye", server.NoBattleye);
             server.NoWildBabies = Flag("noWildBabies", server.NoWildBabies);
+            server.WipeWildDinosOnStart = Flag("wipeWildDinos", server.WipeWildDinosOnStart);
 
             ASCTGlobalConfig.Instance.Save();
             ActivityLog.Write(server.Name, "Phone app: changed restart and backup settings");

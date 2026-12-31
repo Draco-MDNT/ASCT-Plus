@@ -1558,6 +1558,7 @@
         sw('startWithAsct', 'Start when ASCT opens') +
         sw('noBattleye', 'Turn off BattlEye (next start)') +
         sw('noWildBabies', 'Turn off wild baby dinos (next start)') +
+        sw('wipeWildDinos', 'Wipe wild dinos every start') +
         `<div class="setting-row"><span>Player slots</span><input type="number" id="setSlots" min="1" max="500" value="${st.slots}" inputmode="numeric"></div>` +
         `<div class="setting-head">Timed backups (while running)</div>` +
         `<div class="setting-row"><span>Back up</span><select id="setTimed">${st.backupPresets.map(p => `<option value="${p.minutes}" ${p.minutes === st.timedBackupMinutes ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}<option value="custom" ${isCustom ? 'selected' : ''}>Custom…</option></select></div>` +

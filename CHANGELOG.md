@@ -3,6 +3,28 @@
 All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 (https://github.com/Ragonz/Ark-Server-Creation-Tool).
 
+## [0.9.10] - not released yet
+
+### Added
+- **Player levels** in Game Settings: how much each level-up point gives in weight, health, stamina, melee and the other
+  stats, plus weight for tamed dinos. (Asked for by Z30.)
+- **Admins & bans** in Players & Console: one admin list and one ban list for all your servers. Admins don't have to type
+  enablecheats and the password. **Make admin** is next to each player, and **Ban** can ban from every server. If a server
+  already used another ban list (like ARK's official one), those bans stay. (Idea by elitemaster866.)
+- **Wipe wild dinos every time the server starts**, under Start-up options and in the phone app. Tames aren't touched.
+- **Allow turrets and spikes on platform saddles**, under Building.
+- **More breeding settings**: imprint stat bonus, time for a late cuddle, imprint loss, baby hunger, time between eggs, and
+  switches for the imprint rider bonus and mate boost.
+- **Titanosaurs can be fed**, under Dinos & taming.
+
+### Changed
+- The launch line now says `-ServerPlatform=ALL` when everyone can join, so you can see that crossplay is on. It works
+  the same as before. (Suggested by elitemaster866.)
+
+### Fixed
+- **Anyone can imprint babies** was saved in the wrong file, where ARK doesn't look for it. If you had it on, ASCT+ moves
+  it to the right place the next time the server starts.
+
 ## [0.9.9] - 2026-12-23
 
 ### Added

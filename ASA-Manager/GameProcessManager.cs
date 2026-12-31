@@ -259,6 +259,8 @@ namespace ARKServerCreationTool
 
                     // Live rates: point GameUserSettings.ini at ASCT's local dynamic config address (or remove it when off)
                     DynamicConfigServer.PrepareServer(targetServer);
+                    PlayerLists.PrepareServer(targetServer);
+                    GameSettingsCatalog.MoveOldKeys(targetServer);
 
                     gameProcess = new Process();
                     ProcessStartInfo si = new ProcessStartInfo();

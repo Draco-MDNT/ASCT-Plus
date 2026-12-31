@@ -120,6 +120,10 @@ namespace ARKServerCreationTool
         // ---- Live rates (dynamic config, see DynamicConfigServer.cs) ----
         public ushort DynamicConfigPort { get; set; } = 27080; // only answers this PC (127.0.0.1)
 
+        // ---- Admin and ban lists shared by all servers (see PlayerLists.cs) ----
+        public List<ListedPlayer> AdminPlayers { get; set; } = new List<ListedPlayer>();
+        public List<ListedPlayer> BannedPlayers { get; set; } = new List<ListedPlayer>();
+
         // Friendly names for CurseForge mod IDs, shared by all servers
         public Dictionary<ulong, string> ModNames { get; set; } = new Dictionary<ulong, string>();
 
@@ -256,6 +260,12 @@ namespace ARKServerCreationTool
 
         /// <summary>Stops wild baby dinos from spawning (ASA's -NoWildBabies launch option).</summary>
         public bool NoWildBabies { get; set; } = false;
+
+        /// <summary>Removes every wild dino each time the server starts, so fresh ones spawn (-ForceRespawnDinos). Tames aren't touched.</summary>
+        public bool WipeWildDinosOnStart { get; set; } = false;
+
+        /// <summary>AdminListURL / BanListURL that were in GameUserSettings.ini before ASCT+ put its own there (see PlayerLists.cs).</summary>
+        public Dictionary<string, string> OtherListUrls { get; set; } = new Dictionary<string, string>();
 
         public uint Slots { get; set; } = 70;
 
@@ -453,7 +463,7 @@ namespace ARKServerCreationTool
                 else
                 {
                     return
-                        $"\"{Map}{MultihomeArgs}{RconArgs}{ExtraQueryArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{NoWildBabiesArgs}{IdleKickArgs}{ActiveEventArgs}{DynamicConfigArgs}{ExtraArgs} -log -servergamelog"
+                        $"\"{Map}{MultihomeArgs}{RconArgs}{ExtraQueryArgs}\" \"-port={GamePort}\" -WinLiveMaxPlayers={Slots}{ModArgs}{ClusterArgs}{CrossplayArgs}{NoBattleyeArgs}{NoWildBabiesArgs}{WipeWildDinosArgs}{IdleKickArgs}{ActiveEventArgs}{DynamicConfigArgs}{ExtraArgs} -log -servergamelog"
                             .Trim();
                 }
             }
@@ -475,6 +485,9 @@ namespace ARKServerCreationTool
 
         [JsonIgnore]
         public string NoWildBabiesArgs => NoWildBabies ? " -NoWildBabies" : string.Empty;
+
+        [JsonIgnore]
+        public string WipeWildDinosArgs => WipeWildDinosOnStart && !ActiveExtraArgs.Any(a => a.Equals("-ForceRespawnDinos", StringComparison.OrdinalIgnoreCase)) ? " -ForceRespawnDinos" : string.Empty;
 
         [JsonIgnore]
         public string DynamicConfigArgs => DynamicConfigEnabled ? " -UseDynamicConfig" : string.Empty;
@@ -541,8 +554,10 @@ namespace ARKServerCreationTool
         {
             get
             {
-                // Leaving -ServerPlatform out lets every platform join, so only add it to limit who can join
-                if (AllPlatformsAllowed) return string.Empty;
+                // Someone who typed their own -ServerPlatform as an extra argument wants that one
+                if (ActiveExtraArgs.Any(a => a.StartsWith("-ServerPlatform", StringComparison.OrdinalIgnoreCase))) return string.Empty;
+                // Everyone can join without this too, but saying so makes it easy to see that crossplay is on
+                if (AllPlatformsAllowed) return " -ServerPlatform=ALL";
                 var chosen = AllPlatforms.Where(p => ServerPlatforms!.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
                 return chosen.Count == 0 ? string.Empty : " -ServerPlatform=" + string.Join("+", chosen);
             }

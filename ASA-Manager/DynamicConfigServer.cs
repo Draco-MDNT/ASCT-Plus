@@ -19,7 +19,7 @@ namespace ARKServerCreationTool
     /// when an admin runs ForceUpdateDynamicConfig (ASCT sends that over RCON when you save changes).
     ///
     /// This is a tiny web server that only answers this PC (127.0.0.1), separate from the phone web app,
-    /// so live rates keep working even if the phone app is turned off.
+    /// so live rates keep working even if the phone app is turned off. It also hands out the admin and ban lists (PlayerLists).
     /// </summary>
     internal static class DynamicConfigServer
     {
@@ -72,10 +72,10 @@ namespace ARKServerCreationTool
             return sb.ToString();
         }
 
-        /// <summary>Starts listening if any server uses live rates. Safe to call again; does nothing if already running.</summary>
+        /// <summary>Starts listening if any server uses live rates, or there's an admin or ban list. Safe to call again; does nothing if already running.</summary>
         public static void StartIfNeeded()
         {
-            if (!ASCTGlobalConfig.Instance.Servers.Any(s => s.DynamicConfigEnabled)) return;
+            if (!ASCTGlobalConfig.Instance.Servers.Any(s => s.DynamicConfigEnabled) && !PlayerLists.InUse) return;
             EnsureStarted();
         }
 
@@ -99,7 +99,7 @@ namespace ARKServerCreationTool
                 catch (Exception ex)
                 {
                     listener = null;
-                    ActivityLog.Write("ASCT", $"WARNING: Live rates couldn't start on port {Port} ({ex.Message}). Pick another port in Settings, or turn live rates off.");
+                    ActivityLog.Write("ASCT", $"WARNING: Live rates and the admin and ban lists couldn't start on port {Port} ({ex.Message}). Another program may be using that port.");
                     return false;
                 }
             }
@@ -242,6 +242,12 @@ namespace ARKServerCreationTool
                                 body = BuildIni(server);
                             }
                         }
+                    }
+
+                    else if (parts.Length >= 2 && (parts[0] == "GET" || parts[0] == "HEAD") && await PlayerLists.AnswerAsync(parts[1].Split('?')[0]) is string list)
+                    {
+                        status = 200;
+                        body = list;
                     }
 
                     byte[] bodyBytes = Encoding.UTF8.GetBytes(body);
