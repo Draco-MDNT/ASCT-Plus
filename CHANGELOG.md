@@ -8,6 +8,9 @@ All notable changes to ASCT+. ASCT+ is based on ASCT v8 by Ragonz
 ### Added
 - **Check for changes** in Admins & bans: how often servers check the admin list, from every minute to every 2 hours.
   (Tested by elitemaster866.)
+- **Dino levels** in Game Settings: how much each level gives tamed dinos (weight, health, stamina, melee, oxygen, food,
+  speed) and wild dinos (health, stamina, melee, weight, oxygen, food). Weight for tamed dinos moved here from Player
+  levels. (Asked for by Z30.)
 
 ### Changed
 - **Make admin** says that a player who's already online has to leave and rejoin first.

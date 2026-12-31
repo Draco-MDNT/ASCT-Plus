@@ -1593,7 +1593,7 @@
   let gs = null;   // { id, running, defs: { key: {def, value} } }
   const gsNumber = t => { const v = String(t).trim().replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(v) ? Number(v) : NaN; };
   const gsFormat = n => String(Math.round(n * 1e6) / 1e6);
-  const gsStep = d => { const r = d.max - d.min; return r >= 1000 ? 100 : r > 20 ? 1 : r > 5 ? 0.5 : 0.1; };
+  const gsStep = d => { const r = d.max - d.min; return r >= 1000 ? 100 : r > 20 ? 1 : r > 5 ? 0.5 : r > 2 ? 0.1 : 0.05; };
   function gsChanges() {
     const out = {};
     if (!gs) return out;
